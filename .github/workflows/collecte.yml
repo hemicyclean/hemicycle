@@ -61,6 +61,28 @@ jobs:
       - name: Construire hemicycle.json
         run: node collecte/build.mjs raw out/hemicycle.json
 
+      - name: Activité des députés (amendements, questions, propositions de loi)
+        # Les amendements pèsent plus de 1 Go : recalcul trois fois par jour (et à la demande),
+        # sinon reprise des fichiers déjà publiés.
+        continue-on-error: true
+        env:
+          BASE: https://data.assemblee-nationale.fr/static/openData/repository/17
+          EVENT: ${{ github.event_name }}
+        run: |
+          H=$(date -u +%H); M=$(date -u +%M)
+          if [ "$EVENT" = "workflow_dispatch" ] || { [ "$M" -lt 30 ] && { [ "$H" = "05" ] || [ "$H" = "11" ] || [ "$H" = "17" ]; }; } || ! git ls-remote --exit-code origin donnees >/dev/null; then
+            dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$BASE/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+            dl amendements loi/amendements_div_legis/Amendements.json.zip
+            dl questions_ecrites questions/questions_ecrites/Questions_ecrites.json.zip
+            dl qosd questions/questions_orales_sans_debat/Questions_orales_sans_debat.json.zip
+            dl qag questions/questions_gouvernement/Questions_gouvernement.json.zip
+            node collecte/activite.mjs raw out
+            rm -rf raw/amendements raw/questions_ecrites raw/qosd raw/qag
+          else
+            git fetch -q --depth 1 origin donnees
+            git archive FETCH_HEAD activite activite-resume.json | tar -x -C out && echo "Activité reprise de la dernière publication ($(ls out/activite | wc -l) députés)"
+          fi
+
       - name: Décryptages par l'IA (si la clé ANTHROPIC_API_KEY est configurée)
         continue-on-error: true
         env:

@@ -16,7 +16,17 @@ const TYPES = { MOC: 'Motion de censure', SPS: 'Scrutin solennel', SPO: 'Scrutin
 export function construireHistorique(stockScrutins, { deputes, voteVersDossier, titres, outDir }) {
   const tri = stockScrutins.filter((s) => s.dateScrutin && s.numero)
     .sort((a, b) => Number(b.numero) - Number(a.numero));
-  const colonnes = ['id', 'numero', 'date', 'objet', 'type', 'resultat', 'pour', 'contre', 'abstention', 'dossier', 'titreDossier', 'demandeur'];
+  const colonnes = ['id', 'numero', 'date', 'objet', 'type', 'resultat', 'pour', 'contre', 'abstention', 'dossier', 'titreDossier', 'demandeur', 'categorie'];
+  // Nature du vote, pour ne jamais confondre un vote sur un amendement et un vote sur l'ensemble d'un texte.
+  const categorie = (objet, type) => {
+    const o = String(objet).toLowerCase();
+    if (type === 'Motion de censure' || /motion de censure/.test(o)) return 'censure';
+    if (/^l.ensemble|sur l.ensemble|^la proposition de résolution|^le projet de loi|^la proposition de loi/.test(o)) return 'ensemble';
+    if (/motion|renvoi en commission|question préalable/.test(o)) return 'motion';
+    if (/amendement/.test(o)) return 'amendement';
+    if (/article/.test(o)) return 'article';
+    return 'autre';
+  };
   // Les dossiers publiés en open data ont parfois quelques jours de retard sur les scrutins :
   // à défaut de lien officiel, on rattache le scrutin au dossier dont le titre figure dans son objet.
   const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -33,6 +43,7 @@ export function construireHistorique(stockScrutins, { deputes, voteVersDossier, 
       Number(dec.pour ?? 0), Number(dec.contre ?? 0), Number(dec.abstentions ?? dec.abstention ?? 0),
       dossier, titres.get(dossier) ?? '',
       String(s.demandeur?.texte ?? '').replace(/\s+/g, ' ').trim(),
+      categorie(s.titre ?? s.objet?.libelle ?? '', TYPES[s.typeVote?.codeTypeVote] ?? ''),
     ];
   });
 
@@ -57,6 +68,27 @@ export function construireHistorique(stockScrutins, { deputes, voteVersDossier, 
   fs.mkdirSync(path.join(outDir, 'votes'), { recursive: true });
   const meta = { genereLe: new Date().toISOString(), nombre: lignes.length, du: lignes.at(-1)?.[2] ?? '', au: lignes[0]?.[2] ?? '', colonnes };
   fs.writeFileSync(path.join(outDir, 'scrutins.json'), JSON.stringify({ ...meta, lignes }));
+  // Détail des scrutins récents et de tous les votes sur l'ensemble d'un texte ou de censure :
+  // décompte par groupe et liste nominative (pour le schéma de l'hémicycle).
+  fs.mkdirSync(path.join(outDir, 'scrutins'), { recursive: true });
+  tri.forEach((s, i) => {
+    const l = lignes[i];
+    if (i >= 600 && !['ensemble', 'censure'].includes(l[12])) return;
+    const groupes = arr(s.ventilationVotes?.organe?.groupes?.groupe).map((g) => {
+      const v = g.vote ?? {}; const dn = v.decompteNominatif ?? {}; const dv = v.decompteVoix ?? {};
+      const ids = (k) => arr(dn[k]?.votant).map((x) => txt(x.acteurRef)).filter(Boolean);
+      return { groupe: txt(g.organeRef), membres: Number(g.nombreMembresGroupe ?? 0), position: String(v.positionMajoritaire ?? ''),
+        pour: Number(dv.pour ?? 0), contre: Number(dv.contre ?? 0), abstention: Number(dv.abstentions ?? 0), nonVotants: Number(dv.nonVotants ?? 0),
+        pours: ids('pours'), contres: ids('contres'), abstentions: ids('abstentions'), nonVotantsListe: ids('nonVotants') };
+    });
+    const syn = s.syntheseVote ?? {};
+    fs.writeFileSync(path.join(outDir, 'scrutins', `${l[1]}.json`), JSON.stringify({
+      id: l[0], numero: l[1], date: l[2], objet: l[3], type: l[4], resultat: l[5], categorie: l[12], dossier: l[9], titreDossier: l[10], demandeur: l[11],
+      votants: Number(syn.nombreVotants ?? 0), exprimes: Number(syn.suffragesExprimes ?? 0), requis: Number(syn.nbrSuffragesRequis ?? 0),
+      pour: l[6], contre: l[7], abstention: l[8], groupes,
+      seance: txt(s.seanceRef), url: `https://www.assemblee-nationale.fr/dyn/17/scrutins/${l[1]}`,
+    }));
+  });
   for (const [id, l] of votes) fs.writeFileSync(path.join(outDir, 'votes', `${id}.json`), JSON.stringify({ id, debutMandat: debut.get(id), votes: l.join('') }));
   return meta;
 }
