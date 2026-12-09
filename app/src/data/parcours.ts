@@ -53,7 +53,9 @@ export function etapesDuTexte(t: Texte, data: Donnees): Etape[] {
   if (adopte && !promulgue && !ordre.includes('CC')) etapes.push({ cle: 'adoption', titre: 'Adoption définitive', lieu: 'AN', notion: 'navette', explication: 'Les deux assemblées ont adopté le même texte (ou l’Assemblée a statué définitivement).', etat: 'faite', debut: adopte, actes: [] });
   // Étapes à venir : la prochaine réunion annoncée est « confirmée », les suivantes « éventuelles ».
   const aujourdhui = data.aujourdhui;
-  const prochaine = data.agenda.find((e) => e.date >= aujourdhui && e.etat !== 'annulee' && (e.textes ?? [e.texte]).includes(t.id));
+  const nn = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const titreN = nn(t.titre);
+  const prochaine = data.agenda.find((e) => e.date >= aujourdhui && e.etat !== 'annulee' && ((e.textes ?? [e.texte]).includes(t.id) || (titreN.length > 25 && [e.objet, ...(e.points ?? [])].some((p) => nn(p).includes(titreN)))));
   const dernier = ordre[ordre.length - 1];
   const suite: [string, string, Etape['lieu'], string][] = [];
   if (adopte) { /* plus de lecture : restent le Conseil constitutionnel et la promulgation */ }
@@ -86,7 +88,11 @@ export function quandVote(t: Texte, data: Donnees, enDirect = false): QuandVote 
   if (adoptionDef) return { titre: 'Texte définitivement adopté', detail: `Adoption définitive le ${fr(adoptionDef)}. Prochaines étapes : éventuel Conseil constitutionnel, puis promulgation dans les 15 jours.`, certitude: 'acquis' };
   if (enDirect) return { titre: 'En cours d’examen en séance', detail: 'Le texte est examiné article par article en ce moment. La date du vote sur l’ensemble dépendra de l’avancement des débats.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', certitude: 'previsionnel' };
   const aujourdhui = data.aujourdhui;
-  const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && (e.textes ?? [e.texte]).includes(t.id));
+  // Réunions liées au texte : par référence officielle, ou par son titre dans l'ordre du jour
+  // (l'Assemblée inscrit parfois un texte avant que la référence ne soit publiée).
+  const nn = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const titre = nn(t.titre);
+  const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && ((e.textes ?? [e.texte]).includes(t.id) || (titre.length > 25 && [e.objet, ...(e.points ?? [])].some((p) => nn(p).includes(titre)))));
   const solennel = futures.find((e) => e.organe === 'seance' && (e.genres?.includes('vote-solennel') || (e.points ?? []).some((p) => /vote (solennel|par scrutin public sur l.ensemble)|explications de vote/i.test(p))));
   if (solennel) return { titre: `Vote solennel le ${fr(solennel.date)} à ${solennel.heure}`, detail: 'Vote de l’ensemble du texte par l’Assemblée, annoncé par l’ordre du jour officiel.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', quand: { date: solennel.date, heure: solennel.heure }, certitude: 'confirme', reunion: solennel };
   const seance = futures.find((e) => e.organe === 'seance');

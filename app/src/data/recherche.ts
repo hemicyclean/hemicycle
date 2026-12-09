@@ -30,7 +30,7 @@ function distance(a: string, b: string, max = 2) {
 }
 const motsDe = (s: string) => normaliser(s).replace(/[^a-z0-9 -]/g, ' ').split(/\s+/).filter(Boolean);
 /** Le mot de la requête correspond-il à un mot du texte (préfixe, ou une faute de frappe) ? */
-const correspondMot = (m: string, mots: string[]) => mots.some((w) => w.startsWith(m) || (m.length >= 5 && distance(m, w.slice(0, m.length + 1), m.length >= 8 ? 2 : 1) <= (m.length >= 8 ? 2 : 1)));
+const correspondMot = (m: string, mots: string[]) => mots.some((w) => (m.length < 4 ? w === m : w.startsWith(m)) || (m.length >= 5 && distance(m, w.slice(0, m.length + 1), m.length >= 8 ? 2 : 1) <= (m.length >= 8 ? 2 : 1)));
 export const correspond = (requete: string[], texte: string) => { const mots = motsDe(texte); return requete.every((m) => correspondMot(m, mots)); };
 
 const VIDES = new Set(['le', 'la', 'les', 'de', 'des', 'du', 'd', 'l', 'un', 'une', 'sur', 'a', 'au', 'aux', 'et', 'en', 'pour', 'par', 'que', 'qui', 'quoi', 'est', 'il', 'elle', 'ce', 'ces', 'son', 'sa', 'ses', 'quand', 'quel', 'quelle', 'quels', 'quelles', 's', 'se', 'passe', 'sera', 'vote', 'votee', 'textes', 'texte', 'lesquels', 'lesquelles', 'derniere', 'dernieres', 'dernier', 'derniers', 'prochaine', 'prochain', 'avec', 'ont', 'ete', 'reunion', 'reunions', 'commission', 'commision', 'seance', 'sera', 'voter', 'quoi', 'comment']);
@@ -85,7 +85,10 @@ export function rechercher(data: Donnees, brut: string): Resultats {
     else if (id) r.intention = { titre: 'Aucune réunion annoncée', detail: 'L’agenda officiel ne publie pas encore de prochaine réunion pour cet organe.', lien: `/organe/${id}`, action: 'Voir la commission' };
   } else if (/quand|date/.test(q) && /vot/.test(q)) {
     const mots = motsDe(q).filter((w) => !VIDES.has(w) && !/^(quand|date|vot)/.test(w));
-    const t = data.textes.filter((x) => mots.length && correspond(mots, x.titre)).sort((a, b) => (a.derniereActivite ?? '') < (b.derniereActivite ?? '') ? 1 : -1)[0];
+    // Une expression connue (« loi de finances »…) doit figurer telle quelle dans le titre.
+    const expr = Object.values(SIGLES).find((v) => v.split(' ').length > 1 && q.includes(v));
+    const nt = (x: string) => normaliser(x).replace(/[^a-z0-9]+/g, ' ');
+    const t = data.textes.filter((x) => mots.length && (expr ? nt(x.titre).includes(expr) : correspond(mots, x.titre))).sort((a, b) => (a.derniereActivite ?? '') < (b.derniereActivite ?? '') ? 1 : -1)[0];
     if (t) { const qv = quandVote(t, data); r.intention = { titre: qv.titre, detail: `${t.titre} — ${qv.detail}`, lien: `/texte/${t.id}`, action: 'Voir le texte' }; }
   } else if (/49-3|censure/.test(q)) {
     const f = data.fil.find((x) => /^49\.3|censure/i.test(x.titre));
