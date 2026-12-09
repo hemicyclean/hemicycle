@@ -258,6 +258,8 @@ for (const t of textes.filter((x) => x.etape === 0 && x.derniereActivite >= addD
   fil.push({ id: 'd' + t.id, date: t.derniereActivite, heure: '', type: 'agenda', titre: `Nouveau texte déposé : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
 }
 const parDate = (a, b) => (a.date + (a.heure || '0h00').padStart(5, '0') < b.date + (b.heure || '0h00').padStart(5, '0') ? 1 : -1);
+// Un même événement peut figurer dans plusieurs actes du dossier : on n'en garde qu'un.
+{ const vus = new Set(); for (let i = fil.length - 1; i >= 0; i--) { const k = fil[i].date + '|' + fil[i].titre; if (vus.has(k)) fil.splice(i, 1); else vus.add(k); } }
 fil.sort(parDate);
 filCommissions.sort(parDate);
 for (const t of textes) delete t.evenements;
