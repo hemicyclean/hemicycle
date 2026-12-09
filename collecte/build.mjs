@@ -67,6 +67,7 @@ const comper = [...organes.values()].filter((o) => o.codeType === 'COMPER' && ac
 const organesSortie = { seance: { nom: 'Hémicycle · séance publique', couleur: '#C0392B' } };
 comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, couleur: PALETTE[(i + 1) % PALETTE.length] }; });
 const nomOrgane = (uid) => organesSortie[uid]?.nom ?? organes.get(uid)?.libelle ?? null;
+const propre = (x) => x.replace(/\s+/g, ' ').replace(/^[\s\-–—:•]+/, '').replace(/[\s:;,–—-]+$/, '').trim();
 
 /* ---------- Députés ---------- */
 const deputes = [];
@@ -96,7 +97,7 @@ function actes(liste, out = []) {
     if (!a || typeof a !== 'object') continue;
     const code = a.codeActe ?? '';
     const date = (a.dateActe ?? '').slice(0, 10);
-    out.push({ code, date, organe: txt(a.organeRef), statut: a.statutConclusion?.libelle ?? a.decision?.libelle ?? '', libelle: a.libelleActe?.nomCanonique ?? '' });
+    out.push({ code, date, organe: txt(a.organeRef), statut: a.statutConclusion?.libelle ?? a.decision?.libelle ?? '', libelle: a.libelleActe?.nomCanonique ?? '', votes: arr(a.voteRefs?.voteRef).map(txt).filter(Boolean) });
     actes(a.actesLegislatifs?.acteLegislatif, out);
   }
   return out;
@@ -119,13 +120,16 @@ for (const r of reunionsBrutes) for (const p of arr(r.ODJ?.pointsODJ?.pointODJ))
 
 const LIMITE = addDays(TODAY, -45);
 const dossiers = [];
+const voteVersDossier = new Map();
 for (const d of stock.dossierParlementaire) {
   const uid = txt(d.uid);
   if (!uid) continue;
   const procedure = d.procedureParlementaire?.libelle ?? '';
   if (!/loi/i.test(procedure)) continue; // on garde les projets et propositions de loi
   const liste = actes(d.actesLegislatifs?.acteLegislatif).filter((a) => a.date);
-  const derniers = liste.filter((a) => etapeDe(a.code) >= 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  for (const a of liste) for (const v of a.votes) voteVersDossier.set(v, uid);
+  // Les actes datés dans le futur (séance programmée) ne font pas avancer le texte.
+  const derniers = liste.filter((a) => etapeDe(a.code) >= 0 && a.date <= TODAY).sort((a, b) => (a.date < b.date ? -1 : 1));
   if (!derniers.length) continue;
   const dernier = derniers[derniers.length - 1];
   if (dernier.date < LIMITE && !refsAgenda.has(uid)) continue;
@@ -140,11 +144,13 @@ for (const d of stock.dossierParlementaire) {
     articles: 0, prochainVote: '', resume: '', objectifs: [], mesures: [], positions: {},
     commissionResultat: { date: rapport ? court(rapport.date) : '', resultat: etape > 1 ? 'Examen terminé' : etape === 1 ? 'En cours' : 'Pas encore examiné', deposes: 0 },
     derniereActivite: dernier.date,
+    seanceProgrammee: liste.filter((x) => x.date > TODAY && etapeDe(x.code) === 2).map((x) => x.date).sort()[0] ?? '',
     source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
   });
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
 const textes = dossiers.slice(0, 60);
+for (const t of textes) if (t.commission && !organesSortie[t.commission]) { const o = organes.get(t.commission); if (o?.libelle) organesSortie[t.commission] = { nom: o.libelle, couleur: '#5D6D7E' }; else t.commission = ''; }
 const idsTextes = new Set(textes.map((t) => t.id));
 
 /* ---------- Agenda ---------- */
@@ -164,7 +170,8 @@ for (const r of reunionsBrutes) {
   }
   const points = arr(r.ODJ?.pointsODJ?.pointODJ);
   const resume = arr(r.ODJ?.resumeODJ?.item).map(txt).filter(Boolean);
-  const objet = couper((resume[0] ?? points.map((p) => p.objet).find(Boolean) ?? (estSeance ? 'Séance publique' : 'Réunion')).replace(/\s+/g, ' ').trim(), 140);
+  const candidat = [...resume, ...points.map((p) => p.objet)].map((x) => propre(txt(x) || '')).find((x) => x.length > 12);
+  const objet = couper(candidat ?? (estSeance ? 'Séance publique' : 'Réunion'), 140);
   const refs = points.flatMap((p) => arr(p.dossiersLegislatifsRefs?.dossierRef).map(txt));
   agenda.push({
     id: agenda.length, uid: txt(r.uid), date, heure: heureParis(debut), organe, objet: majuscule(objet),
@@ -187,7 +194,7 @@ const scrutins = stock.scrutin
       const p = g.vote?.positionMajoritaire;
       if (p && POS[p]) groupesVote[txt(g.organeRef)] = POS[p];
     }
-    const ref = txt(s.objet?.dossierLegislatif?.dossierRef ?? s.objet?.dossierRef);
+    const ref = voteVersDossier.get(txt(s.uid)) ?? txt(s.objet?.dossierLegislatif?.dossierRef ?? s.objet?.dossierRef);
     return {
       id: txt(s.uid), numero: Number(s.numero), texte: idsTextes.has(ref) ? ref : '', date: (s.dateScrutin ?? '').slice(0, 10),
       objet: majuscule(couper(String(s.titre ?? s.objet?.libelle ?? 'Scrutin public').replace(/\s+/g, ' '), 180)),
@@ -203,6 +210,8 @@ for (const t of textes) {
   if (s) t.positions = Object.fromEntries(Object.entries(s.groupes).map(([g, p]) => [g, [p, `Lors du scrutin du ${court(s.date)} : ${s.objet.toLowerCase().slice(0, 90)}`]]));
   const prochaine = agenda.find((e) => e.texte === t.id && e.date >= TODAY);
   if (prochaine) t.prochainVote = `${prochaine.organe === 'seance' ? 'Séance' : 'Réunion'} le ${court(prochaine.date)}`;
+  else if (t.seanceProgrammee) t.prochainVote = `Séance le ${court(t.seanceProgrammee)}`;
+  delete t.seanceProgrammee;
 }
 
 /* ---------- Fil : flashs générés à partir des faits (aucun commentaire éditorial) ---------- */
@@ -214,7 +223,8 @@ const minutes = (h) => { const [x, y] = h.split('h'); return Number(x) * 60 + Nu
 const nowMin = minutes(heureParis(NOW));
 const commence = (e) => e.date < TODAY || (e.date === TODAY && minutes(e.heure) <= nowMin);
 const videoDe = (e) => (!e.video ? undefined : e.date === TODAY && nowMin - minutes(e.heure) < 120 ? 'live' : 'rep');
-for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x))) {
+const utile = (e) => e.organe === 'seance' || comper.some((o) => txt(o.uid) === e.organe) || !!e.texte;
+for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x) && utile(x))) {
   fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: e.organe === 'seance' ? 'seance' : 'commission', titre: `${e.organe === 'seance' ? 'Séance publique' : nomOrgane(e.organe) ?? 'Réunion'} : ${e.objet}`, lien: e.texte ? `/texte/${e.texte}` : `/organe/${e.organe}`, texte: e.texte, organe: e.organe === 'seance' ? undefined : e.organe, video: videoDe(e) });
 }
 for (const t of textes.filter((x) => x.etape === 0 && x.derniereActivite >= addDays(TODAY, -3))) {

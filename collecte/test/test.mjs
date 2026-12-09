@@ -24,14 +24,15 @@ w('dossiers/json/export.json', { export: { dossiersLegislatifs: { dossier: [{ do
   actesLegislatifs: { acteLegislatif: { codeActe: 'AN1', dateActe: '2026-10-14T00:00:00+02:00', actesLegislatifs: { acteLegislatif: [
     { codeActe: 'AN1-DEPOT', dateActe: '2026-10-14T00:00:00+02:00' },
     { codeActe: 'AN1-COM', dateActe: '2026-11-20T00:00:00+01:00', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-COM-FOND-SAISIE', organeRef: 'PO3', dateActe: '2026-11-20T00:00:00+01:00' }, { codeActe: 'AN1-COM-FOND-RAPPORT', dateActe: '2026-11-26T00:00:00+01:00' }] } },
-    { codeActe: 'AN1-DEBATS', dateActe: '2026-12-08T00:00:00+01:00', actesLegislatifs: { acteLegislatif: { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-08T00:00:00+01:00' } } },
-  ] } } } } }] } } });
+    { codeActe: 'AN1-DEBATS', dateActe: '2026-12-08T00:00:00+01:00', actesLegislatifs: { acteLegislatif: { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-08T00:00:00+01:00', voteRefs: { voteRef: 'VTA1' } } } },
+  ] } } } } }, { dossierParlementaire: { uid: 'DLR2', titreDossier: { titre: 'texte programmé' }, procedureParlementaire: { libelle: 'Projet de loi ordinaire' },
+  actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-12-01T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2027-01-12T00:00:00+01:00' }] } } }] } } });
 // Réunions
 w('agenda/json/reunion/RU1.json', { reunion: { uid: 'RU1', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-09T21:30:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' }, captationVideo: 'true',
   ODJ: { resumeODJ: { item: 'suite de la discussion sur les loyers' }, pointsODJ: { pointODJ: { objet: 'Loyers', dossiersLegislatifsRefs: { dossierRef: 'DLR1' } } } } } });
 w('agenda/json/reunion/RU2.json', { reunion: { uid: 'RU2', timeStampDebut: '2026-12-10T09:30:00.000+01:00', organeReuniRef: 'PO3', cycleDeVie: { etat: 'Annulé' } } });
 // Scrutin
-w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { dossierLegislatif: { dossierRef: 'DLR1' } },
+w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { libelle: 'amendement' },
   syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour' } } } } } } });
 
 const out = process.env.TEST_OUT ?? path.join(dir, 'out.json');
@@ -46,7 +47,10 @@ assert.equal(d.deputes[0].nom, 'Anne Exemple');
 assert.equal(d.deputes[0].circonscription, 'Gironde, 3e circ.');
 assert.deepEqual(d.deputes[0].collaborateurs, ['Paul Aide']);
 assert.equal(d.deputes[0].groupe, 'PO2');
-assert.equal(d.textes.length, 1);
+assert.equal(d.textes.length, 2);
+const t2 = d.textes.find((x) => x.id === 'DLR2');
+assert.equal(t2.etape, 0, 'une séance programmée dans le futur ne fait pas avancer le texte');
+d.textes = d.textes.filter((x) => x.id === 'DLR1');
 assert.equal(d.textes[0].titre, 'Encadrement des loyers');
 assert.equal(d.textes[0].type, 'Proposition de loi');
 assert.equal(d.textes[0].etape, 2);
@@ -62,6 +66,7 @@ assert.equal(d.agenda[0].video, true);
 assert.equal(d.agenda[0].objet, 'Suite de la discussion sur les loyers');
 assert.deepEqual(d.scrutins[0].decompte, [148, 121, 9]);
 assert.equal(d.scrutins[0].resultat, 'Adopté');
+assert.equal(d.scrutins[0].texte, 'DLR1', 'le scrutin est rattaché au texte par voteRefs');
 assert.ok(d.fil.some((f) => f.type === 'vote'));
 assert.ok(!d.fil.some((f) => f.type === 'seance'), 'une séance pas encore commencée n’est pas un flash');
 console.log('Tous les tests de la collecte passent.');
