@@ -10,17 +10,11 @@ jobs:
         run: |
           mkdir -p sonde && cd sonde
           get() { curl -s -L -A 'Mozilla/5.0 (Hemicycle; +https://github.com/hemicyclean/hemicycle)' -o "$1" -w "$1 %{http_code} %{content_type} %{size_download} %{url_effective}\n" "$2"; }
+          get anObj.js https://videos.assemblee-nationale.fr/js/anObj.js
+          get lib.js https://videos.assemblee-nationale.fr/lib/lib-1.0.0.min.js
+          get derouleur.js https://www.assemblee-nationale.fr/assets/build/seance_derouleur.js
           get direct.html https://videos.assemblee-nationale.fr/direct.php
-          get video-seance.html https://videos.assemblee-nationale.fr/seance-publique
-          get video-commissions.html https://videos.assemblee-nationale.fr/commissions
-          get video-accueil.html https://videos.assemblee-nationale.fr/index.php
-          get jaune.html https://www2.assemblee-nationale.fr/jaune/view
-          get verte.pdf https://www.assemblee-nationale.fr/dyn/static/seance/feuille-verte.pdf
-          get textes-odj.html https://www.assemblee-nationale.fr/dyn/seance-publique/textes-inscrits-ordre-du-jour
-          get accueil-an.html https://www.assemblee-nationale.fr/dyn/
-                    get cr-seance.html https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance
-                    get eliasse-examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
-          get eliasse-prochain.json https://eliasse.assemblee-nationale.fr/api-eliasse/prochainadiscuter
+          get video-commissions-p2.html https://videos.assemblee-nationale.fr/commissions.p2
           ls -la
       - name: Publication sur la branche sonde
         run: |
