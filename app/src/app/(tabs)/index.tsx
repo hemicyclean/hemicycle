@@ -1,13 +1,16 @@
 import { Pressable, Text, View } from 'react-native';
 import { Empty, FlashItem, go, ReunionItem, TexteRow } from '@/components/items';
 import { Card, Chip, Dot, H2, Kicker, Screen, Section, SourceLine, T1, T3, Title, VoteBar } from '@/components/ui';
-import { formatJour, useData, versDate } from '@/data/store';
+import { formatJour, minutes, useData, versDate } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
 export default function Accueil() {
   const c = useTheme();
   const { data, suit, erreur } = useData();
-  const live = data.textes.find((t) => t.tone === 'live');
+  const now = minutes(data.maintenant);
+  // « En séance maintenant » seulement si l'hémicycle examine vraiment ce texte en ce moment.
+  const seanceEnCours = data.agenda.find((e) => e.organe === 'seance' && e.texte && e.date === data.aujourdhui && minutes(e.heure) <= now && now - minutes(e.heure) < 240);
+  const live = (seanceEnCours && data.textes.find((t) => t.id === seanceEnCours.texte)) ?? data.textes.find((t) => t.tone === 'live');
   const suivis = data.textes.filter((t) => suit('textes', t.id) && t.id !== live?.id);
   const aujourdhui = data.agenda.filter((e) => e.date === data.aujourdhui);
   const scrutin = data.scrutins[0];
@@ -22,11 +25,11 @@ export default function Accueil() {
       </Section>
 
       {live ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`En séance : ${live.titre}`} onPress={() => go(`/texte/${live.id}`)}
+        <Pressable accessibilityRole="button" accessibilityLabel={`En discussion : ${live.titre}`} onPress={() => go(`/texte/${live.id}`)}
           style={{ backgroundColor: c.night, borderRadius: 22, padding: 20, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Dot color="#FF5252" />
-            <Kicker color="#FF8A80">En séance maintenant</Kicker>
+            <Kicker color="#FF8A80">{seanceEnCours ? 'En séance maintenant' : 'En discussion à l’Assemblée'}</Kicker>
           </View>
           <Text style={{ fontFamily: F.serifX, fontSize: 27, lineHeight: 30, color: '#fff' }}>{live.titre}</Text>
           {live.enDirect ? <Text style={{ fontFamily: F.ui6, fontSize: 15, color: '#C9D1E6' }}>{live.enDirect}</Text> : null}
