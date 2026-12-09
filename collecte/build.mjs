@@ -70,7 +70,9 @@ const COULEUR_COMMISSION = [[/culturelles/i, '#7D3C98'], [/économiques/i, '#B79
 const ABREGE_COMMISSION = [[/culturelles/i, 'Culture et éducation'], [/économiques/i, 'Affaires économiques'], [/étrangères/i, 'Affaires étrangères'], [/sociales/i, 'Affaires sociales'], [/défense/i, 'Défense'], [/développement durable/i, 'Développement durable'], [/finances/i, 'Finances'], [/lois/i, 'Lois']];
 comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, court: (ABREGE_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, o.libelleAbrege])[1], couleur: (COULEUR_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, PALETTE[(i + 1) % PALETTE.length]])[1] }; });
 const nomOrgane = (uid) => organesSortie[uid]?.nom ?? organes.get(uid)?.libelle ?? null;
-const propre = (x) => x.replace(/\s+/g, ' ').replace(/^[\s\-–—:•]+/, '').replace(/[\s:;,–—-]+$/, '').trim();
+const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', laquo: '«', raquo: '»' };
+const decoder = (x) => x.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENTITES[n.toLowerCase()] ?? m);
+const propre = (x) => decoder(x).replace(/[●•]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—:•]+/, '').replace(/[\s:;,–—-]+$/, '').trim();
 
 /* ---------- Députés ---------- */
 const deputes = [];
@@ -210,7 +212,9 @@ for (const r of reunionsBrutes) {
   const refs = points.flatMap((p) => arr(p.dossiersLegislatifsRefs?.dossierRef).map(txt));
   agenda.push({
     id: agenda.length, uid: txt(r.uid), date, heure: heureParis(debut), organe, objet: majuscule(objet),
-    texte: refs.find((x) => idsTextes.has(x)), deputes: [], video: r.captationVideo === true || r.captationVideo === 'true',
+    texte: refs.find((x) => idsTextes.has(x)), deputes: [],
+    // Ordre du jour complet de la séance publique (plusieurs textes peuvent s'y succéder).
+    points: estSeance ? [...new Set([...resume, ...points.map((p) => txt(p.objet))].map((x) => majuscule(couper(propre(x || ''), 160))).filter((x) => x.length > 3))].slice(0, 8) : undefined, video: r.captationVideo === true || r.captationVideo === 'true',
   });
 }
 agenda.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? -1 : 1));

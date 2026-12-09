@@ -47,6 +47,8 @@ export interface Reunion {
   texte?: string; deputes: string[];
   /** Captation vidéo annoncée par l'Assemblée. */
   video?: boolean;
+  /** Ordre du jour détaillé (séance publique). */
+  points?: string[];
 }
 
 export interface Scrutin {

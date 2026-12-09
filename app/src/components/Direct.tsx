@@ -39,10 +39,13 @@ export function CarteSeance() {
   const { data } = useData();
   const direct = useDirect();
   const { siege, courante, prochaine } = useSeanceEnCours();
-  const s = direct.seance;
-  const texteAgenda = courante?.texte ? data.textes.find((t) => t.id === courante.texte) : undefined;
-  const dossier = s?.dossier ?? texteAgenda?.id;
-  const titre = s?.texteLibelle ?? texteAgenda?.titre ?? courante?.objet ?? 'Séance publique';
+  // eLiasse donne le dernier texte appelé en séance. S'il est marqué « Terminé », ce n'est plus
+  // celui qui est discuté : on s'en tient alors à l'ordre du jour officiel de la séance.
+  const s = direct.seance?.examenEnCours ? direct.seance : null;
+  const termine = direct.seance && !direct.seance.examenEnCours ? direct.seance : null;
+  const dossier = s?.dossier;
+  const titre = s?.texteLibelle ?? (siege ? courante?.objet : null) ?? 'Séance publique';
+  const odj = siege && !s ? (courante?.points ?? []).filter((p) => p !== courante?.objet) : [];
   const blanc = '#fff';
   return (
     <View style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 20, gap: 12 }}>
@@ -57,7 +60,14 @@ export function CarteSeance() {
       {siege || s ? (
         <>
           <Text style={{ fontFamily: F.serifX, fontSize: 25, lineHeight: 29, color: blanc }}>{titre}</Text>
-          {siege && courante && !s ? <Text style={{ fontFamily: F.ui6, fontSize: 15, color: '#C9D1E6' }}>{`Séance ouverte à ${courante.heure} · ${courante.objet}`}</Text> : null}
+          {siege && courante && !s ? <Text style={{ fontFamily: F.ui6, fontSize: 15, color: '#C9D1E6' }}>{`Séance ouverte à ${courante.heure}`}</Text> : null}
+          {odj.length ? (
+            <View style={{ gap: 4 }}>
+              <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Ensuite à l’ordre du jour</Text>
+              {odj.slice(0, 5).map((p) => <Text key={p} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${p}`}</Text>)}
+            </View>
+          ) : null}
+          {termine && siege ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#8C96B4' }}>{`Examen des amendements terminé : ${termine.texteLibelle}`}</Text> : null}
           {s?.amendement ? (
             <View style={{ backgroundColor: '#ffffff14', borderRadius: 14, padding: 12, gap: 3 }}>
               <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>{siege ? 'En discussion' : 'Dernier amendement appelé'}</Text>
