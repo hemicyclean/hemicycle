@@ -18,12 +18,11 @@ export default function Annuaire() {
   const groupes = [...data.groupes].sort((a, b) => data.deputes.filter((d) => d.groupe === b.id).length - data.deputes.filter((d) => d.groupe === a.id).length);
 
   return (
-    <Screen back>
+    <Screen back entete={<ChampRecherche value={q} onChange={setQ} placeholder="Nom, prénom, département, circonscription ou groupe" />}>
       <Section gap={4}>
         <Kicker>{`${data.deputes.length} députés en exercice`}</Kicker>
         <Title>Les députés</Title>
       </Section>
-      <ChampRecherche value={q} onChange={setQ} placeholder="Nom, département (ex. 33, Gironde) ou groupe" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }}>
         <Chip selected={!groupe} onPress={() => setGroupe(null)}>Tous</Chip>
         {groupes.map((g) => <Chip key={g.id} selected={groupe === g.id} onPress={() => setGroupe(groupe === g.id ? null : g.id)}>{g.abrege || g.nom}</Chip>)}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Image, Text, TextInput, View } from 'react-native';
+import { Image, Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { normaliser, useData } from '@/data/store';
 import type { Depute } from '@/data/types';
 import { F, useTheme } from '@/theme';
@@ -38,13 +38,17 @@ export function DeputeRow({ d, last, onPress, right }: { d: Depute; last?: boole
   );
 }
 
-export function ChampRecherche({ value, onChange, placeholder }: { value: string; onChange: (s: string) => void; placeholder: string }) {
+export function ChampRecherche({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (s: string) => void; placeholder: string; autoFocus?: boolean }) {
   const c = useTheme();
+  const [focus, setFocus] = useState(false);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 12, minHeight: 48 }}>
       <Icon name="search" size={18} color={c.mut} />
       <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.mut} autoCorrect={false} autoCapitalize="none" clearButtonMode="while-editing"
+        returnKeyType="search" submitBehavior="blurAndSubmit" autoFocus={autoFocus} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
         accessibilityLabel={placeholder} style={{ flex: 1, fontFamily: F.ui, fontSize: 16, color: c.ink, paddingVertical: 10 }} />
+      {value && Platform.OS !== 'ios' ? <Pressable accessibilityLabel="Effacer" hitSlop={10} onPress={() => onChange('')}><Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.mut }}>×</Text></Pressable> : null}
+      {focus ? <Pressable accessibilityRole="button" accessibilityLabel="Fermer le clavier" hitSlop={8} onPress={() => Keyboard.dismiss()}><Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.acc }}>OK</Text></Pressable> : null}
     </View>
   );
 }

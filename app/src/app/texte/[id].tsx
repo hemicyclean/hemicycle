@@ -1,3 +1,4 @@
+import { EnClair } from '@/components/comprendre';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
@@ -36,6 +37,7 @@ export default function FicheTexte() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {ONGLETS.map(([k, l]) => <Chip key={k} selected={onglet === k} onPress={() => setOnglet(k)}>{l}</Chip>)}
       </ScrollView>
+      <EnClair texte={`${t.type} ${t.statut} ${t.derniereEtape?.libelle ?? ''}`} ia={`texte:${t.id}`} />
       {onglet === 'apercu' ? <Apercu t={t} onParcours={() => setOnglet('parcours')} /> : null}
       {onglet === 'parcours' ? <Parcours t={t} /> : null}
       {onglet === 'votes' ? <Votes t={t} /> : null}
@@ -153,6 +155,23 @@ function Parcours({ t }: { t: Texte }) {
           );
         })}
       </Card>
+      {t.chronologie?.length ? (
+        <Section>
+          <H2>Chronologie officielle</H2>
+          <Card>
+            {[...t.chronologie].reverse().map((a, i, l) => (
+              <View key={a.date + a.code + i} style={{ flexDirection: 'row', gap: 12, padding: 12, borderBottomWidth: i === l.length - 1 ? 0 : 1, borderBottomColor: c.line2 }}>
+                <Text style={{ width: 92, fontFamily: F.ui7, fontSize: 13, color: c.ink2 }}>{new Date(a.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T1 style={{ fontSize: 14 }}>{(/^SN/.test(a.code) ? 'Sénat · ' : /^CMP/.test(a.code) ? 'CMP · ' : /^AN/.test(a.code) ? 'Assemblée · ' : '') + (a.libelle || a.code)}</T1>
+                  {a.statut ? <T3>{a.statut}</T3> : null}
+                </View>
+              </View>
+            ))}
+          </Card>
+          <T3>Actes du dossier législatif officiel, à l’Assemblée et au Sénat.</T3>
+        </Section>
+      ) : null}
       <Section>
         <H2>Délais de dépôt des amendements</H2>
         {t.delais ? <Delais t={t} /> : <Card><Empty>Pas encore annoncés.</Empty></Card>}

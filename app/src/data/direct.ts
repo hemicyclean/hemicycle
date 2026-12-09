@@ -1,6 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { useData } from './store';
+import { DEROULEUR, lireDirects, PAGE_DIRECTS, statutSeance, type Derouleur, type Retransmission, type StatutSeance } from './seance';
+import { minutes as minutesDe, useData } from './store';
 
 /**
  * Le direct de l'Assemblée, interrogé depuis le téléphone toutes les 30 secondes
@@ -32,6 +33,10 @@ export interface Direct {
   commissions: EnDirect[];
   majA: Date | null;
   erreur: string | null;
+  /** Dérouleur officiel de la séance (null : non joignable). */
+  derouleur: Derouleur | null;
+  /** Retransmissions en cours sur le portail vidéo (null : non joignable). */
+  directs: Retransmission[] | null;
   chargement: boolean;
   actualiser: () => void;
 }
@@ -44,13 +49,19 @@ async function json<T>(chemin: string, signal: AbortSignal): Promise<T> {
 
 function useDirectSource(): Direct {
   const { data } = useData();
-  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true });
+  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true, derouleur: null, directs: null });
   const docs = useRef(data.documents ?? {});
   docs.current = data.documents ?? {};
   const organes = useRef(data.organes);
   organes.current = data.organes;
 
   const charger = useCallback(async (signal: AbortSignal) => {
+    // Dérouleur et page des directs : indépendants d'eLiasse, chacun peut échouer seul.
+    const [der, dir] = await Promise.all([
+      fetch(DEROULEUR + '?t=' + Date.now(), { signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(PAGE_DIRECTS, { signal }).then((r) => (r.ok ? r.text() : null)).then((h) => (h == null ? null : lireDirects(h))).catch(() => null),
+    ]);
+    setEtat((s) => ({ ...s, derouleur: der as Derouleur | null, directs: dir }));
     try {
       const [examens, prochains] = await Promise.all([json<Examen[]>('examens', signal), json<Prochain[]>('prochainadiscuter', signal)]);
       const parUid = new Map(examens.map((e) => [e.uid, e]));
@@ -76,11 +87,11 @@ function useDirectSource(): Direct {
         };
       };
       const tous = (await Promise.all(prochains.map(lire))).filter((x): x is EnDirect => !!x);
-      setEtat({
+      setEtat((prec) => ({ ...prec,
         seance: tous.find((x) => x.organe === 'seance') ?? null,
         commissions: tous.filter((x) => x.organe !== 'seance' && x.examenEnCours),
         majA: new Date(), erreur: null, chargement: false,
-      });
+      }));
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
       setEtat((s) => ({ ...s, erreur: 'Direct indisponible pour le moment.', chargement: false }));
@@ -117,4 +128,14 @@ export function maintenantParis() {
   const p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     .formatToParts(new Date()).reduce<Record<string, string>>((o, x) => ({ ...o, [x.type]: x.value }), {});
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute), heure: `${Number(p.hour)}h${p.minute}` };
+}
+
+/** Statut de la séance publique, croisé entre dérouleur, portail vidéo, eLiasse et agenda. */
+export function useStatutSeance(): StatutSeance {
+  const { data } = useData();
+  const d = useDirect();
+  const n = maintenantParis();
+  const seancesDuJour = data.agenda.filter((e) => e.organe === 'seance' && e.date === n.date);
+  const prochaineAgenda = data.agenda.find((e) => e.organe === 'seance' && e.etat !== 'annulee' && (e.date > n.date || (e.date === n.date && minutesDe(e.heure) > n.minutes)));
+  return statutSeance({ maintenant: n, seancesDuJour, prochaineAgenda, derouleur: d.derouleur, directs: d.directs, eliasseEnCours: d.seance?.examenEnCours ? d.seance.texteLibelle : undefined });
 }

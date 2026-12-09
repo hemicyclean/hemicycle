@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Portrait } from '@/components/deputes';
+import { HistoriqueVotes } from '@/components/HistoriqueVotes';
 import { Empty, go, ReunionItem, TexteRow } from '@/components/items';
 import { Button, Card, Chip, Dot, Grow, H2, Icon, Kicker, Pill, Row, Screen, Section, Stat, T1, T2, T3, Title } from '@/components/ui';
 import { dateLongue, formatJour, useData } from '@/data/store';
@@ -84,38 +85,9 @@ export default function FicheDepute() {
       </Card>
 
       <Section>
-        <H2>{`Ses votes · ${votes.length} derniers scrutins publics`}</H2>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Stat value={`${participation} %`} label="Participation" color={c.acc} onPress={() => setFiltre('tous')} />
-          <Stat value={comparables.length ? `${Math.round((commeGroupe / comparables.length) * 100)} %` : '—'} label="Comme son groupe" color={g?.couleur ?? c.mut} />
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }}>
-          <Chip selected={filtre === 'tous'} onPress={() => setFiltre('tous')}>{`Tous (${votes.length})`}</Chip>
-          <Chip selected={filtre === 'P'} onPress={() => setFiltre('P')}>{`Pour (${compte('P')})`}</Chip>
-          <Chip selected={filtre === 'C'} onPress={() => setFiltre('C')}>{`Contre (${compte('C')})`}</Chip>
-          <Chip selected={filtre === 'A'} onPress={() => setFiltre('A')}>{`Abstention (${compte('A')})`}</Chip>
-          <Chip selected={filtre === '-'} onPress={() => setFiltre('-')}>{`Absent (${compte('-') + compte('N')})`}</Chip>
-        </ScrollView>
-        <Card>
-          {listeVotes.length ? listeVotes.map(({ l, s }, i) => {
-            const [lib, ton] = LETTRE[l] ?? LETTRE['-'];
-            const pg = s.groupes[d.groupe];
-            const ecart = pg && 'PCA'.includes(l) && GROUPE_LETTRE[pg] !== l;
-            return (
-              <Row key={s.id} last={i === listeVotes.length - 1} style={{ alignItems: 'flex-start' }} onPress={s.texte ? () => go(`/texte/${s.texte}`) : undefined} label={s.objet}>
-                <Grow gap={5}>
-                  <T3>{`${formatJour(s.date, data.aujourdhui)} · ${s.type ?? 'Scrutin public'} · ${s.resultat.toLowerCase()}`}</T3>
-                  <T1 style={{ fontSize: 15 }} numberOfLines={3}>{s.objet}</T1>
-                  <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                    <Pill tone={ton}>{lib}</Pill>
-                    {pg ? <Pill tone={ecart ? 'live' : 'neutral'}>{ecart ? `Groupe : ${pg.toLowerCase()}` : 'Comme son groupe'}</Pill> : null}
-                  </View>
-                </Grow>
-              </Row>
-            );
-          }) : <Empty>Aucun vote dans cette catégorie.</Empty>}
-        </Card>
-        <T3>Votes nominatifs publiés par l’Assemblée pour chaque scrutin public. « Absent » signifie que le député n’a pas pris part au vote, ce qui arrive aussi quand il siège ailleurs (commission, circonscription).</T3>
+        <H2>Ses votes en scrutin public</H2>
+        <HistoriqueVotes d={d} />
+        {comparables.length ? <T3>{`Sur les ${comparables.length} derniers scrutins où la position de son groupe est connue, ${d.civ === 'Mme' ? 'elle' : 'il'} a voté comme la majorité de son groupe dans ${Math.round((commeGroupe / comparables.length) * 100)} % des cas.`}</T3> : null}
       </Section>
 
       {com ? (

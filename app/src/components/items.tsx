@@ -1,3 +1,6 @@
+import * as WebBrowser from 'expo-web-browser';
+import { maintenantParis, useDirect } from '@/data/direct';
+import { directPour, PAGE_DIRECTS } from '@/data/seance';
 import { router, type Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { ETAPES, THEME_COULEUR } from '@/data/demo';
@@ -30,15 +33,50 @@ export function TexteRow({ t, last }: { t: Texte; last?: boolean }) {
   );
 }
 
-export function VideoBadge({ kind }: { kind: 'live' | 'rep' }) {
+export const ouvrirVideo = (url: string) => WebBrowser.openBrowserAsync(url);
+
+/**
+ * Bouton vidéo : actif seulement si une vidéo officielle existe (direct confirmé ou replay en ligne).
+ * Sinon, l'indisponibilité est indiquée sans bouton actif.
+ */
+export function BoutonVideo({ etat, url }: { etat: 'direct' | 'replay' | 'attente' | 'non-signalee' | 'portail'; url?: string }) {
   const c = useTheme();
-  const live = kind === 'live';
+  if (etat === 'attente' || etat === 'non-signalee') {
+    return (
+      <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: c.line, borderStyle: 'dashed' }}>
+        <Icon name="play" size={12} color={c.mut} width={2.4} />
+        <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.mut }}>{etat === 'attente' ? 'Vidéo pas encore en ligne' : 'Retransmission non signalée'}</Text>
+      </View>
+    );
+  }
+  const live = etat === 'direct';
+  const lien = url ?? PAGE_DIRECTS;
   return (
-    <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: live ? c.live : c.soft }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={live ? 'Regarder en direct' : etat === 'replay' ? 'Voir le replay' : 'Ouvrir le portail vidéo'} hitSlop={6} onPress={() => ouvrirVideo(lien)}
+      style={{ flexDirection: 'row', gap: 5, alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 8, backgroundColor: live ? c.live : c.soft }}>
       <Icon name="play" size={12} color={live ? '#fff' : c.ink} width={2.4} />
-      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: live ? '#fff' : c.ink }}>{live ? 'En direct' : 'Replay'}</Text>
-    </View>
+      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: live ? '#fff' : c.ink }}>{live ? 'En direct' : etat === 'replay' ? 'Replay' : 'Vérifier sur le portail vidéo'}</Text>
+    </Pressable>
   );
+}
+
+/** État vidéo d'une réunion, d'après le replay trouvé, les directs en cours et l'heure. */
+export function useVideoReunion(e: Reunion): { etat: 'direct' | 'replay' | 'attente' | 'non-signalee' | 'portail'; url?: string } | null {
+  const { data } = useData();
+  const { directs } = useDirect();
+  if (!e?.heure || e.etat === 'annulee') return null;
+  if (e.videoUrl) return { etat: 'replay', url: e.videoUrl };
+  const n = maintenantParis();
+  const debut = minutes(e.heure);
+  const enCours = e.date === n.date && n.minutes >= debut - 5 && n.minutes < debut + 240;
+  if (enCours) {
+    const d = directPour(e.organe === 'seance', data.organes[e.organe]?.nom ?? '', directs);
+    if (d) return { etat: 'direct', url: d.url };
+    if (directs == null) return e.video ? { etat: 'portail' } : null;
+    return e.video ? { etat: 'non-signalee' } : null;
+  }
+  if (e.videoStatut === 'attente' || (e.video && (e.date < n.date || (e.date === n.date && n.minutes >= debut + 240)) && e.date >= data.aujourdhui)) return { etat: 'attente' };
+  return null;
 }
 
 export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
@@ -49,7 +87,7 @@ export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
   const [label, color] = f.type === 'commission' && org ? [org.court ?? org.nom, org.couleur] : TYPES[f.type];
   const mine = (f.texte && suit('textes', f.texte)) || (f.organe && suit('organes', f.organe));
   return (
-    <Row last={last} style={{ alignItems: 'flex-start', borderLeftWidth: f.type === 'commission' && org ? 5 : 0, borderLeftColor: org?.couleur }} onPress={() => go(f.decryptage ? `/decryptage/${f.decryptage}` : f.lien)} label={f.titre}>
+    <Row last={last} style={{ alignItems: 'flex-start', borderLeftWidth: f.type === 'commission' && org ? 5 : 0, borderLeftColor: org?.couleur }} onPress={() => go(f.type === 'commission' ? f.lien : `/evenement/${f.id}`)} label={f.titre}>
       <Text style={{ fontFamily: F.ui8, fontSize: 16, width: 50, color: c.ink }}>{f.heure || '—'}</Text>
       <Grow gap={5}>
         <Kicker color={color}>{label + (f.date !== data.aujourdhui ? ' · ' + formatJour(f.date, data.aujourdhui).toLowerCase() : '')}</Kicker>
@@ -57,7 +95,7 @@ export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {f.important ? <Pill tone="live">{/^49\.3/.test(f.titre) ? '49.3' : /censure/i.test(f.titre) ? 'Censure' : 'Important'}</Pill> : null}
           {f.decryptage ? <Pill tone="com">Décryptage</Pill> : null}
-          {f.video ? <VideoBadge kind={f.video} /> : null}
+          {f.videoUrl ? <BoutonVideo etat="replay" url={f.videoUrl} /> : null}
           {mine ? <T3 color={c.acc}>Dans vos suivis</T3> : null}
         </View>
       </Grow>
@@ -68,23 +106,25 @@ export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
 export function ReunionItem({ e, withDate, last }: { e: Reunion; withDate?: boolean; last?: boolean }) {
   const c = useTheme();
   const { data, suit } = useData();
-  const org = data.organes[e.organe];
-  const now = minutes(data.maintenant), start = minutes(e.heure);
-  const filmee = e.video ?? (e.organe !== 'cmp' && e.organe !== 'def');
-  const video = !filmee ? null : e.date < data.aujourdhui || (e.date === data.aujourdhui && now > start + 120) ? 'rep' : e.date === data.aujourdhui && now >= start ? 'live' : null;
+  const org = e.organe === 'seance' ? { nom: 'Séance publique', couleur: c.live } : data.organes[e.organe];
+  const video = useVideoReunion(e);
   const mine = (e.texte && suit('textes', e.texte)) || suit('organes', e.organe) || e.deputes.some((d) => suit('deputes', d));
+  const annulee = e.etat === 'annulee';
   return (
-    <Row last={last} style={{ alignItems: 'flex-start' }} onPress={e.texte ? () => go(`/texte/${e.texte}`) : undefined} label={e.objet}>
-      <Text style={{ fontFamily: F.ui8, fontSize: 17, width: 56, color: c.ink }}>{e.heure}</Text>
+    <Row last={last} style={{ alignItems: 'flex-start', opacity: annulee ? 0.65 : 1 }} onPress={e.uid ? () => go(`/reunion/${e.uid}`) : e.texte ? () => go(`/texte/${e.texte}`) : undefined} label={e.objet}>
+      <Text style={{ fontFamily: F.ui8, fontSize: 17, width: 56, color: c.ink, textDecorationLine: annulee ? 'line-through' : 'none' }}>{e.heure}</Text>
       <Grow gap={5}>
         {withDate ? <Kicker>{formatJour(e.date, data.aujourdhui)}</Kicker> : null}
-        <T1>{e.objet}</T1>
+        <T1 style={annulee ? { textDecorationLine: 'line-through' } : undefined}>{e.objet}</T1>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Dot color={org?.couleur ?? c.mut} />
-          <T3 color={c.acc}>{org?.nom ?? e.organe}</T3>
+          <T3 color={org?.couleur ?? c.acc}>{org?.court ?? org?.nom ?? e.organe}</T3>
         </View>
-        {video ? <VideoBadge kind={video} /> : null}
-        {mine ? <T3 color={c.acc}>Dans vos suivis</T3> : null}
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {annulee ? <Pill tone="live">Annulée</Pill> : e.etat === 'reportee' ? <Pill tone="live">Reportée</Pill> : e.etat === 'eventuelle' ? <Pill>Éventuelle</Pill> : null}
+          {video ? <BoutonVideo {...video} /> : null}
+          {mine ? <T3 color={c.acc}>Dans vos suivis</T3> : null}
+        </View>
       </Grow>
     </Row>
   );

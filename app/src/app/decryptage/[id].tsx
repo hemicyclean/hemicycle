@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Empty, go, VideoBadge } from '@/components/items';
+import { Empty, go } from '@/components/items';
 import { Card, Chip, Dot, Grow, Icon, Kicker, Pill, Row, Screen, Section, SourceLine, T1, T2, T3, Title } from '@/components/ui';
 import { useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
@@ -21,7 +21,7 @@ export default function Decryptage() {
         <Kicker>{`Décryptage · ${d.surtitre}`}</Kicker>
         <Title size={29}>{d.titre}</Title>
         {t ? <Text accessibilityRole="link" onPress={() => go(`/texte/${t.id}`)} style={{ fontFamily: F.ui7, fontSize: 14, color: c.acc, textDecorationLine: 'underline' }}>{t.titre}</Text> : null}
-        {d.video ? <VideoBadge kind="rep" /> : null}
+
       </Section>
       <Section><Q>Que s’est-il passé ?</Q><Card style={{ padding: 18 }}><Text style={{ fontFamily: F.ui, fontSize: 16, lineHeight: 25, color: c.ink }}>{d.quoi}</Text></Card></Section>
       <Section><Q>Pourquoi ?</Q><Card style={{ padding: 18 }}><Text style={{ fontFamily: F.ui, fontSize: 16, lineHeight: 25, color: c.ink }}>{d.pourquoi}</Text></Card></Section>

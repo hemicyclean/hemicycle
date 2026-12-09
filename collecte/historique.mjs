@@ -17,9 +17,14 @@ export function construireHistorique(stockScrutins, { deputes, voteVersDossier, 
   const tri = stockScrutins.filter((s) => s.dateScrutin && s.numero)
     .sort((a, b) => Number(b.numero) - Number(a.numero));
   const colonnes = ['id', 'numero', 'date', 'objet', 'type', 'resultat', 'pour', 'contre', 'abstention', 'dossier', 'titreDossier', 'demandeur'];
+  // Les dossiers publiés en open data ont parfois quelques jours de retard sur les scrutins :
+  // à défaut de lien officiel, on rattache le scrutin au dossier dont le titre figure dans son objet.
+  const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const candidats = [...titres].filter(([, t]) => t && t.length > 25).map(([id, t]) => [id, norm(t).replace(/^(projet|proposition) de loi (organique )?/, '')]).filter(([, t]) => t.length > 20);
+  const parTitre = (objet) => { const o = norm(objet); let best = ''; let len = 0; for (const [id, t] of candidats) if (t.length > len && o.includes(t)) { best = id; len = t.length; } return best; };
   const lignes = tri.map((s) => {
     const dec = s.syntheseVote?.decompte ?? {};
-    const dossier = voteVersDossier.get(txt(s.uid)) ?? '';
+    const dossier = voteVersDossier.get(txt(s.uid)) ?? parTitre(s.titre ?? s.objet?.libelle ?? '');
     return [
       txt(s.uid), Number(s.numero), String(s.dateScrutin).slice(0, 10),
       String(s.titre ?? s.objet?.libelle ?? 'Scrutin public').replace(/\s+/g, ' ').trim(),

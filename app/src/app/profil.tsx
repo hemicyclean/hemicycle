@@ -32,14 +32,14 @@ export default function ProfilEcran() {
   };
 
   return (
-    <Screen back>
+    <Screen back entete={besoinDepute ? <ChampRecherche value={q} onChange={setQ} placeholder={unSeul ? 'Rechercher votre nom' : 'Rechercher un député : nom, département, groupe'} /> : undefined}>
       <Section gap={4}>
         <Kicker>Mon profil</Kicker>
         <Title>Qui êtes-vous ?</Title>
         <T2>Aucun code ni compte : toutes les informations de l’appli sont publiques. Votre choix reste sur ce téléphone et adapte l’accueil.</T2>
       </Section>
 
-      <View style={{ gap: 10 }}>
+      {q && besoinDepute ? null : <View style={{ gap: 10 }}>
         {CHOIX.map((x) => {
           const on = type === x.type;
           return (
@@ -56,7 +56,7 @@ export default function ProfilEcran() {
             </Pressable>
           );
         })}
-      </View>
+      </View>}
 
       {besoinDepute ? (
         <Section>
@@ -69,7 +69,6 @@ export default function ProfilEcran() {
               })}
             </Card>
           ) : null}
-          <ChampRecherche value={q} onChange={setQ} placeholder="Nom, département ou groupe" />
           {resultats.length ? (
             <Card>
               {resultats.filter((d) => !choisis.includes(d.id)).map((d, i, a) => (

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useData } from '@/data/store';
@@ -166,7 +166,11 @@ export function SourceLine({ jeu }: { jeu: string }) {
 }
 
 /* ---------- Écran : barre du haut, défilement, retour ---------- */
-export function Screen({ children, back, right }: { children: ReactNode; back?: boolean; right?: ReactNode }) {
+/**
+ * Écran standard. `entete` reste fixé sous la barre du haut (champ de recherche par exemple) :
+ * il reste visible quand le clavier est ouvert, et le contenu défile au-dessus du clavier.
+ */
+export function Screen({ children, back, right, entete, refreshControl }: { children: ReactNode; back?: boolean; right?: ReactNode; entete?: ReactNode; refreshControl?: React.ReactElement<any> }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const { data } = useData();
@@ -188,7 +192,10 @@ export function Screen({ children, back, right }: { children: ReactNode; back?: 
           </View>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      {entete ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center', borderBottomWidth: 1, borderBottomColor: c.line }}>{entete}</View> : null}
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" refreshControl={refreshControl}
+        contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         {back ? (
           <View style={s.rowBetween}>
             <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))}
@@ -200,6 +207,7 @@ export function Screen({ children, back, right }: { children: ReactNode; back?: 
         ) : null}
         {children}
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

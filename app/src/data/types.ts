@@ -37,6 +37,8 @@ export interface Texte {
   source?: string; derniereActivite?: string;
   /** Dernier acte franchi, avec son libellé officiel (ex. « Réunion de la CMP »). */
   derniereEtape?: { libelle: string; date: string };
+  texteInitial?: string;
+  chronologie?: { date: string; code: string; libelle: string; statut?: string }[];
   commissionResultat: { date: string; resultat: string; deposes: number };
   delais?: { commission: string; commissionOuvert: boolean; seance: string; seanceOuvert: boolean };
   voteFinal?: [number, number, number];
@@ -49,12 +51,24 @@ export interface Reunion {
   video?: boolean;
   /** Ordre du jour détaillé (séance publique). */
   points?: string[];
+  uid?: string;
+  /** confirmee, annulee, reportee ou eventuelle (agenda officiel). */
+  etat?: 'confirmee' | 'annulee' | 'reportee' | 'eventuelle';
+  etatOfficiel?: string;
+  /** seance, qag, vote-solennel, censure, declaration, cmp, commission, autre */
+  genres?: string[];
+  textes?: string[];
+  /** Vidéo officielle trouvée sur le portail vidéo. */
+  videoUrl?: string; videoTitre?: string;
+  /** Captation prévue mais vidéo pas encore en ligne. */
+  videoStatut?: 'attente';
 }
 
 export interface Scrutin {
   id: string; date: string; objet: string; resultat: 'Adopté' | 'Rejeté';
   decompte: [number, number, number]; groupes: Partial<Record<GroupId, Position>>; texte: string;
   type?: string;
+  numero?: number;
 }
 
 export type FlashType = 'seance' | 'commission' | 'vote' | 'amendement' | 'delai' | 'agenda';
@@ -64,6 +78,7 @@ export interface Flash {
   lien: string; decryptage?: string; video?: 'live' | 'rep'; texte?: string; organe?: string;
   /** 49.3, motion de censure, scrutin solennel. */
   important?: boolean;
+  videoUrl?: string; reunion?: string;
 }
 
 export interface Decryptage {
@@ -88,4 +103,9 @@ export interface Donnees {
   sources: Record<string, Source>;
   demo: boolean;
   genereLe?: string;
+  /** Historique complet des scrutins (fichier scrutins.json séparé). */
+  historique?: { nombre: number; du: string; au: string };
+  /** Flux de calendrier disponibles (ics/<id>.ics). */
+  calendriers?: string[];
+  videosDisponibles?: boolean;
 }

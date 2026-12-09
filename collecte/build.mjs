@@ -183,7 +183,7 @@ for (const d of stock.dossierParlementaire) {
     source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
     // Texte déposé (pour le décryptage) et chronologie complète des actes.
     texteInitial: liste.find((a) => /DEPOT$/.test(a.code) && a.texte)?.texte ?? '',
-    chronologie: liste.filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1)).map((a) => ({ date: a.date, code: a.code, libelle: a.libelle, statut: a.statut || undefined })).slice(-40),
+    chronologie: liste.filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1)).map((a) => ({ date: a.date, code: a.code, libelle: a.libelle, statut: a.statut || undefined })).slice(-20),
   });
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
@@ -255,6 +255,10 @@ for (const e of agenda) {
 }
 
 /* ---------- Scrutins ---------- */
+// Rattachement par le titre quand le lien officiel scrutin → dossier n'est pas encore publié.
+const normT = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const titresTextes = textes.map((t) => [t.id, normT(t.titre).replace(/^(projet|proposition) de loi (organique )?/, '')]).filter(([, t]) => t.length > 20);
+const texteParTitre = (objet) => { const o = normT(objet); let best = ''; let len = 0; for (const [id, t] of titresTextes) if (t.length > len && o.includes(t)) { best = id; len = t.length; } return best; };
 const POS = { pour: 'Pour', contre: 'Contre', abstention: 'Partagé' };
 const scrutins = stock.scrutin
   .filter((s) => s.dateScrutin)
@@ -267,7 +271,7 @@ const scrutins = stock.scrutin
       const p = g.vote?.positionMajoritaire;
       if (p && POS[p]) groupesVote[txt(g.organeRef)] = POS[p];
     }
-    const ref = voteVersDossier.get(txt(s.uid)) ?? txt(s.objet?.dossierLegislatif?.dossierRef ?? s.objet?.dossierRef);
+    const ref = voteVersDossier.get(txt(s.uid)) ?? (txt(s.objet?.dossierLegislatif?.dossierRef ?? s.objet?.dossierRef) || texteParTitre(s.titre ?? s.objet?.libelle ?? ''));
     return {
       id: txt(s.uid), numero: Number(s.numero), texte: idsTextes.has(ref) ? ref : '', date: (s.dateScrutin ?? '').slice(0, 10),
       objet: majuscule(couper(String(s.titre ?? s.objet?.libelle ?? 'Scrutin public').replace(/\s+/g, ' '), 180)),
