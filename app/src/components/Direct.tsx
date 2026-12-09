@@ -39,10 +39,14 @@ export function CarteSeance() {
   // eLiasse ne sert qu'à préciser le débat quand la séance est confirmée en cours.
   const amdt = st.etat === 'en-cours' && direct.seance?.examenEnCours ? direct.seance : null;
   const bibardDossier = st.enDiscussion?.bibard ? Object.entries(data.documents ?? {}).find(([doc]) => new RegExp(`B${st.enDiscussion!.bibard}$`).test(doc))?.[1] : undefined;
-  const dossier = amdt?.dossier ?? bibardDossier;
+  // Le dérouleur écrit les titres en capitales : on retrouve le titre officiel du texte quand c'est possible.
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const phaseNorm = st.enDiscussion?.texte ? norm(st.enDiscussion.texte) : '';
+  const texteDerouleur = phaseNorm.length > 10 ? data.textes.find((t) => norm(t.titre).includes(phaseNorm) || phaseNorm.includes(norm(t.titre).replace(/^(projet|proposition) de loi /, ''))) : undefined;
+  const dossier = amdt?.dossier ?? bibardDossier ?? texteDerouleur?.id;
   const aujourdhui = maintenantParis().date;
   const derniereSeance = [...data.agenda].reverse().find((e) => e.organe === 'seance' && e.date <= aujourdhui && e.videoUrl);
-  const titre = (st.etat === 'en-cours' || st.etat === 'suspendue') && st.enDiscussion?.texte ? st.enDiscussion.texte : st.titre;
+  const titre = (st.etat === 'en-cours' || st.etat === 'suspendue') && st.enDiscussion?.texte ? texteDerouleur?.titre ?? st.enDiscussion.texte : st.titre;
   const notionPhase = st.enDiscussion?.phase ? NOTION_PHASE[st.enDiscussion.phase] : undefined;
 
   return (
@@ -101,7 +105,7 @@ export function CarteSeance() {
           </Pressable>
         ) : null}
       </View>
-      {(st.etat === 'en-cours' || st.etat === 'suspendue') && st.video === 'non-signalee' ? (
+      {st.etat === 'en-cours' && st.video === 'non-signalee' ? (
         <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#C9D1E6' }}>Retransmission non signalée sur le portail vidéo pour le moment. La séance n’en est pas moins en cours.</Text>
       ) : null}
       <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(DEROULEUR_PAGE)}>

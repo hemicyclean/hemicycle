@@ -73,9 +73,11 @@ export function rattacher(agenda, organes, videos) {
         const n = mots(nom);
         let score = 0; for (const w of cible) if (n.has(w)) score++;
         // L'objet de la réunion aide à départager deux réunions de la même commission.
-        const o = mots(e.objet); let bonus = 0; for (const w of mots(v.titre.slice(avant.length))) if (o.has(w)) bonus++;
-        return { e, score: cible.size ? score / cible.size : 0, bonus };
-      }).filter((c) => c.score >= 0.6).sort((a, b) => b.score - a.score || b.bonus - a.bonus || (a.e.heure < b.e.heure ? -1 : 1));
+        const o = mots(e.objet + ' ' + nom); let bonus = 0; for (const w of mots(v.titre.slice(avant.length))) if (o.has(w)) bonus++;
+        // Une CMP est propre à un texte : il faut retrouver le texte dans le titre de la vidéo.
+        const cmp = /mixte paritaire/i.test(nom);
+        return { e, score: cible.size ? score / cible.size : 0, bonus, cmp };
+      }).filter((c) => c.score >= 0.6 && (!c.cmp || c.bonus >= 3)).sort((a, b) => b.score - a.score || b.bonus - a.bonus || (a.e.heure < b.e.heure ? -1 : 1));
       const c = candidats[0];
       if (c) { c.e.videoUrl = v.url; c.e.videoTitre = v.titre; prises.add(v.url); }
     }

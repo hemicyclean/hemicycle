@@ -27,7 +27,7 @@ function vevent(e, organes, stamp) {
   const desc = [e.points?.length ? 'Ordre du jour :\n- ' + e.points.join('\n- ') : e.objet, '', 'Source : Assemblée nationale (agenda officiel). Horaires susceptibles d’évoluer.'].join('\n');
   const rappel = seance ? 60 : 120; // une heure avant la séance, deux heures avant une commission
   return [
-    'BEGIN:VEVENT', `UID:${e.uid}@hemicycle`, `DTSTAMP:${stamp}`, `SEQUENCE:${e.sequence ?? 0}`,
+    'BEGIN:VEVENT', `UID:${e.uid}@hemicycle`, `DTSTAMP:${stamp}`, `SEQUENCE:${e.etat === 'annulee' ? 1 : 0}`,
     `DTSTART;TZID=Europe/Paris:${local(e.date, e.heure)}`, `DTEND;TZID=Europe/Paris:${plus(e.date, e.heure, seance ? 210 : 120)}`,
     `SUMMARY:${esc((e.etat === 'annulee' ? 'ANNULÉ – ' : '') + nom + ' : ' + e.objet)}`,
     `DESCRIPTION:${esc(desc)}`, 'LOCATION:Assemblée nationale\\, 126 rue de l’Université\\, Paris',

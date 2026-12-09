@@ -40,7 +40,7 @@ export default function Accueil() {
   const vusTextes = new Set<string>();
   const une = tries.filter((f) => { if (!f.texte) return true; if (vusTextes.has(f.texte)) return false; vusTextes.add(f.texte); return true; }).slice(0, 3);
   // Les temps forts à venir : votes solennels, motions, déclarations, CMP.
-  const aVenir = data.agenda.filter((e) => e.date >= n.date && e.date <= ajouterJours(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g))).slice(0, 4);
+  const aVenir = data.agenda.filter((e) => (e.date > n.date || (e.date === n.date && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) > n.minutes)) && e.date <= ajouterJours(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g))).slice(0, 4);
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={() => { actualiserDonnees(); direct.actualiser(); }} />}>

@@ -143,7 +143,7 @@ export const NOTIONS: Notion[] = [
     sources: [S.constitution, S.censure, S.f64, S.censuresAN],
   },
   {
-    cle: 'declaration-gouvernement', titre: 'La déclaration du Gouvernement (article 50-1)', motif: /d[ée]claration du gouvernement|50-1/i,
+    cle: 'declaration-gouvernement', titre: 'La déclaration du Gouvernement (article 50-1)', motif: /article 50-1|\b50-1\b|d[ée]claration du gouvernement suivie d.un d[ée]bat/i,
     express: 'Le Gouvernement s’exprime devant l’Assemblée sur un sujet précis, suivi d’un débat. Il peut demander un vote, mais ce vote n’engage pas sa responsabilité.',
     detail: ['Contrairement au 49.3 ou à la question de confiance, un vote négatif après une déclaration de l’article 50-1 n’oblige pas le Gouvernement à démissionner.'],
     sources: [S.constitution, S.f64],

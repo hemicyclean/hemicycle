@@ -98,7 +98,7 @@ export default function FicheEvenement() {
         <Section>
           <H2>Et maintenant ?</H2>
           <T2 style={{ fontSize: 15, lineHeight: 22, color: c.ink }}>
-            {t?.prochainVote ? `Prochaine étape annoncée : ${t.prochainVote.charAt(0).toLowerCase() + t.prochainVote.slice(1)}.` : 'Aucune prochaine étape n’est encore annoncée dans l’agenda officiel.'}
+            {t?.prochainVote ? `Prochaine étape annoncée : ${t.prochainVote.charAt(0).toLowerCase() + t.prochainVote.slice(1)}${t.prochainVote.endsWith('.') ? '' : '.'}` : 'Aucune prochaine étape n’est encore annoncée dans l’agenda officiel.'}
             {genre === '49.3' ? ' Après un 49.3, les députés disposent de 24 heures pour déposer une motion de censure, votée au plus tôt 48 heures après son dépôt. Si aucune motion n’est adoptée, le texte est considéré comme adopté à cette lecture.' : ''}
             {genre === 'Motion de censure' ? (/adoptée/.test(f.titre) ? ' Une motion de censure adoptée oblige le Premier ministre à remettre la démission du Gouvernement.' : / rejetée/.test(f.titre) ? ' La motion ayant été rejetée, le Gouvernement reste en place ; si elle suivait un 49.3, le texte est considéré comme adopté à cette lecture.' : '') : ''}
           </T2>

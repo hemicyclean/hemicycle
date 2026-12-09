@@ -3,6 +3,7 @@
  * et nombre de nouveautés depuis la dernière consultation, calculés à partir des données officielles.
  */
 import { useMemo } from 'react';
+import { maintenantParis } from './direct';
 import { normaliser, useData, type Suivis } from './store';
 import type { Donnees, Flash, Reunion } from './types';
 
@@ -76,7 +77,9 @@ function actusDe(data: Donnees, type: TypeSuivi, id: string): { passees: Actu[];
     ...evts.filter((f) => f.date <= aujourdhui).map((f) => ({ date: f.date, heure: f.heure, titre: f.titre, lien: f.id.startsWith('r') ? f.lien : `/evenement/${f.id}` })),
     ...reunions.filter((e) => e.date < aujourdhui && e.etat !== 'annulee').map((e) => ({ date: e.date, heure: e.heure, titre: e.objet, lien: `/reunion/${e.uid}` })),
   ].sort((a, b) => (a.date + (a.heure ?? '').padStart(5, '0') < b.date + (b.heure ?? '').padStart(5, '0') ? 1 : -1));
-  const futures = reunions.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee').map((e) => ({ date: e.date, heure: e.heure, titre: e.objet, lien: `/reunion/${e.uid}` }));
+  const n = maintenantParis();
+  const aVenir = (e: Reunion) => e.date > n.date || (e.date === n.date && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) > n.minutes);
+  const futures = reunions.filter((e) => aVenir(e) && e.etat !== 'annulee').map((e) => ({ date: e.date, heure: e.heure, titre: e.objet, lien: `/reunion/${e.uid}` }));
   return { passees, futures };
 }
 

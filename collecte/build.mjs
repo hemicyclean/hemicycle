@@ -337,7 +337,10 @@ for (const t of textes) for (const ev of t.evenements ?? []) {
   const lib = ev.libelle || ev.code;
   const engage = /DGVT/.test(ev.code) || /responsabilit|49/i.test(lib);
   fil.push({ id: 'e' + t.id + ev.code + ev.date, date: ev.date, heure: '', type: 'seance', important: true,
-    titre: `${engage ? '49.3 – ' : ''}${majuscule(lib)}${ev.statut ? ' (' + ev.statut.toLowerCase() + ')' : ''} : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
+    titre: engage ? `49.3 : le Gouvernement engage sa responsabilité sur le texte : ${t.titre}`
+      : /MOTION/.test(ev.code) && /censure/i.test(lib) ? `Motion de censure ${ev.statut ? ev.statut.toLowerCase() : 'déposée'} : ${t.titre}`
+      : `${majuscule(lib)}${ev.statut ? ' (' + ev.statut.toLowerCase() + ')' : ''} : ${t.titre}`,
+    lien: `/texte/${t.id}`, texte: t.id });
 }
 for (const t of textes.filter((x) => x.etape === 0 && x.derniereActivite >= addDays(TODAY, -3))) {
   fil.push({ id: 'd' + t.id, date: t.derniereActivite, heure: '', type: 'agenda', titre: `Nouveau texte déposé : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
