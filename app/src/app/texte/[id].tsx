@@ -11,7 +11,7 @@ import { Button, Card, H2, Icon, Kicker, Pill, Screen, Section, T1, T2, T3, Titl
 import { useDirect } from '@/data/direct';
 import { useExplication } from '@/data/explications';
 import { etapesDuTexte, quandVote, type Etape } from '@/data/parcours';
-import { useData, useFichier } from '@/data/store';
+import { normaliser, useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
 
@@ -36,7 +36,9 @@ export default function FicheTexte() {
   const scrutins = useMemo(() => {
     if (!t || !hist.donnees) return [];
     const k = Object.fromEntries(hist.donnees.colonnes.map((x, i) => [x, i]));
-    return hist.donnees.lignes.filter((l) => l[k.dossier] === t.id).map((l) => ({ numero: Number(l[k.numero]), date: String(l[k.date]), objet: String(l[k.objet]), resultat: String(l[k.resultat]), categorie: String(l[k.categorie] ?? 'autre') }));
+    const nn = (x: string) => normaliser(x).replace(/[^a-z0-9]+/g, ' ').trim();
+    const nt = nn(t.titre);
+    return hist.donnees.lignes.filter((l) => l[k.dossier] === t.id || (String(l[k.titreDossier] ?? '') && nn(String(l[k.titreDossier])) === nt)).map((l) => ({ numero: Number(l[k.numero]), date: String(l[k.date]), objet: String(l[k.objet]), resultat: String(l[k.resultat]), categorie: String(l[k.categorie] ?? 'autre') }));
   }, [t, hist.donnees]);
   const voteRef = scrutins.find((s) => s.categorie === 'ensemble') ?? scrutins[0];
   const detail = useFichier<DetailScrutin>(voteRef ? `scrutins/${voteRef.numero}.json` : null);

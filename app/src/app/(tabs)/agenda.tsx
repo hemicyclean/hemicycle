@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { AbonnementFlux } from '@/components/comprendre';
 import { ChampRecherche } from '@/components/deputes';
 import { Empty, ReunionItem } from '@/components/items';
-import { Card, Chip, H2, Icon, Kicker, Screen, Section, T3, Title } from '@/components/ui';
+import { Card, Chip, H2, Icon, Kicker, Screen, Section, T1, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { ajouterJours, formatJour, normaliser, useData, versDate } from '@/data/store';
 import type { Reunion } from '@/data/types';
@@ -25,10 +25,13 @@ export default function Agenda() {
   const [jour, setJour] = useState(aujourdhui);
   const [filtres, setFiltres] = useState<string[]>([]);
   const [q, setQ] = useState('');
+  const [commission, setCommission] = useState<string | null>(null);
+  const [choixCom, setChoixCom] = useState(false);
 
   // Commissions des députés suivis : l'agenda officiel ne liste pas les députés présents.
   const commissionsDeputes = useMemo(() => new Set(suivis.deputes.map((id) => data.deputes.find((d) => d.id === id)?.commission).filter(Boolean) as string[]), [suivis.deputes, data.deputes]);
   const passe = (e: Reunion) => {
+    if (commission && e.organe !== commission) return false;
     if (!filtres.length) return true;
     return filtres.some((f) => {
       if (f === 'textes-suivis') return (e.textes ?? [e.texte]).some((t) => t && suit('textes', t));
@@ -86,7 +89,8 @@ export default function Agenda() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
-        <Chip selected={!filtres.length} onPress={() => setFiltres([])}>Tout</Chip>
+        <Chip selected={!filtres.length && !commission} onPress={() => { setFiltres([]); setCommission(null); }}>Tout</Chip>
+        <Chip selected={!!commission} onPress={() => setChoixCom(true)}>{commission ? `${commission === 'seance' ? 'Séance' : data.organes[commission]?.court ?? data.organes[commission]?.nom ?? 'Commission'} ▾` : 'Une commission ▾'}</Chip>
         {FILTRES.map((f) => <Chip key={f.k} selected={filtres.includes(f.k)} onPress={() => setFiltres((l) => (l.includes(f.k) ? l.filter((x) => x !== f.k) : [...l, f.k]))}>{f.l}</Chip>)}
       </ScrollView>
 
@@ -154,6 +158,29 @@ export default function Agenda() {
           {mode === 'jour' ? <Liste jours={[jour]} /> : mode === 'semaine' ? <Liste jours={semaine} /> : <T3>Touchez un jour pour voir ses réunions.</T3>}
         </>
       )}
+
+      <Modal visible={choixCom} transparent animationType="slide" onRequestClose={() => setChoixCom(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: '#0006' }} onPress={() => setChoixCom(false)} accessibilityLabel="Fermer" />
+        <View style={{ backgroundColor: c.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '75%' }}>
+          <ScrollView contentContainerStyle={{ padding: 18, gap: 8, paddingBottom: 36 }}>
+            <T1 style={{ fontSize: 18 }}>Afficher une seule commission</T1>
+            {[
+              ['Mes commissions suivies', suivis.organes.filter((o) => o !== 'seance')],
+              ['Commissions de mes députés', [...commissionsDeputes]],
+              ['Toutes les commissions permanentes', Object.entries(data.organes).filter(([, o]) => o.court && o.court !== 'CMP').map(([id]) => id)],
+            ].map(([titre, ids]) => (ids as string[]).length ? (
+              <View key={titre as string} style={{ gap: 6 }}>
+                <Kicker>{titre as string}</Kicker>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {(ids as string[]).map((id) => <Chip key={id} selected={commission === id} onPress={() => { setCommission(id); setChoixCom(false); }}>{data.organes[id]?.court ?? data.organes[id]?.nom ?? id}</Chip>)}
+                </View>
+              </View>
+            ) : null)}
+            <Chip selected={commission === 'seance'} onPress={() => { setCommission('seance'); setChoixCom(false); }}>Séance publique</Chip>
+            {commission ? <Chip onPress={() => { setCommission(null); setChoixCom(false); }}>Toutes les réunions</Chip> : null}
+          </ScrollView>
+        </View>
+      </Modal>
 
       <Section>
         <H2>Dans votre agenda personnel</H2>

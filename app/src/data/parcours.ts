@@ -28,22 +28,36 @@ const LECTURES: Record<string, [string, Etape['lieu'], string, string]> = {
 };
 const prefixe = (code: string) => (code.startsWith('PROM') ? 'PROM' : code.startsWith('CC') ? 'CC' : code.split('-')[0]);
 
+/** Date d'adoption définitive (vote conforme des conclusions de CMP, lecture définitive), si elle a eu lieu. */
+export function adoptionDefinitive(t: Texte): string | undefined {
+  const chrono = t.chronologie ?? [];
+  const dec = (re: RegExp) => chrono.filter((a) => re.test(a.code) && /adopt/i.test(a.statut ?? ''));
+  const ldef = dec(/LDEF.*DEC/)[0];
+  if (ldef) return ldef.date;
+  const an = dec(/CMP-DEBATS-AN-DEC/).pop(), sn = dec(/CMP-DEBATS-SN-DEC/).pop();
+  if (an && sn) return an.date > sn.date ? an.date : sn.date;
+  return undefined;
+}
+
 export function etapesDuTexte(t: Texte, data: Donnees): Etape[] {
   const chrono = t.chronologie ?? [];
+  const adopte = adoptionDefinitive(t);
   const ordre: string[] = [];
   for (const a of chrono) { const p = prefixe(a.code); if (LECTURES[p] && !ordre.includes(p)) ordre.push(p); }
   const promulgue = ordre.includes('PROM');
   const etapes: Etape[] = ordre.map((p, i) => {
     const actes = chrono.filter((a) => prefixe(a.code) === p).map((a) => ({ date: a.date, libelle: a.libelle, statut: a.statut }));
     const [titre, lieu, notion, explication] = LECTURES[p];
-    return { cle: p, titre, lieu, notion, explication, etat: i === ordre.length - 1 && !promulgue ? 'actuelle' : 'faite', debut: actes[0]?.date, fin: actes[actes.length - 1]?.date, actes };
+    return { cle: p, titre, lieu, notion, explication, etat: i === ordre.length - 1 && !promulgue && !adopte ? 'actuelle' : 'faite', debut: actes[0]?.date, fin: actes[actes.length - 1]?.date, actes };
   });
+  if (adopte && !promulgue && !ordre.includes('CC')) etapes.push({ cle: 'adoption', titre: 'Adoption définitive', lieu: 'AN', notion: 'navette', explication: 'Les deux assemblées ont adopté le même texte (ou l’Assemblée a statué définitivement).', etat: 'faite', debut: adopte, actes: [] });
   // Étapes à venir : la prochaine réunion annoncée est « confirmée », les suivantes « éventuelles ».
   const aujourdhui = data.aujourdhui;
   const prochaine = data.agenda.find((e) => e.date >= aujourdhui && e.etat !== 'annulee' && (e.textes ?? [e.texte]).includes(t.id));
   const dernier = ordre[ordre.length - 1];
   const suite: [string, string, Etape['lieu'], string][] = [];
-  if (!dernier) suite.push(['Examen à l’Assemblée', 'Commission puis séance publique.', 'AN', 'lecture']);
+  if (adopte) { /* plus de lecture : restent le Conseil constitutionnel et la promulgation */ }
+  else if (!dernier) suite.push(['Examen à l’Assemblée', 'Commission puis séance publique.', 'AN', 'lecture']);
   else if (dernier === 'AN1') suite.push(['Examen au Sénat', 'Si l’Assemblée adopte le texte, il est transmis au Sénat.', 'SN', 'navette']);
   else if (dernier === 'SN1' || dernier === 'AN2' || dernier === 'SN2') suite.push(['CMP ou nouvelle lecture', t.procedureAcceleree ? 'Procédure accélérée : une commission mixte paritaire peut être convoquée dès maintenant.' : 'Le texte continue la navette ou une CMP est convoquée.', 'CMP', 'cmp']);
   else if (dernier === 'CMP') suite.push(['Vote du texte de la CMP ou nouvelle lecture', 'Si la CMP a trouvé un accord, chaque assemblée vote son texte ; sinon, nouvelle lecture.', 'AN', 'cmp']);
@@ -68,8 +82,8 @@ export function quandVote(t: Texte, data: Donnees, enDirect = false): QuandVote 
   const chrono = t.chronologie ?? [];
   const prom = chrono.find((a) => a.code.startsWith('PROM'));
   if (prom) return { titre: 'Le texte est devenu loi', detail: `Promulgation et publication le ${fr(prom.date)}. Certaines mesures peuvent encore attendre leurs décrets d’application.`, certitude: 'acquis' };
-  const adoptionDef = [...chrono].reverse().find((a) => /DEBATS-(DEC|AN-DEC)|LDEF.*DEC/.test(a.code) && /adopt/i.test(a.statut ?? '') && /CMP-DEBATS|LDEF/.test(a.code));
-  if (adoptionDef && t.etape >= 4) return { titre: 'Texte définitivement adopté', detail: `Adoption définitive le ${fr(adoptionDef.date)}. Prochaines étapes : éventuel Conseil constitutionnel, puis promulgation.`, certitude: 'acquis' };
+  const adoptionDef = adoptionDefinitive(t);
+  if (adoptionDef) return { titre: 'Texte définitivement adopté', detail: `Adoption définitive le ${fr(adoptionDef)}. Prochaines étapes : éventuel Conseil constitutionnel, puis promulgation dans les 15 jours.`, certitude: 'acquis' };
   if (enDirect) return { titre: 'En cours d’examen en séance', detail: 'Le texte est examiné article par article en ce moment. La date du vote sur l’ensemble dépendra de l’avancement des débats.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', certitude: 'previsionnel' };
   const aujourdhui = data.aujourdhui;
   const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && (e.textes ?? [e.texte]).includes(t.id));

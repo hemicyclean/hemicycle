@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useProgramme } from '@/data/programme';
 import { useData } from '@/data/store';
 import { F, HEMI, useTheme } from '@/theme';
 
@@ -30,6 +31,7 @@ const ICONS: Record<string, string> = {
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', mark: 'M6 3h12v18l-6-4-6 4z', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
   spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z',
   play: 'M7 4l13 8-13 8z', check: 'M5 12l5 5L20 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', doc: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5', mail: 'M3 6h18v12H3zM3 7l9 6 9-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
 };
 export function Icon({ name, size = 20, color, width = 1.9 }: { name: keyof typeof ICONS | string; size?: number; color?: string; width?: number }) {
@@ -185,10 +187,11 @@ export function Screen({ children, back, right, entete, refreshControl }: { chil
           </Pressable>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {data.demo ? <Pill tone="neutral">Démo</Pill> : null}
-            <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={() => router.navigate('/profil')}
+            <Pressable accessibilityRole="button" accessibilityLabel="Rechercher" onPress={() => router.navigate('/recherche')}
               style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="user" size={19} />
+              <Icon name="search" size={18} />
             </Pressable>
+            <AvatarProgramme />
           </View>
         </View>
       </View>
@@ -217,3 +220,38 @@ export const s = StyleSheet.create({
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   shadow: { boxShadow: '0 10px 24px -18px rgba(0,0,0,0.3)' },
 });
+
+/**
+ * Avatar entouré d'un cercle aux couleurs de l'hémicycle quand le programme du jour n'a pas été vu
+ * (atténué une fois vu). Toucher l'avatar ouvre le programme ; le petit engrenage ouvre le profil.
+ */
+function AvatarProgramme() {
+  const c = useTheme();
+  const { profil } = useData();
+  const { disponible, nonVu } = useProgramme();
+  const initiales = profil?.type === 'depute' ? 'D' : profil?.type === 'collaborateur' ? 'C' : null;
+  const segments = HEMI.slice(0, 6);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={disponible ? (nonVu ? 'Mon programme du jour, nouveau' : 'Mon programme du jour') : 'Mon profil'} onPress={() => router.navigate(disponible ? '/programme' : '/profil')}
+        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        {disponible ? (
+          <Svg width={44} height={44} style={{ position: 'absolute' }}>
+            {segments.map((col, i) => {
+              const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2 + 0.08, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2 - 0.08, r = 20.5;
+              return <Path key={i} d={`M ${22 + r * Math.cos(a0)} ${22 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${22 + r * Math.cos(a1)} ${22 + r * Math.sin(a1)}`} stroke={nonVu ? col : c.line} strokeWidth={3} fill="none" strokeLinecap="round" />;
+            })}
+          </Svg>
+        ) : null}
+        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.card, borderWidth: disponible ? 0 : 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+          {initiales ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>{initiales}</Text> : <Icon name="user" size={18} />}
+        </View>
+      </Pressable>
+      {disponible ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Mon profil et réglages" hitSlop={6} onPress={() => router.navigate('/profil')}>
+          <Icon name="gear" size={19} color={c.ink2} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}

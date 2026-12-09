@@ -2,6 +2,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { AjouterAgenda, EnClair } from '@/components/comprendre';
+import { TexteExplique } from '@/components/Terme';
+import { F } from '@/theme';
 import { BoutonVideo, Empty, go, TexteRow, useVideoReunion } from '@/components/items';
 import { Button, Card, Dot, H2, Kicker, Pill, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
 import { dateLongue, useData } from '@/data/store';
@@ -46,7 +48,7 @@ export default function FicheReunion() {
       <Section>
         <H2>Ordre du jour</H2>
         <Card style={{ padding: 16, gap: 10 }}>
-          {points.map((p, i) => <T1 key={i} style={{ fontSize: 15, lineHeight: 21 }}>{`${points.length > 1 ? `${i + 1}. ` : ''}${p}`}</T1>)}
+          {points.map((p, i) => <TexteExplique key={i} texte={`${points.length > 1 ? `${i + 1}. ` : ''}${p}`} style={{ fontFamily: F.ui7 }} max={2} />)}
         </Card>
         {e.etatOfficiel && e.etat !== 'confirmee' ? <T3>{`État officiel : ${e.etatOfficiel}`}</T3> : null}
       </Section>

@@ -6,23 +6,17 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Open data amendements et questions
+      - name: Adresses officielles
         run: |
           mkdir -p sonde && cd sonde
-          B=https://data.assemblee-nationale.fr/static/openData/repository/17
-          for u in loi/amendements_div_legis/Amendements.json.zip questions/questions_ecrites/Questions_ecrites.json.zip questions/questions_orales_sans_debat/Questions_orales_sans_debat.json.zip questions/questions_gouvernement/Questions_gouvernement.json.zip; do
-            curl -sIL "$B/$u" | grep -iE "^HTTP|content-length" | tr '\n' ' '; echo " $u"
-          done > urls.txt
-          cat urls.txt
-          for n in questions_ecrites/Questions_ecrites questions_orales_sans_debat/Questions_orales_sans_debat questions_gouvernement/Questions_gouvernement; do
-            f=$(basename $n); curl -sfL -o $f.zip "$B/questions/$n.json.zip" || continue
-            mkdir -p x-$f && unzip -q -o $f.zip -d x-$f; echo "$f: $(find x-$f -name '*.json' | wc -l) fichiers"
-            find x-$f -name '*.json' | head -1 | xargs -I{} cp {} exemple-$f.json
-            find x-$f -name '*.json' | tail -1 | xargs -I{} cp {} exemple2-$f.json
-            rm -rf x-$f $f.zip
-          done
-          curl -sfL -o am.zip "$B/loi/amendements_div_legis/Amendements.json.zip" && ls -la am.zip && unzip -l am.zip | tail -1 && unzip -l am.zip | sed -n '4,6p' > am-liste.txt && f=$(unzip -Z1 am.zip | grep json | tail -1) && unzip -p am.zip "$f" > exemple-amendement.json && f2=$(unzip -Z1 am.zip | grep json | sed -n '1000p') && unzip -p am.zip "$f2" > exemple2-amendement.json; rm -f am.zip
-          ls -la
+          for u in https://www.assemblee-nationale.fr/dyn/17/amendements/AMANR5L17PO838901BTC2200P0D1N000043 \
+                   https://questions.assemblee-nationale.fr/q17/17-369QOSD.htm \
+                   https://questions.assemblee-nationale.fr/q17/17-1678QG.htm \
+                   https://questions.assemblee-nationale.fr/q17/17-1000QE.htm \
+                   https://www.assemblee-nationale.fr/dyn/17/scrutins/10383 \
+                   https://www.assemblee-nationale.fr/dyn/org/PO59046; do
+            curl -s -L -A 'Mozilla/5.0' -o page.html -w "%{http_code} %{url_effective} " "$u"; grep -o '<title>[^<]*' page.html | head -1; echo
+          done > adresses.txt; cat adresses.txt; rm -f page.html
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A

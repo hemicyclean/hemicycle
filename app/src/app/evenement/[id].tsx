@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { BoutonEnClair, ExplicationComplete } from '@/components/comprendre';
+import { TexteExplique } from '@/components/Terme';
 import { BoutonVideo, Empty, go, TexteRow } from '@/components/items';
 import { Card, Dot, H2, Icon, Kicker, Pill, Row, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
 import { useExplication } from '@/data/explications';
@@ -44,7 +45,7 @@ export default function FicheEvenement() {
         <>
           <Section>
             <H2>Ce qui vient de se passer</H2>
-            <T2 style={{ fontSize: 16, lineHeight: 23, color: c.ink }}>{`${dateLongue(f.date)} : ${f.titre}.`}</T2>
+            <TexteExplique texte={`${dateLongue(f.date)} : ${f.titre}.`} style={{ fontSize: 16, lineHeight: 23 }} />
           </Section>
 
           {notions.length ? (
@@ -90,6 +91,7 @@ export default function FicheEvenement() {
               </Card>
             </>
           ) : <T2>Aucun vote public n’a encore été enregistré sur ce sujet.</T2>}
+          {scrutin?.numero ? <Pressable accessibilityRole="link" onPress={() => go(`/scrutin/${scrutin.numero}`)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir l’hémicycle et le vote de chaque député →</Text></Pressable> : null}
           <T3>Ces positions sont celles constatées dans les votes (position majoritaire de chaque groupe). Les déclarations et intentions de vote des groupes ne sont pas encore collectées automatiquement : aucune n’est présentée ici.</T3>
         </Section>
       ) : null}

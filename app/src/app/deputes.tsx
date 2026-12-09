@@ -18,7 +18,7 @@ export default function Annuaire() {
   const groupes = [...data.groupes].sort((a, b) => data.deputes.filter((d) => d.groupe === b.id).length - data.deputes.filter((d) => d.groupe === a.id).length);
 
   return (
-    <Screen back entete={<ChampRecherche value={q} onChange={setQ} placeholder="Nom, prénom, département, circonscription ou groupe" />}>
+    <Screen back entete={<ChampRecherche value={q} onChange={setQ} placeholder="Nom, département, groupe, commission, fonction…" />}>
       <Section gap={4}>
         <Kicker>{`${data.deputes.length} députés en exercice`}</Kicker>
         <Title>Les députés</Title>

@@ -62,8 +62,8 @@ export function useRechercheDeputes(q: string, max = 30) {
     const mots = n.split(/\s+/);
     return data.deputes.filter((d) => {
       const g = data.groupes.find((x) => x.id === d.groupe);
-      const h = normaliser(`${d.nom} ${d.departement ?? ''} ${d.numDepartement ?? ''} ${d.circonscription} ${g?.abrege ?? ''} ${g?.nom ?? ''}`);
+      const h = normaliser(`${d.nom} ${d.departement ?? ''} ${d.numDepartement ?? ''} ${d.circonscription} ${g?.abrege ?? ''} ${g?.nom ?? ''} ${data.organes[d.commission]?.nom ?? ''} ${data.organes[d.commission]?.court ?? ''} ${d.qualiteCommission ?? ''} ${d.qualiteGroupe ?? ''}`);
       return mots.every((m) => h.includes(m));
     }).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).slice(0, max);
-  }, [q, data.deputes, data.groupes, max]);
+  }, [q, data.deputes, data.groupes, data.organes, max]);
 }
