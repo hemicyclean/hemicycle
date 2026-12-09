@@ -59,7 +59,29 @@ assert.equal(d.textes[0].statut, 'En séance');
 assert.equal(d.textes[0].commission, 'PO3');
 assert.deepEqual(d.textes[0].dates, ['14 oct.', '20 nov.', '8 déc.']);
 assert.deepEqual(d.textes[0].positions.PO2[0], 'Pour');
-assert.equal(d.agenda.length, 1, 'la réunion annulée est écartée');
+assert.equal(d.agenda.length, 2, 'la réunion annulée est conservée');
+assert.equal(d.agenda.filter((e) => e.etat === 'annulee').length, 1, 'et signalée comme annulée');
+assert.ok(d.agenda.find((e) => e.etat !== 'annulee').genres.includes('seance'), 'catégorie séance');
+{
+  const dir = path.dirname(out);
+  const h = JSON.parse(fs.readFileSync(path.join(dir, 'scrutins.json'), 'utf8'));
+  assert.equal(h.nombre, 1, 'historique complet des scrutins');
+  const v = JSON.parse(fs.readFileSync(path.join(dir, 'votes', 'PA1.json'), 'utf8'));
+  assert.equal(v.votes, 'P', 'votes nominatifs de l’historique');
+  const ics = fs.readFileSync(path.join(dir, 'ics', 'seance.ics'), 'utf8');
+  assert.match(ics, /BEGIN:VEVENT/); assert.match(ics, /TZID=Europe\/Paris/);
+  assert.match(fs.readFileSync(path.join(dir, 'ics', 'tout.ics'), 'utf8'), /STATUS:CANCELLED/, 'annulation transmise aux agendas abonnés');
+}
+// Vidéos : lecture d'une liste du portail et rattachement à la réunion.
+{
+  const { lireListe, rattacher } = await import('../videos.mjs');
+  const html = '<a class="vr" onmouseout="x" aria-label="Vidéo : 1&egrave;re s&eacute;ance : Questions au Gouvernement du 3 mars 2026" data-title="<span class=\'date\'>3</span>" href="video.123_abc.1ere-seance-3-mars-2026">';
+  const v = lireListe(html, 'seance');
+  assert.equal(v.length, 1); assert.equal(v[0].date, '2026-03-03'); assert.equal(v[0].titre, '1ère séance : Questions au Gouvernement');
+  const ag = [{ date: '2026-03-03', heure: '15h00', organe: 'seance', objet: 'QAG', etat: 'confirmee' }];
+  rattacher(ag, {}, v);
+  assert.equal(ag[0].videoUrl, 'https://videos.assemblee-nationale.fr/video.123_abc.1ere-seance-3-mars-2026');
+}
 assert.equal(d.agenda[0].organe, 'seance');
 assert.equal(d.agenda[0].heure, '21h30');
 assert.equal(d.agenda[0].texte, 'DLR1');

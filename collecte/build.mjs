@@ -6,6 +6,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { lireVideos, rattacher } from './videos.mjs';
+import { construireHistorique } from './historique.mjs';
+import { ecrireCalendriers } from './ics.mjs';
 
 const [, , RAW = 'raw', OUT = 'public/hemicycle.json'] = process.argv;
 const NOW = new Date(process.env.HEMICYCLE_NOW ?? Date.now());
@@ -125,7 +128,7 @@ function actes(liste, out = []) {
     if (!a || typeof a !== 'object') continue;
     const code = a.codeActe ?? '';
     const date = (a.dateActe ?? '').slice(0, 10);
-    out.push({ code, date, organe: txt(a.organeRef), statut: a.statutConclusion?.libelle ?? a.decision?.libelle ?? '', libelle: a.libelleActe?.nomCanonique ?? '', votes: arr(a.voteRefs?.voteRef).map(txt).filter(Boolean) });
+    out.push({ code, date, organe: txt(a.organeRef), statut: a.statutConclusion?.libelle ?? a.decision?.libelle ?? '', libelle: a.libelleActe?.nomCanonique ?? '', votes: arr(a.voteRefs?.voteRef).map(txt).filter(Boolean), texte: txt(a.texteAssocie) || txt(a.texteAdopte) });
     actes(a.actesLegislatifs?.acteLegislatif, out);
   }
   return out;
@@ -149,11 +152,13 @@ for (const r of reunionsBrutes) for (const p of arr(r.ODJ?.pointsODJ?.pointODJ))
 const LIMITE = addDays(TODAY, -90);
 const dossiers = [];
 const voteVersDossier = new Map();
+const titres = new Map(); // titre de tous les dossiers, pour l'historique des scrutins
 for (const d of stock.dossierParlementaire) {
   const uid = txt(d.uid);
   if (!uid) continue;
   const procedure = d.procedureParlementaire?.libelle ?? '';
   if (!/loi/i.test(procedure)) continue; // on garde les projets et propositions de loi
+  titres.set(uid, majuscule(d.titreDossier?.titre ?? ''));
   const liste = actes(d.actesLegislatifs?.acteLegislatif).filter((a) => a.date);
   for (const a of liste) for (const v of a.votes) voteVersDossier.set(v, uid);
   // Les actes datés dans le futur (séance programmée) ne font pas avancer le texte.
@@ -176,6 +181,9 @@ for (const d of stock.dossierParlementaire) {
     derniereActivite: dernier.date,
     seanceProgrammee: liste.filter((x) => x.date > TODAY && etapeDe(x.code) === 2).map((x) => x.date).sort()[0] ?? '',
     source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
+    // Texte déposé (pour le décryptage) et chronologie complète des actes.
+    texteInitial: liste.find((a) => /DEPOT$/.test(a.code) && a.texte)?.texte ?? '',
+    chronologie: liste.filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1)).map((a) => ({ date: a.date, code: a.code, libelle: a.libelle, statut: a.statut || undefined })).slice(-40),
   });
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
@@ -195,7 +203,9 @@ for (const r of reunionsBrutes) {
   if (!debut || isNaN(debut)) continue;
   const date = isoParis(debut);
   if (date < addDays(TODAY, -14) || date > addDays(TODAY, 45)) continue;
-  if (/annul/i.test(r.cycleDeVie?.etat ?? '')) continue;
+  // Réunions annulées ou reportées : conservées et signalées (et retirées des agendas abonnés).
+  const etatBrut = String(r.cycleDeVie?.etat ?? '');
+  const etat = /annul|supprim/i.test(etatBrut) ? 'annulee' : /report/i.test(etatBrut) ? 'reportee' : /ventuel/i.test(etatBrut) ? 'eventuelle' : 'confirmee';
   const orgUid = txt(r.organeReuniRef);
   const estSeance = orgUid && organes.get(orgUid)?.codeType === 'ASSEMBLEE' || /seance/i.test(r['@xsi:type'] ?? '') || orgUid === txt(assemblee?.uid);
   const organe = estSeance ? 'seance' : orgUid;
@@ -212,13 +222,37 @@ for (const r of reunionsBrutes) {
   const refs = points.flatMap((p) => arr(p.dossiersLegislatifsRefs?.dossierRef).map(txt));
   agenda.push({
     id: agenda.length, uid: txt(r.uid), date, heure: heureParis(debut), organe, objet: majuscule(objet),
-    texte: refs.find((x) => idsTextes.has(x)), deputes: [],
+    texte: refs.find((x) => idsTextes.has(x)), deputes: [], etat, etatOfficiel: etatBrut || undefined,
+    textes: [...new Set(refs.filter((x) => idsTextes.has(x)))],
     // Ordre du jour complet de la séance publique (plusieurs textes peuvent s'y succéder).
     points: estSeance ? [...new Set([...resume, ...points.map((p) => txt(p.objet))].map((x) => majuscule(couper(propre(x || ''), 160))).filter((x) => x.length > 3))].slice(0, 8) : undefined, video: r.captationVideo === true || r.captationVideo === 'true',
   });
 }
 agenda.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? -1 : 1));
 agenda.forEach((e, i) => (e.id = i));
+// Catégories pour les filtres de l'agenda.
+for (const e of agenda) {
+  const tout = [e.objet, ...(e.points ?? [])].join(' ');
+  const g = [];
+  if (e.organe === 'seance') {
+    g.push('seance');
+    if (/questions au gouvernement/i.test(tout)) g.push('qag');
+    if (/vote solennel|explications de vote et vote par scrutin public|vote par scrutin public sur l.ensemble/i.test(tout)) g.push('vote-solennel');
+    if (/motion de censure/i.test(tout)) g.push('censure');
+    if (/déclaration du gouvernement|article 50-1/i.test(tout)) g.push('declaration');
+  } else if (organesSortie[e.organe]?.court === 'CMP') g.push('cmp');
+  else if (comper.some((o) => txt(o.uid) === e.organe)) g.push('commission');
+  else g.push('autre');
+  e.genres = g;
+}
+// Vidéos officielles : rattachement des replays aux réunions.
+const { videos, disponible: videosDisponibles } = lireVideos(RAW);
+rattacher(agenda, organesSortie, videos);
+for (const e of agenda) {
+  if (e.videoUrl || e.etat === 'annulee') continue;
+  // Captation prévue mais vidéo pas encore en ligne : on le dit, sans lien actif.
+  if (e.video && e.date <= TODAY && e.date >= addDays(TODAY, -3)) e.videoStatut = 'attente';
+}
 
 /* ---------- Scrutins ---------- */
 const POS = { pour: 'Pour', contre: 'Contre', abstention: 'Partagé' };
@@ -285,12 +319,13 @@ for (const s of scrutins.filter((x) => x.date >= addDays(TODAY, -3)).slice(0, 25
 const minutes = (h) => { const [x, y] = h.split('h'); return Number(x) * 60 + Number(y || 0); };
 const nowMin = minutes(heureParis(NOW));
 const commence = (e) => e.date < TODAY || (e.date === TODAY && minutes(e.heure) <= nowMin);
-const videoDe = (e) => (!e.video ? undefined : e.date === TODAY && nowMin - minutes(e.heure) < 120 ? 'live' : 'rep');
-for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x))) {
+// Le fil ne propose un replay que si la vidéo officielle a été trouvée sur le portail.
+const videoDe = (e) => (e.videoUrl ? 'rep' : undefined);
+for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x) && x.etat !== 'annulee')) {
   if (e.organe === 'seance') {
-    fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'seance', titre: e.objet, lien: e.texte ? `/texte/${e.texte}` : '/organe/seance', texte: e.texte, video: videoDe(e) });
+    fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'seance', titre: e.objet, lien: `/reunion/${e.uid}`, texte: e.texte, video: videoDe(e), videoUrl: e.videoUrl, reunion: e.uid });
   } else if (comper.some((o) => txt(o.uid) === e.organe) || e.texte) {
-    filCommissions.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'commission', titre: e.objet, lien: e.texte ? `/texte/${e.texte}` : `/organe/${e.organe}`, texte: e.texte, organe: e.organe, video: videoDe(e) });
+    filCommissions.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'commission', titre: e.objet, lien: `/reunion/${e.uid}`, texte: e.texte, organe: e.organe, video: videoDe(e), videoUrl: e.videoUrl, reunion: e.uid });
   }
 }
 // 49.3, motions et décisions : tirés des actes des dossiers législatifs.
@@ -312,8 +347,13 @@ for (const t of textes) delete t.evenements;
 
 /* ---------- Écriture ---------- */
 const maintenant = heureParis(NOW);
+const OUTDIR = path.dirname(OUT);
+fs.mkdirSync(OUTDIR, { recursive: true });
+const historique = construireHistorique(stock.scrutin, { deputes, voteVersDossier, titres, outDir: OUTDIR });
+const calendriers = ecrireCalendriers(agenda, organesSortie, OUTDIR);
 const sortie = {
   aujourdhui: TODAY, maintenant, demo: false, genereLe: NOW.toISOString(),
+  historique, calendriers, videosDisponibles,
   groupes, deputes, textes, agenda, scrutins, fil: fil.slice(0, 60), filCommissions: filCommissions.slice(0, 60), documents, decryptages: [], organes: organesSortie,
   sources: Object.fromEntries([['fil', 'agenda et scrutins'], ['agenda', 'agenda des réunions'], ['textes', 'dossiers législatifs'], ['votes', 'scrutins publics'], ['deputes', 'députés et organes']].map(([k, jeu]) => [k, { jeu, actualise: maintenant }])),
 };

@@ -43,8 +43,29 @@ jobs:
           dl scrutins loi/scrutins/Scrutins.json.zip
           dl dossiers loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip
 
+      - name: Télécharger les listes de vidéos officielles
+        # Facultatif : si le portail vidéo ne répond pas, la collecte continue sans replays.
+        continue-on-error: true
+        run: |
+          mkdir -p raw/videos
+          for p in 1 2 3; do curl -fsSL --retry 2 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/videos/seance-$p.html "https://videos.assemblee-nationale.fr/seance-publique.p$p" || true; done
+          for p in 1 2 3 4 5 6; do curl -fsSL --retry 2 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/videos/commissions-$p.html "https://videos.assemblee-nationale.fr/commissions.p$p" || true; done
+          ls -la raw/videos
+
+      - name: Récupérer les décryptages déjà générés
+        # Les explications produites par l'IA sont conservées d'une collecte à l'autre.
+        run: |
+          mkdir -p out
+          curl -fsSL -o out/explications.json https://raw.githubusercontent.com/${{ github.repository }}/donnees/explications.json || echo '{}' > out/explications.json
+
       - name: Construire hemicycle.json
         run: node collecte/build.mjs raw out/hemicycle.json
+
+      - name: Décryptages par l'IA (si la clé ANTHROPIC_API_KEY est configurée)
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node collecte/explications.mjs out
 
       - name: Publier dans la branche « donnees »
         # Un seul commit, remplacé à chaque passage : la branche ne grossit pas.
@@ -52,12 +73,13 @@ jobs:
           set -euo pipefail
           git config user.name "hemicycle-collecte"
           git config user.email "hemicycle-collecte@users.noreply.github.com"
-          cp out/hemicycle.json /tmp/hemicycle.json
+          rm -rf /tmp/publication && cp -r out /tmp/publication
           git switch -q --orphan publication
           git rm -rfq . >/dev/null 2>&1 || true
           git clean -fdxq
-          cp /tmp/hemicycle.json hemicycle.json
+          cp -r /tmp/publication/. .
+          touch .nojekyll
           printf '# Données Hémicycle\n\nFichier généré automatiquement à partir de l’open data de l’Assemblée nationale (Licence Ouverte).\n' > README.md
-          git add hemicycle.json README.md
+          git add -A
           git commit -q -m "Données du $(TZ=Europe/Paris date '+%d/%m/%Y %Hh%M')"
           git push -f origin HEAD:donnees
