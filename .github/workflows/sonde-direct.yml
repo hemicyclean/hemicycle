@@ -4,9 +4,23 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Photos des députés
+      - name: Pages officielles
         run: |
-          for u in https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/1567.jpg \
-                   https://www2.assemblee-nationale.fr/static/tribun/17/photos/carre/1567.jpg \
-                   https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/1567.jpg; do
-            echo "$u"; curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} %{url_effective}\n' -L -A 'Mozilla/5.0' "$u"; done
+          mkdir -p sonde && cd sonde
+          get() { curl -s -L -A 'Mozilla/5.0 (Hemicycle; +https://github.com/hemicyclean/hemicycle)' -o "$1" -w "$1 %{http_code} %{content_type} %{size_download} %{url_effective}\n" "$2"; }
+          get direct.html https://videos.assemblee-nationale.fr/direct.php
+          get video-seance.html https://videos.assemblee-nationale.fr/seance-publique
+          get video-commissions.html https://videos.assemblee-nationale.fr/commissions
+          get video-accueil.html https://videos.assemblee-nationale.fr/index.php
+          get jaune.html https://www2.assemblee-nationale.fr/jaune/view
+          get verte.pdf https://www.assemblee-nationale.fr/dyn/static/seance/feuille-verte.pdf
+          get textes-odj.html https://www.assemblee-nationale.fr/dyn/seance-publique/textes-inscrits-ordre-du-jour
+          get accueil-an.html https://www.assemblee-nationale.fr/dyn/
+          get agenda-an.html "https://www.assemblee-nationale.fr/dyn/agenda"
+          get cr-seance.html https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance
+          get reunion.html "https://www.assemblee-nationale.fr/dyn/17/reunions/RUANR5L17S2027IDS30000"
+          get eliasse-examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
+          get eliasse-prochain.json https://eliasse.assemblee-nationale.fr/api-eliasse/prochainadiscuter
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: sonde, path: sonde }
