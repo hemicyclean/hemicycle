@@ -1,5 +1,7 @@
 name: Sonde (diagnostic)
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   sonde:
     runs-on: ubuntu-latest
@@ -16,11 +18,12 @@ jobs:
           get verte.pdf https://www.assemblee-nationale.fr/dyn/static/seance/feuille-verte.pdf
           get textes-odj.html https://www.assemblee-nationale.fr/dyn/seance-publique/textes-inscrits-ordre-du-jour
           get accueil-an.html https://www.assemblee-nationale.fr/dyn/
-          get agenda-an.html "https://www.assemblee-nationale.fr/dyn/agenda"
-          get cr-seance.html https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance
-          get reunion.html "https://www.assemblee-nationale.fr/dyn/17/reunions/RUANR5L17S2027IDS30000"
-          get eliasse-examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
+                    get cr-seance.html https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance
+                    get eliasse-examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
           get eliasse-prochain.json https://eliasse.assemblee-nationale.fr/api-eliasse/prochainadiscuter
           ls -la
-      - uses: actions/upload-artifact@v4
-        with: { name: sonde, path: sonde }
+      - name: Publication sur la branche sonde
+        run: |
+          cd sonde && git init -q -b sonde && git add -A
+          git -c user.name=sonde -c user.email=sonde@users.noreply.github.com commit -qm sonde
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sonde
