@@ -1,33 +1,12 @@
-name: Sonde du direct (diagnostic)
-
-# Interroge les sources « en direct » de l'Assemblée et affiche leurs réponses,
-# pour vérifier leur format. Lancement manuel uniquement.
-on:
-  workflow_dispatch: {}
-
+name: Sonde (diagnostic)
+on: workflow_dispatch
 jobs:
   sonde:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - name: eLiasse
+      - name: Photos des députés
         run: |
-          B=https://eliasse.assemblee-nationale.fr/api-eliasse
-          for p in prochainadiscuter examens organes; do
-            echo "===== $p"; curl -sS --max-time 20 -H 'Accept: application/json' "$B/$p" | head -c 4000; echo
-          done
-          P=$(curl -sS --max-time 20 "$B/prochainadiscuter")
-          echo "$P" | python3 -c '
-          import json,sys,subprocess
-          d=json.load(sys.stdin)
-          for x in d[:4]:
-            e=x.get("uidExamen");t=x.get("uidTexte");a=x.get("uidAmendement")
-            print("== statistiques",e);print(subprocess.run(["curl","-sS","--max-time","20","https://eliasse.assemblee-nationale.fr/api-eliasse/examens/%s/statistiques"%e],capture_output=True,text=True).stdout[:800])
-            if a:
-              print("== amendement",a);print(subprocess.run(["curl","-sS","--max-time","20","https://eliasse.assemblee-nationale.fr/api-eliasse/textes/%s/examens/%s/amendements/%s/with_neighbors"%(t,e,a)],capture_output=True,text=True).stdout[:2500])
-          '
-      - name: Vidéo
-        run: |
-          for u in https://videos.assemblee-nationale.fr/direct.php https://videos.assemblee-nationale.fr/ ; do
-            echo "===== $u"; curl -sSL --max-time 20 "$u" | grep -oiE '(href|src)="[^"]*(direct|live|m3u8|embed)[^"]*"' | sort -u | head -30
-          done
+          for u in https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/1567.jpg \
+                   https://www2.assemblee-nationale.fr/static/tribun/17/photos/carre/1567.jpg \
+                   https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/1567.jpg; do
+            echo "$u"; curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} %{url_effective}\n' -L -A 'Mozilla/5.0' "$u"; done
