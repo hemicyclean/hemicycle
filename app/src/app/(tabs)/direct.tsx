@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { CarteSeance, CommissionsEnDirect, SourceDirect } from '@/components/Direct';
-import { Empty, FlashItem } from '@/components/items';
+import { Empty, FlashItem, ReunionItem } from '@/components/items';
 import { Card, Chip, Dot, H2, Kicker, Screen, Section, SourceLine, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { formatJour, useData } from '@/data/store';
@@ -22,6 +22,8 @@ export default function Direct() {
   const source = vue === 'seance' ? data.fil : (data.filCommissions ?? []);
   const liste = source.filter((f) => (!mesSuivis || mine(f)) && (vue === 'seance' || !commission || f.organe === commission));
   const jours = [...new Set(liste.map((f) => f.date))];
+  // Commissions permanentes et commissions mixtes paritaires (elles ont un nom court).
+  const reunionsDuJour = data.agenda.filter((e) => e.date === aujourdhui && e.organe !== 'seance' && data.organes[e.organe]?.court);
   const commissionsPresentes = [...new Set((data.filCommissions ?? []).map((f) => f.organe).filter((x): x is string => !!x))];
 
   return (
@@ -44,6 +46,12 @@ export default function Direct() {
         <Section>
           <H2>En cours dans les commissions</H2>
           <CommissionsEnDirect />
+          {reunionsDuJour.length ? (
+            <>
+              <H2>Aujourd’hui en commission et en CMP</H2>
+              <Card>{reunionsDuJour.map((e, i) => <ReunionItem key={e.id} e={e} last={i === reunionsDuJour.length - 1} />)}</Card>
+            </>
+          ) : null}
         </Section>
       )}
 

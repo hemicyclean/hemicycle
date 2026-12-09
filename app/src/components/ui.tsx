@@ -30,6 +30,7 @@ const ICONS: Record<string, string> = {
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', mark: 'M6 3h12v18l-6-4-6 4z', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
   spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z',
   play: 'M7 4l13 8-13 8z', check: 'M5 12l5 5L20 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', doc: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5', mail: 'M3 6h18v12H3zM3 7l9 6 9-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
 };
 export function Icon({ name, size = 20, color, width = 1.9 }: { name: keyof typeof ICONS | string; size?: number; color?: string; width?: number }) {
   const c = useTheme();
@@ -178,7 +179,13 @@ export function Screen({ children, back, right }: { children: ReactNode; back?: 
             <Logo />
             <Text style={{ fontFamily: F.serifX, fontSize: 21, color: c.ink, letterSpacing: -0.4 }}>Hémicycle</Text>
           </Pressable>
-          {data.demo ? <Pill tone="neutral">Démo</Pill> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {data.demo ? <Pill tone="neutral">Démo</Pill> : null}
+            <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={() => router.navigate('/profil')}
+              style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="user" size={19} />
+            </Pressable>
+          </View>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' }}>

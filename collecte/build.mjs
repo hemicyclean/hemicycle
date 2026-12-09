@@ -85,12 +85,35 @@ for (const a of stock.acteur) {
   const com = encours.find((m) => m.typeOrgane === 'COMPER');
   const lieu = an.election?.lieu ?? {};
   const circ = lieu.numCirco ? `${lieu.departement ?? ''}, ${lieu.numCirco === '1' ? '1re' : lieu.numCirco + 'e'} circ.` : (lieu.departement ?? '');
+  // Coordonnées publiques : courriel, site, réseaux sociaux.
+  const contacts = {};
+  for (const ad of arr(a.adresses?.adresse)) {
+    const v = txt(ad.valElec).trim(); const t = `${ad.typeLibelle ?? ''} ${ad['@xsi:type'] ?? ''}`;
+    if (!v) continue;
+    if (/m[èe]l|mail/i.test(t)) { if (!contacts.mail || /assemblee-nationale/.test(v)) contacts.mail = v; }
+    else if (/twitter|\bx\b/i.test(t)) contacts.x = v.replace(/^@/, '');
+    else if (/facebook/i.test(t)) contacts.facebook = v;
+    else if (/instagram/i.test(t)) contacts.instagram = v.replace(/^@/, '');
+    else if (/linkedin/i.test(t)) contacts.linkedin = v;
+    else if (/site/i.test(t)) contacts.site = v;
+  }
+  const num = uid.replace(/^PA/, '');
   deputes.push({
-    id: uid, nom: `${ident.prenom ?? ''} ${ident.nom ?? ''}`.trim(),
+    id: uid, nom: `${ident.prenom ?? ''} ${ident.nom ?? ''}`.trim(), civ: ident.civ ?? '',
     groupe: txt(arr(gpM?.organes?.organeRef)[0]) || '', circonscription: circ,
+    departement: lieu.departement ?? '', numDepartement: lieu.numDepartement ?? '', numCirco: lieu.numCirco ?? '',
     commission: txt(arr(com?.organes?.organeRef)[0]) || '',
+    qualiteCommission: com?.infosQualite?.libQualite && !/^membre$/i.test(com.infosQualite.libQualite) ? com.infosQualite.libQualite : '',
+    qualiteGroupe: gpM?.infosQualite?.libQualite && !/^membre$/i.test(gpM.infosQualite.libQualite) ? gpM.infosQualite.libQualite : '',
+    depuis: (an.mandature?.datePriseFonction ?? an.dateDebut ?? '').slice(0, 10),
+    naissance: (a.etatCivil?.infoNaissance?.dateNais ?? '').slice(0, 10),
+    profession: a.profession?.libelleCourant ?? '',
+    photo: `https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/${num}.jpg`,
+    page: `https://www.assemblee-nationale.fr/dyn/deputes/${uid}`,
+    contacts,
     collaborateurs: arr(an.collaborateurs?.collaborateur).map((c) => `${c.prenom ?? ''} ${c.nom ?? ''}`.trim()).filter(Boolean),
     stats: { amendements: 0, adoptes: 0, questions: 0 },
+    votes: '',
   });
 }
 
@@ -145,7 +168,7 @@ for (const d of stock.dossierParlementaire) {
     id: uid, titre: majuscule(d.titreDossier?.titre ?? 'Texte sans titre'), type: typeDe(procedure), theme: 'Législation',
     commission, etape, statut: STATUTS[etape][0], tone: STATUTS[etape][1], dates,
     articles: 0, prochainVote: '', resume: '', objectifs: [], mesures: [], positions: {},
-    derniereEtape: { libelle: majuscule(dernier.libelle || STATUTS[etape][0]), date: dernier.date },
+    derniereEtape: { libelle: /^CMP/.test(dernier.code) ? 'Commission mixte paritaire : ' + (dernier.libelle || 'réunion').toLowerCase() : majuscule(dernier.libelle || STATUTS[etape][0]), date: dernier.date },
     evenements: liste.filter((a) => a.date >= addDays(TODAY, -7) && a.date <= TODAY && /DGVT|MOTION|DEC$/.test(a.code)).map((a) => ({ code: a.code, libelle: a.libelle, date: a.date, statut: a.statut })),
     commissionResultat: { date: rapport ? court(rapport.date) : '', resultat: etape > 1 ? 'Examen terminé' : etape === 1 ? 'En cours' : 'Pas encore examiné', deposes: 0 },
     derniereActivite: dernier.date,
@@ -176,7 +199,9 @@ for (const r of reunionsBrutes) {
   const organe = estSeance ? 'seance' : orgUid;
   if (!estSeance && !organesSortie[organe]) {
     const o = organes.get(orgUid);
-    organesSortie[organe] = { nom: o?.libelle ?? 'Autre réunion', couleur: '#5D6D7E' };
+    organesSortie[organe] = o?.codeType === 'CMP'
+      ? { nom: o.libelle ?? 'Commission mixte paritaire', court: 'CMP', couleur: '#14213D' }
+      : { nom: o?.libelle ?? 'Autre réunion', couleur: '#5D6D7E' };
   }
   const points = arr(r.ODJ?.pointsODJ?.pointODJ);
   const resume = arr(r.ODJ?.resumeODJ?.item).map(txt).filter(Boolean);
@@ -214,6 +239,23 @@ const scrutins = stock.scrutin
       groupes: groupesVote,
     };
   });
+
+// Votes nominatifs de chaque député, alignés sur la liste des scrutins :
+// P = pour, C = contre, A = abstention, N = non-votant, - = n'a pas pris part au vote.
+{
+  const parId = new Map(deputes.map((d) => [d.id, Array(scrutins.length).fill('-')]));
+  const brutParId = new Map(stock.scrutin.map((s) => [txt(s.uid), s]));
+  scrutins.forEach((sc, i) => {
+    const brut = brutParId.get(sc.id);
+    for (const g of arr(brut?.ventilationVotes?.organe?.groupes?.groupe)) {
+      const nom = g.vote?.decompteNominatif ?? {};
+      for (const [cle, lettre] of [['pours', 'P'], ['contres', 'C'], ['abstentions', 'A'], ['nonVotants', 'N']]) {
+        for (const v of arr(nom[cle]?.votant)) { const l = parId.get(txt(v.acteurRef)); if (l) l[i] = lettre; }
+      }
+    }
+  });
+  for (const d of deputes) d.votes = parId.get(d.id).join('');
+}
 
 // Positions des groupes sur chaque texte : celles du scrutin le plus récent qui le concerne.
 for (const t of textes) {

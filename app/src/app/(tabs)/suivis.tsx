@@ -1,12 +1,17 @@
+import { useState } from 'react';
 import { Switch, View } from 'react-native';
+import { ChampRecherche, DeputeRow, useRechercheDeputes } from '@/components/deputes';
 import { go } from '@/components/items';
-import { Card, Dot, Grow, H2, Icon, Row, Screen, Section, T1, T2, Title } from '@/components/ui';
+import { Card, Chip, Dot, Grow, H2, Icon, Row, Screen, Section, T1, T2, Title } from '@/components/ui';
 import { useData } from '@/data/store';
 import { useTheme } from '@/theme';
 
 export default function Suivis() {
   const c = useTheme();
-  const { data, suit, basculer } = useData();
+  const { data, suit, basculer, suivis } = useData();
+  const [q, setQ] = useState('');
+  const trouves = useRechercheDeputes(q, 15);
+  const suivisDeputes = suivis.deputes.map((id) => data.deputes.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d);
   return (
     <Screen>
       <Title>Mes suivis</Title>
@@ -38,19 +43,16 @@ export default function Suivis() {
       </Section>
 
       <Section>
-        <H2>Députés</H2>
-        <Card>
-          {data.deputes.map((d, i) => {
-            const g = data.groupes.find((x) => x.id === d.groupe);
-            return (
-              <Row key={d.id} last={i === data.deputes.length - 1}>
-                <Dot color={g?.couleur ?? c.mut} />
-                <Grow><T1 style={{ fontSize: 15 }}>{d.nom}</T1><T2>{`${g?.nom} · ${d.circonscription}`}</T2></Grow>
-                <Switch accessibilityLabel={`Suivre ${d.nom}`} value={suit('deputes', d.id)} onValueChange={() => basculer('deputes', d.id)} trackColor={{ true: c.acc }} />
-              </Row>
-            );
-          })}
-        </Card>
+        <H2 right={<Chip onPress={() => go('/deputes')}>Annuaire</Chip>}>Députés</H2>
+        {suivisDeputes.length ? <Card>{suivisDeputes.map((d, i) => (
+          <DeputeRow key={d.id} d={d} last={i === suivisDeputes.length - 1}
+            right={<Switch accessibilityLabel={`Suivre ${d.nom}`} value onValueChange={() => basculer('deputes', d.id)} trackColor={{ true: c.acc }} />} />
+        ))}</Card> : <T2>Aucun député suivi pour l’instant.</T2>}
+        <ChampRecherche value={q} onChange={setQ} placeholder="Ajouter un député : nom, département, groupe" />
+        {trouves.length ? <Card>{trouves.map((d, i) => (
+          <DeputeRow key={d.id} d={d} last={i === trouves.length - 1}
+            right={<Switch accessibilityLabel={`Suivre ${d.nom}`} value={suit('deputes', d.id)} onValueChange={() => basculer('deputes', d.id)} trackColor={{ true: c.acc }} />} />
+        ))}</Card> : null}
       </Section>
 
       <Row onPress={() => go('/direct')} label="Voir le fil filtré sur mes suivis" style={{ borderBottomWidth: 0, paddingHorizontal: 0 }}>

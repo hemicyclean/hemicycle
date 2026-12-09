@@ -14,7 +14,7 @@ w('amo/json/organe/PO1.json', { organe: { uid: 'PO1', codeType: 'ASSEMBLEE', lib
 w('amo/json/organe/PO2.json', { organe: { uid: 'PO2', codeType: 'GP', libelle: 'Groupe Exemple', libelleAbrev: 'EX', couleurAssociee: '#123456', viMoDe: { dateFin: null } } });
 w('amo/json/organe/PO3.json', { organe: { uid: 'PO3', codeType: 'COMPER', libelle: 'Commission des lois constitutionnelles', viMoDe: { dateFin: null } } });
 // Acteur avec mandats (dont un seul objet au lieu d'une liste, comme souvent dans l'open data)
-w('amo/json/acteur/PA1.json', { acteur: { uid: { '#text': 'PA1' }, etatCivil: { ident: { civ: 'Mme', prenom: 'Anne', nom: 'Exemple' } }, mandats: { mandat: [
+w('amo/json/acteur/PA1.json', { acteur: { uid: { '#text': 'PA1' }, etatCivil: { ident: { civ: 'Mme', prenom: 'Anne', nom: 'Exemple' } }, adresses: { adresse: [{ '@xsi:type': 'AdresseMail_Type', typeLibelle: 'Mèl', valElec: 'anne.exemple@assemblee-nationale.fr' }, { '@xsi:type': 'AdresseSiteWeb_Type', typeLibelle: 'Twitter', valElec: '@anneexemple' }] }, mandats: { mandat: [
   { typeOrgane: 'ASSEMBLEE', dateFin: null, organes: { organeRef: 'PO1' }, election: { lieu: { departement: 'Gironde', numCirco: '3' } }, collaborateurs: { collaborateur: { prenom: 'Paul', nom: 'Aide' } } },
   { typeOrgane: 'GP', dateFin: null, organes: { organeRef: 'PO2' } },
   { typeOrgane: 'COMPER', dateFin: null, organes: { organeRef: 'PO3' } },
@@ -34,7 +34,7 @@ w('agenda/json/reunion/RU1.json', { reunion: { uid: 'RU1', '@xsi:type': 'seance_
 w('agenda/json/reunion/RU2.json', { reunion: { uid: 'RU2', timeStampDebut: '2026-12-10T09:30:00.000+01:00', organeReuniRef: 'PO3', cycleDeVie: { etat: 'Annulé' } } });
 // Scrutin
 w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { libelle: 'amendement' },
-  syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour' } } } } } } });
+  syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour', decompteNominatif: { pours: { votant: { acteurRef: 'PA1' } }, contres: null } } } } } } } });
 
 const out = process.env.TEST_OUT ?? path.join(dir, 'out.json');
 execFileSync(process.execPath, [path.join(import.meta.dirname, '..', 'build.mjs'), dir, out], { env: { ...process.env, HEMICYCLE_TEST: '1', HEMICYCLE_NOW: '2026-12-09T14:27:00Z' }, stdio: 'inherit' });
@@ -75,4 +75,7 @@ assert.equal(d.organes.PO3.court, 'Lois');
 assert.equal(d.documents.DOC1, 'DLR1', 'document relié à son dossier');
 assert.ok(d.textes.find((x) => x.id === 'DLR1').derniereEtape.date === '2026-12-08');
 assert.ok(!d.fil.some((f) => f.type === 'seance'), 'une séance pas encore commencée n’est pas un flash');
+assert.equal(d.deputes[0].votes, 'P', 'vote nominatif aligné sur les scrutins');
+assert.equal(d.deputes[0].contacts.mail, 'anne.exemple@assemblee-nationale.fr');
+assert.equal(d.deputes[0].contacts.x, 'anneexemple');
 console.log('Tous les tests de la collecte passent.');
