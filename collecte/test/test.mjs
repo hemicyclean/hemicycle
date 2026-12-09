@@ -27,6 +27,7 @@ w('dossiers/json/export.json', { export: { dossiersLegislatifs: { dossier: [{ do
     { codeActe: 'AN1-DEBATS', dateActe: '2026-12-08T00:00:00+01:00', actesLegislatifs: { acteLegislatif: { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-08T00:00:00+01:00', voteRefs: { voteRef: 'VTA1' } } } },
   ] } } } } }, { dossierParlementaire: { uid: 'DLR2', titreDossier: { titre: 'texte programmé' }, procedureParlementaire: { libelle: 'Projet de loi ordinaire' },
   actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-12-01T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2027-01-12T00:00:00+01:00' }] } } }] } } });
+w('dossiers/json/document/DOC1.json', { document: { uid: 'DOC1', dossierRef: 'DLR1' } });
 // Réunions
 w('agenda/json/reunion/RU1.json', { reunion: { uid: 'RU1', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-09T21:30:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' }, captationVideo: 'true',
   ODJ: { resumeODJ: { item: 'suite de la discussion sur les loyers' }, pointsODJ: { pointODJ: { objet: 'Loyers', dossiersLegislatifsRefs: { dossierRef: 'DLR1' } } } } } });
@@ -68,5 +69,10 @@ assert.deepEqual(d.scrutins[0].decompte, [148, 121, 9]);
 assert.equal(d.scrutins[0].resultat, 'Adopté');
 assert.equal(d.scrutins[0].texte, 'DLR1', 'le scrutin est rattaché au texte par voteRefs');
 assert.ok(d.fil.some((f) => f.type === 'vote'));
+assert.ok(Array.isArray(d.filCommissions));
+assert.equal(d.organes.PO3.couleur, '#1B4F72', 'couleur fixe de la commission des lois');
+assert.equal(d.organes.PO3.court, 'Lois');
+assert.equal(d.documents.DOC1, 'DLR1', 'document relié à son dossier');
+assert.ok(d.textes.find((x) => x.id === 'DLR1').derniereEtape.date === '2026-12-08');
 assert.ok(!d.fil.some((f) => f.type === 'seance'), 'une séance pas encore commencée n’est pas un flash');
 console.log('Tous les tests de la collecte passent.');

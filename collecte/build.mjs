@@ -24,7 +24,7 @@ const couper = (s, n = 160) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /* ---------- Lecture : on parcourt tous les fichiers JSON et on récupère les objets utiles, où qu'ils soient ---------- */
-const CIBLES = ['reunion', 'scrutin', 'acteur', 'organe', 'dossierParlementaire'];
+const CIBLES = ['reunion', 'scrutin', 'acteur', 'organe', 'dossierParlementaire', 'document'];
 const stock = Object.fromEntries(CIBLES.map((k) => [k, []]));
 function ramasser(o, prof = 0) {
   if (!o || typeof o !== 'object' || prof > 5) return;
@@ -65,7 +65,10 @@ const groupes = gp.map((o, i) => ({ id: txt(o.uid), nom: o.libelle || o.libelleA
 const assemblee = [...organes.values()].find((o) => o.codeType === 'ASSEMBLEE' && actif(o));
 const comper = [...organes.values()].filter((o) => o.codeType === 'COMPER' && actif(o));
 const organesSortie = { seance: { nom: 'Hémicycle · séance publique', couleur: '#C0392B' } };
-comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, couleur: PALETTE[(i + 1) % PALETTE.length] }; });
+// Une couleur fixe par commission permanente, reconnaissable partout dans l'appli.
+const COULEUR_COMMISSION = [[/culturelles/i, '#7D3C98'], [/économiques/i, '#B7950B'], [/étrangères/i, '#16A085'], [/sociales/i, '#E67E22'], [/défense/i, '#5D6D7E'], [/développement durable/i, '#2E8B57'], [/finances/i, '#2E86C1'], [/lois/i, '#1B4F72']];
+const ABREGE_COMMISSION = [[/culturelles/i, 'Culture et éducation'], [/économiques/i, 'Affaires économiques'], [/étrangères/i, 'Affaires étrangères'], [/sociales/i, 'Affaires sociales'], [/défense/i, 'Défense'], [/développement durable/i, 'Développement durable'], [/finances/i, 'Finances'], [/lois/i, 'Lois']];
+comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, court: (ABREGE_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, o.libelleAbrege])[1], couleur: (COULEUR_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, PALETTE[(i + 1) % PALETTE.length]])[1] }; });
 const nomOrgane = (uid) => organesSortie[uid]?.nom ?? organes.get(uid)?.libelle ?? null;
 const propre = (x) => x.replace(/\s+/g, ' ').replace(/^[\s\-–—:•]+/, '').replace(/[\s:;,–—-]+$/, '').trim();
 
@@ -118,7 +121,7 @@ const reunionsBrutes = stock.reunion;
 const refsAgenda = new Set();
 for (const r of reunionsBrutes) for (const p of arr(r.ODJ?.pointsODJ?.pointODJ)) for (const ref of arr(p.dossiersLegislatifsRefs?.dossierRef)) refsAgenda.add(txt(ref));
 
-const LIMITE = addDays(TODAY, -45);
+const LIMITE = addDays(TODAY, -90);
 const dossiers = [];
 const voteVersDossier = new Map();
 for (const d of stock.dossierParlementaire) {
@@ -142,6 +145,8 @@ for (const d of stock.dossierParlementaire) {
     id: uid, titre: majuscule(d.titreDossier?.titre ?? 'Texte sans titre'), type: typeDe(procedure), theme: 'Législation',
     commission, etape, statut: STATUTS[etape][0], tone: STATUTS[etape][1], dates,
     articles: 0, prochainVote: '', resume: '', objectifs: [], mesures: [], positions: {},
+    derniereEtape: { libelle: majuscule(dernier.libelle || STATUTS[etape][0]), date: dernier.date },
+    evenements: liste.filter((a) => a.date >= addDays(TODAY, -7) && a.date <= TODAY && /DGVT|MOTION|DEC$/.test(a.code)).map((a) => ({ code: a.code, libelle: a.libelle, date: a.date, statut: a.statut })),
     commissionResultat: { date: rapport ? court(rapport.date) : '', resultat: etape > 1 ? 'Examen terminé' : etape === 1 ? 'En cours' : 'Pas encore examiné', deposes: 0 },
     derniereActivite: dernier.date,
     seanceProgrammee: liste.filter((x) => x.date > TODAY && etapeDe(x.code) === 2).map((x) => x.date).sort()[0] ?? '',
@@ -149,9 +154,14 @@ for (const d of stock.dossierParlementaire) {
   });
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
-const textes = dossiers.slice(0, 60);
+const textes = dossiers.slice(0, 150);
 for (const t of textes) if (t.commission && !organesSortie[t.commission]) { const o = organes.get(t.commission); if (o?.libelle) organesSortie[t.commission] = { nom: o.libelle, couleur: '#5D6D7E' }; else t.commission = ''; }
 const idsTextes = new Set(textes.map((t) => t.id));
+const documents = {};
+for (const doc of stock.document) {
+  const uid = txt(doc.uid); const dos = txt(doc.dossierRef);
+  if (uid && idsTextes.has(dos)) documents[uid] = dos;
+}
 
 /* ---------- Agenda ---------- */
 const agenda = [];
@@ -199,6 +209,7 @@ const scrutins = stock.scrutin
       id: txt(s.uid), numero: Number(s.numero), texte: idsTextes.has(ref) ? ref : '', date: (s.dateScrutin ?? '').slice(0, 10),
       objet: majuscule(couper(String(s.titre ?? s.objet?.libelle ?? 'Scrutin public').replace(/\s+/g, ' '), 180)),
       resultat: s.sort?.code === 'adopté' ? 'Adopté' : 'Rejeté',
+      type: s.typeVote?.codeTypeVote === 'MOC' ? 'Motion de censure' : s.typeVote?.codeTypeVote === 'SPS' ? 'Scrutin solennel' : 'Scrutin public',
       decompte: [Number(dec.pour ?? 0), Number(dec.contre ?? 0), Number(dec.abstentions ?? dec.abstention ?? 0)],
       groupes: groupesVote,
     };
@@ -215,33 +226,52 @@ for (const t of textes) {
 }
 
 /* ---------- Fil : flashs générés à partir des faits (aucun commentaire éditorial) ---------- */
+// Le fil principal ne contient que la séance publique (débats, votes, 49.3, motions de censure) ;
+// les réunions de commission vont dans un fil séparé.
 const fil = [];
+const filCommissions = [];
 for (const s of scrutins.filter((x) => x.date >= addDays(TODAY, -3)).slice(0, 25)) {
-  fil.push({ id: 'v' + s.id, date: s.date, heure: '', type: 'vote', titre: `${s.resultat} (${s.decompte[0]} pour, ${s.decompte[1]} contre) : ${s.objet}`, lien: s.texte ? `/texte/${s.texte}` : '/direct', texte: s.texte || undefined });
+  const censure = s.type === 'Motion de censure';
+  fil.push({ id: 'v' + s.id, date: s.date, heure: '', type: 'vote', important: censure || s.type === 'Scrutin solennel',
+    titre: `${censure ? 'Motion de censure ' + (s.resultat === 'Adopté' ? 'adoptée' : 'rejetée') : s.resultat} (${s.decompte[0]} pour, ${s.decompte[1]} contre) : ${s.objet}`,
+    lien: s.texte ? `/texte/${s.texte}` : '/direct', texte: s.texte || undefined });
 }
 const minutes = (h) => { const [x, y] = h.split('h'); return Number(x) * 60 + Number(y || 0); };
 const nowMin = minutes(heureParis(NOW));
 const commence = (e) => e.date < TODAY || (e.date === TODAY && minutes(e.heure) <= nowMin);
 const videoDe = (e) => (!e.video ? undefined : e.date === TODAY && nowMin - minutes(e.heure) < 120 ? 'live' : 'rep');
-const utile = (e) => e.organe === 'seance' || comper.some((o) => txt(o.uid) === e.organe) || !!e.texte;
-for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x) && utile(x))) {
-  fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: e.organe === 'seance' ? 'seance' : 'commission', titre: `${e.organe === 'seance' ? 'Séance publique' : nomOrgane(e.organe) ?? 'Réunion'} : ${e.objet}`, lien: e.texte ? `/texte/${e.texte}` : `/organe/${e.organe}`, texte: e.texte, organe: e.organe === 'seance' ? undefined : e.organe, video: videoDe(e) });
+for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x))) {
+  if (e.organe === 'seance') {
+    fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'seance', titre: e.objet, lien: e.texte ? `/texte/${e.texte}` : '/organe/seance', texte: e.texte, video: videoDe(e) });
+  } else if (comper.some((o) => txt(o.uid) === e.organe) || e.texte) {
+    filCommissions.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: 'commission', titre: e.objet, lien: e.texte ? `/texte/${e.texte}` : `/organe/${e.organe}`, texte: e.texte, organe: e.organe, video: videoDe(e) });
+  }
+}
+// 49.3, motions et décisions : tirés des actes des dossiers législatifs.
+for (const t of textes) for (const ev of t.evenements ?? []) {
+  const lib = ev.libelle || ev.code;
+  const engage = /DGVT/.test(ev.code) || /responsabilit|49/i.test(lib);
+  fil.push({ id: 'e' + t.id + ev.code + ev.date, date: ev.date, heure: '', type: 'seance', important: true,
+    titre: `${engage ? '49.3 – ' : ''}${majuscule(lib)}${ev.statut ? ' (' + ev.statut.toLowerCase() + ')' : ''} : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
 }
 for (const t of textes.filter((x) => x.etape === 0 && x.derniereActivite >= addDays(TODAY, -3))) {
   fil.push({ id: 'd' + t.id, date: t.derniereActivite, heure: '', type: 'agenda', titre: `Nouveau texte déposé : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
 }
-fil.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? 1 : -1));
+const parDate = (a, b) => (a.date + (a.heure || '0h00').padStart(5, '0') < b.date + (b.heure || '0h00').padStart(5, '0') ? 1 : -1);
+fil.sort(parDate);
+filCommissions.sort(parDate);
+for (const t of textes) delete t.evenements;
 
 /* ---------- Écriture ---------- */
 const maintenant = heureParis(NOW);
 const sortie = {
   aujourdhui: TODAY, maintenant, demo: false, genereLe: NOW.toISOString(),
-  groupes, deputes, textes, agenda, scrutins, fil: fil.slice(0, 60), decryptages: [], organes: organesSortie,
+  groupes, deputes, textes, agenda, scrutins, fil: fil.slice(0, 60), filCommissions: filCommissions.slice(0, 60), documents, decryptages: [], organes: organesSortie,
   sources: Object.fromEntries([['fil', 'agenda et scrutins'], ['agenda', 'agenda des réunions'], ['textes', 'dossiers législatifs'], ['votes', 'scrutins publics'], ['deputes', 'députés et organes']].map(([k, jeu]) => [k, { jeu, actualise: maintenant }])),
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(sortie));
-const bilan = { groupes: groupes.length, deputes: deputes.length, textes: textes.length, agenda: agenda.length, scrutins: scrutins.length, fil: sortie.fil.length, taille_ko: Math.round(fs.statSync(OUT).size / 1024) };
+const bilan = { groupes: groupes.length, deputes: deputes.length, textes: textes.length, agenda: agenda.length, scrutins: scrutins.length, fil: sortie.fil.length, filCommissions: sortie.filCommissions.length, documents: Object.keys(documents).length, taille_ko: Math.round(fs.statSync(OUT).size / 1024) };
 console.log('Fichier écrit :', OUT, bilan);
 // Garde-fous : si les volumes sont anormaux, on échoue pour ne pas publier un fichier vide.
 if (deputes.length < 400 && !process.env.HEMICYCLE_TEST) { console.error('Trop peu de députés : format des données à vérifier.'); process.exit(2); }

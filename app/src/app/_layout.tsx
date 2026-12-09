@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DirectProvider } from '@/data/direct';
 import { DataProvider } from '@/data/store';
 import { useTheme } from '@/theme';
 
@@ -25,8 +26,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <DataProvider>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+        <DirectProvider>
+          <StatusBar style="auto" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+        </DirectProvider>
       </DataProvider>
     </SafeAreaProvider>
   );

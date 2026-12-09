@@ -28,6 +28,8 @@ export interface Texte {
   positions: Record<GroupId, [Position, string]>;
   /** Adresse de la page officielle du dossier. */
   source?: string; derniereActivite?: string;
+  /** Dernier acte franchi, avec son libellé officiel (ex. « Réunion de la CMP »). */
+  derniereEtape?: { libelle: string; date: string };
   commissionResultat: { date: string; resultat: string; deposes: number };
   delais?: { commission: string; commissionOuvert: boolean; seance: string; seanceOuvert: boolean };
   voteFinal?: [number, number, number];
@@ -43,6 +45,7 @@ export interface Reunion {
 export interface Scrutin {
   id: string; date: string; objet: string; resultat: 'Adopté' | 'Rejeté';
   decompte: [number, number, number]; groupes: Partial<Record<GroupId, Position>>; texte: string;
+  type?: string;
 }
 
 export type FlashType = 'seance' | 'commission' | 'vote' | 'amendement' | 'delai' | 'agenda';
@@ -50,6 +53,8 @@ export type FlashType = 'seance' | 'commission' | 'vote' | 'amendement' | 'delai
 export interface Flash {
   id: string; date: string; heure: string; type: FlashType; titre: string;
   lien: string; decryptage?: string; video?: 'live' | 'rep'; texte?: string; organe?: string;
+  /** 49.3, motion de censure, scrutin solennel. */
+  important?: boolean;
 }
 
 export interface Decryptage {
@@ -66,7 +71,11 @@ export interface Donnees {
   aujourdhui: string; maintenant: string;
   groupes: Groupe[]; deputes: Depute[]; textes: Texte[]; agenda: Reunion[];
   scrutins: Scrutin[]; fil: Flash[]; decryptages: Decryptage[];
-  organes: Record<string, { nom: string; couleur: string }>;
+  organes: Record<string, { nom: string; couleur: string; court?: string }>;
+  /** Réunions de commission (le fil principal ne garde que la séance publique). */
+  filCommissions?: Flash[];
+  /** Identifiant d'un document (texte) vers son dossier législatif. */
+  documents?: Record<string, string>;
   sources: Record<string, Source>;
   demo: boolean;
   genereLe?: string;

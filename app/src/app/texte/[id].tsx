@@ -8,6 +8,9 @@ import { formatJour, useData } from '@/data/store';
 import type { Texte } from '@/data/types';
 import { F, HEMI, useTheme } from '@/theme';
 
+const dateLongue = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const ilYa = (iso: string) => { const j = Math.round((Date.now() - new Date(iso + 'T12:00:00').getTime()) / 86400000); return j <= 0 ? ' (aujourd’hui)' : j === 1 ? ' (hier)' : ` (il y a ${j} jours)`; };
+
 const ONGLETS = [['apercu', 'Vue d’ensemble'], ['parcours', 'Parcours'], ['votes', 'Votes'], ['positions', 'Positions']] as const;
 type Onglet = (typeof ONGLETS)[number][0];
 
@@ -96,8 +99,9 @@ function Apercu({ t, onParcours }: { t: Texte; onParcours: () => void }) {
           <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2, backgroundColor: c.soft }}>
             {ETAPES.map((e, i) => <View key={e} style={{ flex: 1, backgroundColor: i < t.etape ? c.ok : i === t.etape ? c.live : 'transparent' }} />)}
           </View>
-          <T1>{ETAPES[t.etape]}</T1>
-          <T2>{t.dates[t.etape] ?? ''}</T2>
+          <T1>{`Étape actuelle : ${ETAPES[t.etape]}`}</T1>
+          {t.derniereEtape ? <T2>{`Dernière étape franchie : ${t.derniereEtape.libelle.toLowerCase()}, le ${dateLongue(t.derniereEtape.date)}${ilYa(t.derniereEtape.date)}`}</T2> : <T2>{t.dates[t.etape] ? `Depuis le ${t.dates[t.etape]}` : ''}</T2>}
+          <T1 style={{ fontSize: 15, color: t.prochainVote ? c.acc : c.mut }}>{t.prochainVote ? `Prochaine étape : ${t.prochainVote.charAt(0).toLowerCase() + t.prochainVote.slice(1)}` : 'Prochaine étape : pas encore annoncée'}</T1>
         </Card>
       </Section>
       <Section>
@@ -139,8 +143,9 @@ function Parcours({ t }: { t: Texte }) {
               <View style={{ flex: 1, paddingBottom: 16, gap: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                   <T1 style={{ fontSize: 15, color: etat === 'todo' ? c.mut : c.ink, flexShrink: 1 }}>{e}</T1>
-                  <T3 color={etat === 'now' ? c.live : undefined}>{t.dates[i] ?? ''}</T3>
+                  <T3 color={etat === 'now' ? c.live : undefined}>{t.dates[i] ? (etat === 'now' ? `depuis le ${t.dates[i]}` : `le ${t.dates[i]}`) : ''}</T3>
                 </View>
+                {etat === 'now' && t.prochainVote ? <T2>{`Prochaine étape : ${t.prochainVote.charAt(0).toLowerCase() + t.prochainVote.slice(1)}`}</T2> : null}
                 {i === 1 ? <Pill>{t.commissionResultat.resultat}</Pill> : null}
                 {i === 1 ? <T3 color={c.acc}>{data.organes[t.commission]?.nom}</T3> : null}
               </View>

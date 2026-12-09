@@ -44,15 +44,18 @@ export function VideoBadge({ kind }: { kind: 'live' | 'rep' }) {
 export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
   const c = useTheme();
   const { data, suit } = useData();
-  const [label, color] = TYPES[f.type];
+  const org = f.organe ? data.organes[f.organe] : undefined;
+  // Pour une réunion de commission : le nom court et la couleur de la commission.
+  const [label, color] = f.type === 'commission' && org ? [org.court ?? org.nom, org.couleur] : TYPES[f.type];
   const mine = (f.texte && suit('textes', f.texte)) || (f.organe && suit('organes', f.organe));
   return (
-    <Row last={last} style={{ alignItems: 'flex-start' }} onPress={() => go(f.decryptage ? `/decryptage/${f.decryptage}` : f.lien)} label={f.titre}>
+    <Row last={last} style={{ alignItems: 'flex-start', borderLeftWidth: f.type === 'commission' && org ? 5 : 0, borderLeftColor: org?.couleur }} onPress={() => go(f.decryptage ? `/decryptage/${f.decryptage}` : f.lien)} label={f.titre}>
       <Text style={{ fontFamily: F.ui8, fontSize: 16, width: 50, color: c.ink }}>{f.heure || '—'}</Text>
       <Grow gap={5}>
         <Kicker color={color}>{label + (f.date !== data.aujourdhui ? ' · ' + formatJour(f.date, data.aujourdhui).toLowerCase() : '')}</Kicker>
         <T1>{f.titre}</T1>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {f.important ? <Pill tone="live">{/^49\.3/.test(f.titre) ? '49.3' : /censure/i.test(f.titre) ? 'Censure' : 'Important'}</Pill> : null}
           {f.decryptage ? <Pill tone="com">Décryptage</Pill> : null}
           {f.video ? <VideoBadge kind={f.video} /> : null}
           {mine ? <T3 color={c.acc}>Dans vos suivis</T3> : null}
