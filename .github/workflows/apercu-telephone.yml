@@ -1,0 +1,82 @@
+name: Aperçu sur téléphone
+
+# Publie l'appli sur Expo (EAS Update) pour l'ouvrir dans Expo Go, sans rien installer sur un ordinateur.
+# Nécessite le secret EXPO_TOKEN (jeton d'accès du compte expo.dev) dans les réglages du dépôt.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/apercu-telephone.yml']
+  workflow_dispatch: {}
+
+concurrency:
+  group: apercu-telephone
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Vérifier le jeton Expo
+        id: jeton
+        working-directory: .
+        run: |
+          if [ -z "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "Le secret EXPO_TOKEN n'est pas encore configuré : rien à publier." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - uses: expo/expo-github-action@v8
+        if: steps.jeton.outputs.ok == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Installer
+        if: steps.jeton.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Relier le projet à Expo et configurer les mises à jour
+        if: steps.jeton.outputs.ok == 'true'
+        run: |
+          eas init --non-interactive --force
+          eas update:configure --platform all --non-interactive || true
+          git diff --stat || true
+
+      - name: Publier l'aperçu
+        if: steps.jeton.outputs.ok == 'true'
+        id: apercu
+        uses: expo/expo-github-action/preview@v8
+        with:
+          working-directory: app
+          command: eas update --branch apercu --message "${{ github.event.head_commit.message || 'Aperçu' }}" --non-interactive
+          qr-target: expo-go
+          comment: false
+
+      - name: Lien et QR code
+        if: steps.jeton.outputs.ok == 'true'
+        working-directory: .
+        run: |
+          {
+            echo "## Ouvrir Hémicycle sur votre téléphone"
+            echo ""
+            echo "1. Installez l'application **Expo Go** sur votre téléphone (App Store ou Google Play)."
+            echo "2. Scannez ce QR code avec l'appareil photo, ou ouvrez le lien depuis le téléphone."
+            echo ""
+            echo "![QR code](${{ steps.apercu.outputs.qr }})"
+            echo ""
+            echo "Lien : ${{ steps.apercu.outputs.link }}"
+          } >> "$GITHUB_STEP_SUMMARY"
