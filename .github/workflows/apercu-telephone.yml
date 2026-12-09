@@ -58,6 +58,10 @@ jobs:
           # la mise à jour doit porter exactement cette version pour s'y ouvrir.
           node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json'));const sdk=require('expo/package.json').version.split('.')[0];for(const o of [a.expo.ios||{},a.expo.android||{}])delete o.runtimeVersion;a.expo.runtimeVersion='exposdk:'+sdk+'.0.0';fs.writeFileSync('app.json',JSON.stringify(a,null,2));console.log('runtimeVersion',a.expo.runtimeVersion)"
           git diff --stat || true
+          # Canal stable « apercu » relié à la branche du même nom : un lien fixe ouvre
+          # toujours la dernière version publiée (et non une version figée).
+          eas channel:create apercu --non-interactive || true
+          eas channel:view apercu --non-interactive || true
 
       - name: Publier l'aperçu
         if: steps.jeton.outputs.ok == 'true'
@@ -81,5 +85,7 @@ jobs:
             echo ""
             echo "![QR code](${{ steps.apercu.outputs.qr }})"
             echo ""
-            echo "Lien : ${{ steps.apercu.outputs.link }}"
+            echo "Lien de cette version : ${{ steps.apercu.outputs.link }}"
+            echo ""
+            echo "Lien permanent (toujours la dernière version) : exp://u.expo.dev/100a5577-be67-400e-a11d-ccdfed0e1a56?runtime-version=exposdk%3A58.0.0&channel-name=apercu"
           } >> "$GITHUB_STEP_SUMMARY"
