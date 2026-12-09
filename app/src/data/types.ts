@@ -38,6 +38,8 @@ export interface Texte {
   /** Dernier acte franchi, avec son libellé officiel (ex. « Réunion de la CMP »). */
   derniereEtape?: { libelle: string; date: string };
   texteInitial?: string;
+  origine?: { gouvernement: boolean; auteurs: string[] };
+  procedureAcceleree?: boolean;
   chronologie?: { date: string; code: string; libelle: string; statut?: string }[];
   commissionResultat: { date: string; resultat: string; deposes: number };
   delais?: { commission: string; commissionOuvert: boolean; seance: string; seanceOuvert: boolean };

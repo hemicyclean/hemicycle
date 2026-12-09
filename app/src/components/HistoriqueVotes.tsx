@@ -103,7 +103,7 @@ export function HistoriqueVotes({ d }: { d: Depute }) {
           const t = data.textes.find((x) => x.id === l.dossier);
           return (
             <Row key={l.id} last={i === visibles.length - 1} style={{ alignItems: 'flex-start' }} label={l.objet}
-              onPress={() => (t ? go(`/texte/${t.id}`) : WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/scrutins/${l.numero}`))}>
+              onPress={() => go(`/scrutin/${l.numero}`)}>
               <Grow gap={5}>
                 <T3>{`${fmt(l.date)} · scrutin n° ${l.numero} · ${l.type.toLowerCase()}`}</T3>
                 <T1 style={{ fontSize: 15 }} numberOfLines={4}>{l.objet}</T1>

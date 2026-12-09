@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ExplicationComplete, SourcesNotion } from '@/components/comprendre';
+import { SCHEMAS } from '@/components/Schemas';
 import { Empty } from '@/components/items';
 import { Card, H2, Icon, Kicker, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
 import { useExplication } from '@/data/explications';
@@ -41,6 +42,12 @@ export default function Comprendre() {
             <H2>L’essentiel</H2>
             <T1 style={{ fontSize: 17, lineHeight: 25 }}>{n.express}</T1>
           </Section>
+          {SCHEMAS[n.cle] ? (
+            <Section>
+              <H2>En schéma</H2>
+              <Card style={{ padding: 14 }}>{(() => { const S = SCHEMAS[n.cle]; return <S />; })()}</Card>
+            </Section>
+          ) : null}
           <Section>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: detail }} onPress={() => setDetail(!detail)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <H2>Pour aller plus loin</H2>

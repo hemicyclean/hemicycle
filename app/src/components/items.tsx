@@ -87,7 +87,7 @@ export function FlashItem({ f, last }: { f: Flash; last?: boolean }) {
   const [label, color] = f.type === 'commission' && org ? [org.court ?? org.nom, org.couleur] : TYPES[f.type];
   const mine = (f.texte && suit('textes', f.texte)) || (f.organe && suit('organes', f.organe));
   return (
-    <Row last={last} style={{ alignItems: 'flex-start', borderLeftWidth: f.type === 'commission' && org ? 5 : 0, borderLeftColor: org?.couleur }} onPress={() => go(f.type === 'commission' ? f.lien : `/evenement/${f.id}`)} label={f.titre}>
+    <Row last={last} style={{ alignItems: 'flex-start', borderLeftWidth: f.type === 'commission' && org ? 5 : 0, borderLeftColor: org?.couleur }} onPress={() => { const sc = f.type === 'vote' ? data.scrutins.find((x) => 'v' + x.id === f.id) : undefined; go(sc?.numero && !f.important ? `/scrutin/${sc.numero}` : f.type === 'commission' ? f.lien : `/evenement/${f.id}`); }} label={f.titre}>
       <Text style={{ fontFamily: F.ui8, fontSize: 16, width: 50, color: c.ink }}>{f.heure || '—'}</Text>
       <Grow gap={5}>
         <Kicker color={color}>{label + (f.date !== data.aujourdhui ? ' · ' + formatJour(f.date, data.aujourdhui).toLowerCase() : '')}</Kicker>

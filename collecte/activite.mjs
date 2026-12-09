@@ -39,8 +39,8 @@ const lire = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } cat
 
 // Thèmes (mêmes repères que l'appli), utilisés pour regrouper rubriques et textes.
 export const THEMES = [
-  ['budget', 'Budget et fiscalité', /financ|budg|fiscal|imp[oô]t|tax|douane|comptes publics|dette/],
   ['secu', 'Santé et sécurité sociale', /sant[eé]|sécurité sociale|securite sociale|h[oô]pita|m[eé]dic|soins|pharmac|maladie|handicap|autonomie|personnes [aâ]g[eé]es/],
+  ['budget', 'Budget et fiscalité', /loi de finances|finances publiques|budg|fiscal|imp[oô]t|tax|douane|comptes publics|dette/],
   ['retraites', 'Retraites', /retraite|pension/],
   ['travail', 'Travail et emploi', /travail|emploi|ch[oô]mage|salari|entreprises|formation professionnelle|apprentissage/],
   ['agriculture', 'Agriculture et alimentation', /agricult|agroalimentaire|alimentation|p[eê]che|[eé]levage|for[eê]t|bois|viticult/],
@@ -49,7 +49,7 @@ export const THEMES = [
   ['securite', 'Sécurité et justice', /justice|p[eé]nal|police|gendarmerie|s[eé]curit[eé] (publique|int[eé]rieure|routi[eè]re)|ordre public|prison|p[eé]nitentiaire|drogue|crimin/],
   ['logement', 'Logement et urbanisme', /logement|loyer|urbanisme|b[aâ]timent|copropri/],
   ['education', 'Éducation et jeunesse', /enseignement|[eé]ducation|[eé]cole|scolaire|jeunesse|enfan|universit|recherche/],
-  ['environnement', 'Environnement et énergie', /environnement|[eé]nergie|climat|eau|biodiversit|pollution|d[eé]chets|nucl[eé]aire|[eé]lectricit/],
+  ['environnement', 'Environnement et énergie', /environnement|[eé]nergie|climat|\beau\b|biodiversit|pollution|d[eé]chets|nucl[eé]aire|[eé]lectricit/],
   ['transports', 'Transports', /transport|ferroviaire|routes|a[eé]rien|automobile|sncf/],
   ['numerique', 'Numérique et télécoms', /num[eé]rique|t[eé]l[eé]com|internet|donn[eé]es|intelligence artificielle|cyber|postes/],
   ['collectivites', 'Collectivités et territoires', /collectivit|communes|d[eé]partements|r[eé]gions|[eé]lus|outre-mer|am[eé]nagement du territoire|ruralit/],
@@ -117,9 +117,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
     const base = {
       uid: txt(a.uid), numero: txt(a.identification?.numeroLong), date: String(cy.dateDepot ?? '').slice(0, 10), dossier, etat,
       article: txt(div.articleDesignationCourte) || txt(div.titre), seance: organe === 'PO838901',
-      objet: propre(a.corps?.contenuAuteur?.exposeSommaire, 280),
+      objet: propre(a.corps?.contenuAuteur?.exposeSommaire, 160),
     };
-    const theme = themeDe(titresDossiers.get(dossier) ?? '');
+    const theme = themeDe(base.objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
     if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ...base, role: 'A' }); noteTheme(d, theme, 'amendements'); }
     for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ...base, role: 'C' });
   }
@@ -144,8 +144,8 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
         uid: txt(q.uid), type, numero, date, rubrique, analyse,
         ministere: txt(q.minAttribs?.minAttrib?.denomination?.abrege) || txt(q.minInt?.abrege),
         // Pour une question au Gouvernement ou orale, le « texte de réponse » est l'échange en séance.
-        texte: tq ? propre(tq.texte, 3000) : '',
-        reponse: tr ? propre(tr.texte, type === 'QE' ? 4000 : 6000) : '',
+        texte: tq ? propre(tq.texte, 1500) : '',
+        reponse: tr ? propre(tr.texte, 2500) : '',
         dateReponse: tr ? String(tr.infoJO?.dateJO ?? '').slice(0, 10) : '',
         retiree: /retir|caduc/i.test(String(q.cloture?.libelleCloture ?? q.cloture?.codeCloture ?? '')),
         url: `https://questions.assemblee-nationale.fr/q17/17-${numero}${type}.htm`,
@@ -162,7 +162,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
     d.amendements.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.questions.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.propositions.sort((a, b) => (a.date < b.date ? 1 : -1));
-    const themes = [...d.themes].map(([theme, v]) => ({ theme, nom: THEMES.find((t) => t[0] === theme)[1], ...v })).sort((a, b) => b.n - a.n);
+    // Poids : une question ou une proposition de loi compte davantage qu'un amendement isolé.
+    const themes = [...d.themes].map(([theme, v]) => ({ theme, nom: THEMES.find((t) => t[0] === theme)[1], ...v, score: v.questions * 3 + v.propositions * 5 + v.amendements }))
+      .sort((a, b) => b.score - a.score);
     const qe = d.questions.filter((q) => q.type === 'QE');
     const stats = {
       amendements: { auteur: compte(d.amendements, 'A'), cosigne: compte(d.amendements, 'C') },
@@ -170,15 +172,17 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
       qosd: d.questions.filter((q) => q.type === 'QOSD').length, qag: d.questions.filter((q) => q.type === 'QG').length,
       propositions: d.propositions.length,
     };
-    resume[id] = { ...stats, themes: themes.slice(0, 5).map((t) => ({ theme: t.theme, nom: t.nom, n: t.n })) };
+    resume[id] = { ...stats, themes: themes.slice(0, 6).map((t) => ({ theme: t.theme, nom: t.nom, n: t.n, score: t.score })) };
     fs.writeFileSync(path.join(out, 'activite', `${id}.json`), JSON.stringify({
       id, genereLe: new Date().toISOString(), stats, themes,
       // Amendements : les 400 plus récents en tant qu'auteur principal et les 200 plus récents cosignés.
-      amendements: [...d.amendements.filter((a) => a.role === 'A').slice(0, 400), ...d.amendements.filter((a) => a.role === 'C').slice(0, 200)],
-      questions: d.questions.slice(0, 300), propositions: d.propositions,
+      amendements: [...d.amendements.filter((a) => a.role === 'A').slice(0, 300), ...d.amendements.filter((a) => a.role === 'C').slice(0, 100)],
+      propositions: d.propositions,
       titres: Object.fromEntries([...new Set(d.amendements.slice(0, 600).map((a) => a.dossier).concat(d.propositions.map((p) => p.dossier)))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])),
     }));
   }
+  fs.mkdirSync(path.join(out, 'questions'), { recursive: true });
+  for (const [id, d] of parDep) fs.writeFileSync(path.join(out, 'questions', `${id}.json`), JSON.stringify({ id, questions: d.questions.slice(0, 250) }));
   fs.writeFileSync(path.join(out, 'activite-resume.json'), JSON.stringify({ genereLe: new Date().toISOString(), amendements: nAm, questions: nQ, deputes: resume }));
   console.log(`Activité : ${nAm} amendements, ${nQ} questions, ${parDep.size} députés.`);
   return resume;

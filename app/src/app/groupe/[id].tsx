@@ -25,7 +25,7 @@ export default function FicheGroupe() {
         <H2>Positions lors des derniers scrutins</H2>
         <Card>
           {votes.length ? votes.map((s, i) => (
-            <Row key={s.id} last={i === votes.length - 1} style={{ alignItems: 'flex-start' }} onPress={s.texte ? () => go(`/texte/${s.texte}`) : undefined}>
+            <Row key={s.id} last={i === votes.length - 1} style={{ alignItems: 'flex-start' }} onPress={s.numero ? () => go(`/scrutin/${s.numero}`) : s.texte ? () => go(`/texte/${s.texte}`) : undefined}>
               <Grow gap={4}>
                 <T3>{`${formatJour(s.date, data.aujourdhui)} · ${s.type ?? 'Scrutin public'} · ${s.resultat.toLowerCase()}`}</T3>
                 <T1 style={{ fontSize: 15 }} numberOfLines={3}>{s.objet}</T1>

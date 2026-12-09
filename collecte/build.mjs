@@ -183,7 +183,12 @@ for (const d of stock.dossierParlementaire) {
     source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
     // Texte déposé (pour le décryptage) et chronologie complète des actes.
     texteInitial: liste.find((a) => /DEPOT$/.test(a.code) && a.texte)?.texte ?? '',
-    chronologie: liste.filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1)).map((a) => ({ date: a.date, code: a.code, libelle: a.libelle, statut: a.statut || undefined })).slice(-20),
+    chronologie: liste.filter((a) => a.date && !/NOMIN|-ETI$|ACIN|RTRINI/.test(a.code)).sort((a, b) => (a.date < b.date ? -1 : 1))
+      .filter((a, i, l) => i === 0 || l[i - 1].date !== a.date || l[i - 1].code !== a.code)
+      .map((a) => ({ date: a.date, code: a.code, libelle: a.libelle, statut: a.statut || undefined })).slice(-35),
+    // Origine du texte : Gouvernement (projet) ou député(s) auteur(s) (proposition).
+    origine: { gouvernement: /^projet/i.test(d.titreDossier?.titre ?? '') || /projet de loi/i.test(procedure), auteurs: arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).filter((x) => deputes.some((d) => d.id === x)).slice(0, 5) },
+    procedureAcceleree: liste.some((a) => /PROCACC/.test(a.code)),
   });
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
