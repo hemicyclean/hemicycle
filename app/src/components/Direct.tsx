@@ -44,8 +44,8 @@ export function CarteSeance() {
   const s = direct.seance?.examenEnCours ? direct.seance : null;
   const termine = direct.seance && !direct.seance.examenEnCours ? direct.seance : null;
   const dossier = s?.dossier;
-  const titre = s?.texteLibelle ?? (siege ? courante?.objet : null) ?? 'Séance publique';
-  const odj = siege && !s ? (courante?.points ?? []).filter((p) => p !== courante?.objet) : [];
+  const titre = s?.texteLibelle ?? 'Séance publique';
+  const odj = siege && !s ? (courante?.points?.length ? courante.points : courante ? [courante.objet] : []) : [];
   const blanc = '#fff';
   return (
     <View style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 20, gap: 12 }}>
@@ -63,7 +63,7 @@ export function CarteSeance() {
           {siege && courante && !s ? <Text style={{ fontFamily: F.ui6, fontSize: 15, color: '#C9D1E6' }}>{`Séance ouverte à ${courante.heure}`}</Text> : null}
           {odj.length ? (
             <View style={{ gap: 4 }}>
-              <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Ensuite à l’ordre du jour</Text>
+              <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Au programme de cette séance</Text>
               {odj.slice(0, 5).map((p) => <Text key={p} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${p}`}</Text>)}
             </View>
           ) : null}
