@@ -1,0 +1,25 @@
+name: Vérifications
+
+# À chaque envoi de code : vérification TypeScript de l'appli et test de la collecte.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test de la collecte
+        run: node collecte/test/test.mjs
+      - name: Installer l'appli
+        working-directory: app
+        run: npm ci
+      - name: Vérification TypeScript
+        working-directory: app
+        run: npx tsc --noEmit

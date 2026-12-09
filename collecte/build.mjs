@@ -1,0 +1,237 @@
+// Collecte Hémicycle : transforme l'open data de l'Assemblée nationale en un fichier JSON pour l'application.
+// Entrée : dossiers décompressés (agenda, acteurs-organes, scrutins, dossiers législatifs).
+// Sortie : un fichier au format `Donnees` (voir app/src/data/types.ts).
+// Utilisation : node collecte/build.mjs <dossier-données-brutes> <fichier-sortie.json>
+// Aucune dépendance : Node 20 ou plus suffit.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [, , RAW = 'raw', OUT = 'public/hemicycle.json'] = process.argv;
+const NOW = new Date(process.env.HEMICYCLE_NOW ?? Date.now());
+
+/* ---------- Outils ---------- */
+const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
+const txt = (x) => (x == null ? '' : typeof x === 'string' ? x : typeof x === 'object' && '#text' in x ? String(x['#text']) : '');
+const paris = (d, opts) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...opts }).formatToParts(d).reduce((o, p) => ({ ...o, [p.type]: p.value }), {});
+const isoParis = (d) => { const p = paris(d, { year: 'numeric', month: '2-digit', day: '2-digit' }); return `${p.year}-${p.month}-${p.day}`; };
+const heureParis = (d) => { const p = paris(d, { hour: '2-digit', minute: '2-digit', hour12: false }); return `${Number(p.hour)}h${p.minute}`; };
+const TODAY = isoParis(NOW);
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const court = (iso) => { if (!iso) return ''; const [, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d === 1 ? '1er' : d} ${MOIS[m - 1]}`; };
+const couper = (s, n = 160) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
+const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+/* ---------- Lecture : on parcourt tous les fichiers JSON et on récupère les objets utiles, où qu'ils soient ---------- */
+const CIBLES = ['reunion', 'scrutin', 'acteur', 'organe', 'dossierParlementaire'];
+const stock = Object.fromEntries(CIBLES.map((k) => [k, []]));
+function ramasser(o, prof = 0) {
+  if (!o || typeof o !== 'object' || prof > 5) return;
+  if (Array.isArray(o)) { o.forEach((x) => ramasser(x, prof + 1)); return; }
+  for (const [k, v] of Object.entries(o)) {
+    if (CIBLES.includes(k) && v && typeof v === 'object') {
+      for (const it of arr(v)) {
+        // Certains fichiers emboîtent : { dossierParlementaire: { dossierParlementaire: {...} } }
+        const inner = it && typeof it === 'object' && it[k] && typeof it[k] === 'object' && !Array.isArray(it[k]) && !('uid' in it) ? it[k] : it;
+        stock[k].push(inner);
+      }
+    } else if (v && typeof v === 'object') ramasser(v, prof + 1);
+  }
+}
+function lireDossier(d) {
+  if (!fs.existsSync(d)) return 0;
+  let n = 0;
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) n += lireDossier(p);
+    else if (e.name.endsWith('.json')) {
+      try { ramasser(JSON.parse(fs.readFileSync(p, 'utf8'))); n++; } catch (err) { console.warn('Fichier illisible :', p, err.message); }
+    }
+  }
+  return n;
+}
+const nbFichiers = lireDossier(RAW);
+console.log(`Fichiers lus : ${nbFichiers}`, Object.fromEntries(CIBLES.map((k) => [k, stock[k].length])));
+if (!nbFichiers) { console.error('Aucune donnée brute trouvée dans', RAW); process.exit(1); }
+
+/* ---------- Organes, groupes, commissions ---------- */
+const organes = new Map();
+for (const o of stock.organe) { const uid = txt(o.uid); if (uid) organes.set(uid, o); }
+const actif = (o) => !o?.viMoDe?.dateFin;
+const PALETTE = ['#C0392B', '#E67E22', '#D4AC0D', '#2E86C1', '#1B4F72', '#7D3C98', '#16A085', '#2E8B57', '#8E44AD', '#5D6D7E', '#B7950B', '#A93226'];
+const gp = [...organes.values()].filter((o) => o.codeType === 'GP' && actif(o));
+const groupes = gp.map((o, i) => ({ id: txt(o.uid), nom: o.libelle || o.libelleAbrege, abrege: o.libelleAbrev || o.libelleAbrege || '', couleur: /^#?[0-9a-f]{6}$/i.test(o.couleurAssociee ?? '') ? '#' + String(o.couleurAssociee).replace('#', '') : PALETTE[i % PALETTE.length] }));
+const assemblee = [...organes.values()].find((o) => o.codeType === 'ASSEMBLEE' && actif(o));
+const comper = [...organes.values()].filter((o) => o.codeType === 'COMPER' && actif(o));
+const organesSortie = { seance: { nom: 'Hémicycle · séance publique', couleur: '#C0392B' } };
+comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, couleur: PALETTE[(i + 1) % PALETTE.length] }; });
+const nomOrgane = (uid) => organesSortie[uid]?.nom ?? organes.get(uid)?.libelle ?? null;
+
+/* ---------- Députés ---------- */
+const deputes = [];
+for (const a of stock.acteur) {
+  const uid = txt(a.uid);
+  const ident = a.etatCivil?.ident ?? {};
+  const mandats = arr(a.mandats?.mandat);
+  const encours = mandats.filter((m) => !m.dateFin);
+  const an = encours.find((m) => m.typeOrgane === 'ASSEMBLEE');
+  if (!uid || !an) continue;
+  const gpM = encours.find((m) => m.typeOrgane === 'GP');
+  const com = encours.find((m) => m.typeOrgane === 'COMPER');
+  const lieu = an.election?.lieu ?? {};
+  const circ = lieu.numCirco ? `${lieu.departement ?? ''}, ${lieu.numCirco === '1' ? '1re' : lieu.numCirco + 'e'} circ.` : (lieu.departement ?? '');
+  deputes.push({
+    id: uid, nom: `${ident.prenom ?? ''} ${ident.nom ?? ''}`.trim(),
+    groupe: txt(arr(gpM?.organes?.organeRef)[0]) || '', circonscription: circ,
+    commission: txt(arr(com?.organes?.organeRef)[0]) || '',
+    collaborateurs: arr(an.collaborateurs?.collaborateur).map((c) => `${c.prenom ?? ''} ${c.nom ?? ''}`.trim()).filter(Boolean),
+    stats: { amendements: 0, adoptes: 0, questions: 0 },
+  });
+}
+
+/* ---------- Dossiers législatifs : étape actuelle à partir des actes ---------- */
+function actes(liste, out = []) {
+  for (const a of arr(liste)) {
+    if (!a || typeof a !== 'object') continue;
+    const code = a.codeActe ?? '';
+    const date = (a.dateActe ?? '').slice(0, 10);
+    out.push({ code, date, organe: txt(a.organeRef), statut: a.statutConclusion?.libelle ?? a.decision?.libelle ?? '', libelle: a.libelleActe?.nomCanonique ?? '' });
+    actes(a.actesLegislatifs?.acteLegislatif, out);
+  }
+  return out;
+}
+const etapeDe = (code) => {
+  if (/^PROM|^CC-/.test(code)) return 5;
+  if (/^CMP/.test(code)) return 4;
+  if (/^SN/.test(code)) return 3;
+  if (/^AN[A-Z0-9]*-DEBATS|^AN[A-Z0-9]*-MOTION|^AN[A-Z0-9]*-DGVT/.test(code)) return 2;
+  if (/^AN[A-Z0-9]*-COM/.test(code)) return 1;
+  if (/^AN[A-Z0-9]*-DEPOT/.test(code)) return 0;
+  return -1;
+};
+const STATUTS = [['Déposé', 'com'], ['En commission', 'com'], ['En séance', 'live'], ['Au Sénat', 'senat'], ['Commission mixte paritaire', 'senat'], ['Adopté définitivement', 'done']];
+const typeDe = (lib = '') => (/projet de loi/i.test(lib) ? 'Projet de loi' : /proposition de loi/i.test(lib) ? 'Proposition de loi' : majuscule(lib) || 'Texte');
+
+const reunionsBrutes = stock.reunion;
+const refsAgenda = new Set();
+for (const r of reunionsBrutes) for (const p of arr(r.ODJ?.pointsODJ?.pointODJ)) for (const ref of arr(p.dossiersLegislatifsRefs?.dossierRef)) refsAgenda.add(txt(ref));
+
+const LIMITE = addDays(TODAY, -45);
+const dossiers = [];
+for (const d of stock.dossierParlementaire) {
+  const uid = txt(d.uid);
+  if (!uid) continue;
+  const procedure = d.procedureParlementaire?.libelle ?? '';
+  if (!/loi/i.test(procedure)) continue; // on garde les projets et propositions de loi
+  const liste = actes(d.actesLegislatifs?.acteLegislatif).filter((a) => a.date);
+  const derniers = liste.filter((a) => etapeDe(a.code) >= 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!derniers.length) continue;
+  const dernier = derniers[derniers.length - 1];
+  if (dernier.date < LIMITE && !refsAgenda.has(uid)) continue;
+  const etape = Math.max(0, etapeDe(dernier.code));
+  const dates = [0, 1, 2, 3, 4, 5].map((e) => { const a = derniers.find((x) => etapeDe(x.code) === e); return a ? court(a.date) : ''; }).slice(0, etape + 1);
+  const comFond = liste.filter((a) => /-COM-FOND$/.test(a.code) || /-COM-FOND-SAISIE$/.test(a.code));
+  const commission = comFond.map((a) => a.organe).find((o) => o) ?? '';
+  const rapport = liste.filter((a) => /-COM-FOND-(RAPPORT|REUNION)$/.test(a.code)).pop();
+  dossiers.push({
+    id: uid, titre: majuscule(d.titreDossier?.titre ?? 'Texte sans titre'), type: typeDe(procedure), theme: 'Législation',
+    commission, etape, statut: STATUTS[etape][0], tone: STATUTS[etape][1], dates,
+    articles: 0, prochainVote: '', resume: '', objectifs: [], mesures: [], positions: {},
+    commissionResultat: { date: rapport ? court(rapport.date) : '', resultat: etape > 1 ? 'Examen terminé' : etape === 1 ? 'En cours' : 'Pas encore examiné', deposes: 0 },
+    derniereActivite: dernier.date,
+    source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
+  });
+}
+dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
+const textes = dossiers.slice(0, 60);
+const idsTextes = new Set(textes.map((t) => t.id));
+
+/* ---------- Agenda ---------- */
+const agenda = [];
+for (const r of reunionsBrutes) {
+  const debut = r.timeStampDebut ? new Date(r.timeStampDebut) : null;
+  if (!debut || isNaN(debut)) continue;
+  const date = isoParis(debut);
+  if (date < addDays(TODAY, -14) || date > addDays(TODAY, 45)) continue;
+  if (/annul/i.test(r.cycleDeVie?.etat ?? '')) continue;
+  const orgUid = txt(r.organeReuniRef);
+  const estSeance = orgUid && organes.get(orgUid)?.codeType === 'ASSEMBLEE' || /seance/i.test(r['@xsi:type'] ?? '') || orgUid === txt(assemblee?.uid);
+  const organe = estSeance ? 'seance' : orgUid;
+  if (!estSeance && !organesSortie[organe]) {
+    const o = organes.get(orgUid);
+    organesSortie[organe] = { nom: o?.libelle ?? 'Autre réunion', couleur: '#5D6D7E' };
+  }
+  const points = arr(r.ODJ?.pointsODJ?.pointODJ);
+  const resume = arr(r.ODJ?.resumeODJ?.item).map(txt).filter(Boolean);
+  const objet = couper((resume[0] ?? points.map((p) => p.objet).find(Boolean) ?? (estSeance ? 'Séance publique' : 'Réunion')).replace(/\s+/g, ' ').trim(), 140);
+  const refs = points.flatMap((p) => arr(p.dossiersLegislatifsRefs?.dossierRef).map(txt));
+  agenda.push({
+    id: agenda.length, uid: txt(r.uid), date, heure: heureParis(debut), organe, objet: majuscule(objet),
+    texte: refs.find((x) => idsTextes.has(x)), deputes: [], video: r.captationVideo === true || r.captationVideo === 'true',
+  });
+}
+agenda.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? -1 : 1));
+agenda.forEach((e, i) => (e.id = i));
+
+/* ---------- Scrutins ---------- */
+const POS = { pour: 'Pour', contre: 'Contre', abstention: 'Partagé' };
+const scrutins = stock.scrutin
+  .filter((s) => s.dateScrutin)
+  .sort((a, b) => (a.dateScrutin < b.dateScrutin ? 1 : a.dateScrutin > b.dateScrutin ? -1 : Number(b.numero) - Number(a.numero)))
+  .slice(0, 80)
+  .map((s) => {
+    const dec = s.syntheseVote?.decompte ?? {};
+    const groupesVote = {};
+    for (const g of arr(s.ventilationVotes?.organe?.groupes?.groupe)) {
+      const p = g.vote?.positionMajoritaire;
+      if (p && POS[p]) groupesVote[txt(g.organeRef)] = POS[p];
+    }
+    const ref = txt(s.objet?.dossierLegislatif?.dossierRef ?? s.objet?.dossierRef);
+    return {
+      id: txt(s.uid), numero: Number(s.numero), texte: idsTextes.has(ref) ? ref : '', date: (s.dateScrutin ?? '').slice(0, 10),
+      objet: majuscule(couper(String(s.titre ?? s.objet?.libelle ?? 'Scrutin public').replace(/\s+/g, ' '), 180)),
+      resultat: s.sort?.code === 'adopté' ? 'Adopté' : 'Rejeté',
+      decompte: [Number(dec.pour ?? 0), Number(dec.contre ?? 0), Number(dec.abstentions ?? dec.abstention ?? 0)],
+      groupes: groupesVote,
+    };
+  });
+
+// Positions des groupes sur chaque texte : celles du scrutin le plus récent qui le concerne.
+for (const t of textes) {
+  const s = scrutins.find((x) => x.texte === t.id);
+  if (s) t.positions = Object.fromEntries(Object.entries(s.groupes).map(([g, p]) => [g, [p, `Lors du scrutin du ${court(s.date)} : ${s.objet.toLowerCase().slice(0, 90)}`]]));
+  const prochaine = agenda.find((e) => e.texte === t.id && e.date >= TODAY);
+  if (prochaine) t.prochainVote = `${prochaine.organe === 'seance' ? 'Séance' : 'Réunion'} le ${court(prochaine.date)}`;
+}
+
+/* ---------- Fil : flashs générés à partir des faits (aucun commentaire éditorial) ---------- */
+const fil = [];
+for (const s of scrutins.filter((x) => x.date >= addDays(TODAY, -3)).slice(0, 25)) {
+  fil.push({ id: 'v' + s.id, date: s.date, heure: '', type: 'vote', titre: `${s.resultat} (${s.decompte[0]} pour, ${s.decompte[1]} contre) : ${s.objet}`, lien: s.texte ? `/texte/${s.texte}` : '/direct', texte: s.texte || undefined });
+}
+const minutes = (h) => { const [x, y] = h.split('h'); return Number(x) * 60 + Number(y || 0); };
+const nowMin = minutes(heureParis(NOW));
+const commence = (e) => e.date < TODAY || (e.date === TODAY && minutes(e.heure) <= nowMin);
+const videoDe = (e) => (!e.video ? undefined : e.date === TODAY && nowMin - minutes(e.heure) < 120 ? 'live' : 'rep');
+for (const e of agenda.filter((x) => x.date >= addDays(TODAY, -2) && commence(x))) {
+  fil.push({ id: 'r' + e.uid, date: e.date, heure: e.heure, type: e.organe === 'seance' ? 'seance' : 'commission', titre: `${e.organe === 'seance' ? 'Séance publique' : nomOrgane(e.organe) ?? 'Réunion'} : ${e.objet}`, lien: e.texte ? `/texte/${e.texte}` : `/organe/${e.organe}`, texte: e.texte, organe: e.organe === 'seance' ? undefined : e.organe, video: videoDe(e) });
+}
+for (const t of textes.filter((x) => x.etape === 0 && x.derniereActivite >= addDays(TODAY, -3))) {
+  fil.push({ id: 'd' + t.id, date: t.derniereActivite, heure: '', type: 'agenda', titre: `Nouveau texte déposé : ${t.titre}`, lien: `/texte/${t.id}`, texte: t.id });
+}
+fil.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? 1 : -1));
+
+/* ---------- Écriture ---------- */
+const maintenant = heureParis(NOW);
+const sortie = {
+  aujourdhui: TODAY, maintenant, demo: false, genereLe: NOW.toISOString(),
+  groupes, deputes, textes, agenda, scrutins, fil: fil.slice(0, 60), decryptages: [], organes: organesSortie,
+  sources: Object.fromEntries([['fil', 'agenda et scrutins'], ['agenda', 'agenda des réunions'], ['textes', 'dossiers législatifs'], ['votes', 'scrutins publics'], ['deputes', 'députés et organes']].map(([k, jeu]) => [k, { jeu, actualise: maintenant }])),
+};
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(sortie));
+const bilan = { groupes: groupes.length, deputes: deputes.length, textes: textes.length, agenda: agenda.length, scrutins: scrutins.length, fil: sortie.fil.length, taille_ko: Math.round(fs.statSync(OUT).size / 1024) };
+console.log('Fichier écrit :', OUT, bilan);
+// Garde-fous : si les volumes sont anormaux, on échoue pour ne pas publier un fichier vide.
+if (deputes.length < 400 && !process.env.HEMICYCLE_TEST) { console.error('Trop peu de députés : format des données à vérifier.'); process.exit(2); }

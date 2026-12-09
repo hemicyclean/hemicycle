@@ -1,0 +1,63 @@
+name: Collecte des données de l'Assemblée
+
+# Récupère l'open data de l'Assemblée nationale, le transforme pour l'application
+# et publie le résultat dans la branche « donnees » (fichier hemicycle.json).
+on:
+  schedule:
+    - cron: '*/30 5-22 * * *'   # toutes les 30 minutes, de 6h à minuit heure de Paris
+  workflow_dispatch: {}          # lancement manuel depuis l'onglet Actions
+  push:
+    branches: [main]
+    paths: ['collecte/**', '.github/workflows/collecte.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: https://data.assemblee-nationale.fr/static/openData/repository/17
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tester la transformation
+        run: node collecte/test/test.mjs
+
+      - name: Télécharger l'open data
+        run: |
+          set -euo pipefail
+          mkdir -p zips raw
+          dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$BASE/$2"; unzip -q -o "zips/$1.zip" -d "raw/$1"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+          dl acteurs  amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip
+          dl agenda   vp/reunions/Agenda.json.zip
+          dl scrutins loi/scrutins/Scrutins.json.zip
+          dl dossiers loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip
+
+      - name: Construire hemicycle.json
+        run: node collecte/build.mjs raw out/hemicycle.json
+
+      - name: Publier dans la branche « donnees »
+        # Un seul commit, remplacé à chaque passage : la branche ne grossit pas.
+        run: |
+          set -euo pipefail
+          git config user.name "hemicycle-collecte"
+          git config user.email "hemicycle-collecte@users.noreply.github.com"
+          cp out/hemicycle.json /tmp/hemicycle.json
+          git switch -q --orphan publication
+          git rm -rfq . >/dev/null 2>&1 || true
+          git clean -fdxq
+          cp /tmp/hemicycle.json hemicycle.json
+          printf '# Données Hémicycle\n\nFichier généré automatiquement à partir de l’open data de l’Assemblée nationale (Licence Ouverte).\n' > README.md
+          git add hemicycle.json README.md
+          git commit -q -m "Données du $(TZ=Europe/Paris date '+%d/%m/%Y %Hh%M')"
+          git push -f origin HEAD:donnees

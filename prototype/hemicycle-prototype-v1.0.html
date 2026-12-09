@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hémicycle — prototype</title>
+<meta name="claude:search" content="Prototype cliquable d'une application mobile de suivi de l'Assemblée nationale, nommée Hémicycle. On choisit un profil (citoyen, collaborateur parlementaire, député, journaliste), on suit des textes, articles, commissions, députés et groupes, on consulte des fiches législatives à onglets, les articles, les amendements, les votes, l'agenda, et on pose des questions à un assistant. Style presse moderne, titres à empattements gras, données fictives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sérieux institutionnel, énergie d'un quotidien moderne — affirmé, net, jamais criard.
+   IDEA: la une d'un journal parlementaire, déclinée en outil de travail : kicker coloré, grand titre, chiffre qui claque.
+   PICTURE: l'hémicycle en points colorés (logo) ; ses six couleurs codent les lieux et les thèmes.
+   COLOUR and TYPE: papier #F4F2EC, encre #111317, bleu #1F3A93, nuit #14213D ; Newsreader 700-800 pour les titres, Inter Tight 500-800 pour l'interface.
+   LAYOUT: colonne téléphone, barre du haut fixe (logo, notifications, compte), onglets en bas, onglets de fiche collants. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F2EC,#0F1115);--card:light-dark(#FFFFFF,#191C22);--ink:light-dark(#111317,#F1F2F4);--ink2:light-dark(#343943,#C9CDD4);--mut:light-dark(#646973,#9AA0AA);--line:light-dark(#E2DED4,#2A2E36);--line2:light-dark(#EEEBE3,#23262D);--acc:light-dark(#1F3A93,#93ABFF);--accbg:light-dark(#E6EBF8,#1D2540);--onacc:light-dark(#FFFFFF,#0D1430);--live:light-dark(#C62828,#FF7070);--livebg:light-dark(#FCE6E6,#3A1D1F);--ok:light-dark(#1E6B34,#6FCF8B);--okbg:light-dark(#E2F1E5,#17301F);--warn:light-dark(#8A5300,#F2B95C);--warnbg:light-dark(#FFF0D3,#33270F);--soft:light-dark(#ECE9E1,#252931);--night:light-dark(#14213D,#1A2236);--outer:light-dark(#E6E3DB,#08090B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--outer);color:var(--ink);font:500 16px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:700;letter-spacing:-.4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{max-width:460px;margin:0 auto;padding:6px 16px;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.phone{max-width:460px;margin:0 auto;min-height:calc(100vh - 30px);background:var(--bg);position:relative;display:flex;flex-direction:column}
+.phone::before{content:"";display:block;height:5px;background:linear-gradient(90deg,#C0392B 0 16.6%,#E67E22 0 33.3%,#D4AC0D 0 50%,#2E86C1 0 66.6%,#1B4F72 0 83.3%,#7D3C98 0)}
+#bar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#bar .brand{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font-family:Newsreader,Georgia,serif;font-weight:800;font-size:21px;letter-spacing:-.4px;color:var(--ink)}
+#bar .r{display:flex;gap:6px}
+main{flex:1;padding:16px 16px 32px;display:flex;flex-direction:column;gap:24px;zoom:var(--z,1)}
+</style>
+<div class="demo">Prototype Hémicycle V1.0 · données fictives tant que les sources officielles ne sont pas connectées</div>
+<div class="phone" id="phone"><header id="bar"></header><main id="app" aria-live="polite"></main><nav id="nav"></nav></div>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ttl{font-size:32px;line-height:1.05;margin:0;text-wrap:balance}
+.kick{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--acc)}
+.sub{font-size:14px;font-weight:600;color:var(--ink2)}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative;flex:none}
+.ib.s{width:40px;height:40px;border-radius:20px}
+.dot{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:var(--live);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.me{width:40px;height:40px;border-radius:20px;border:0;background:var(--night);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.sec{display:flex;flex-direction:column;gap:12px}
+.h2{font-size:20px;font-weight:800;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;letter-spacing:-.2px}.h2 small{font-size:13px;font-weight:600;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 #0000000a,0 10px 24px -18px #0000004d}
+.row{padding:14px 16px;display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line2);width:100%;text-align:left;background:none}
+.row:last-child{border-bottom:0}.row>svg{flex:none}button.row:active,button.card:active{background:var(--soft)}
+.grow{flex:1;display:flex;flex-direction:column;gap:3px}
+.t1{font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}.t2{font-size:14px;font-weight:500;color:var(--ink2);line-height:1.4}.t3{font-size:13px;font-weight:600;color:var(--mut)}
+.time{font-size:17px;font-weight:800;color:var(--ink);width:56px;flex:none;align-self:flex-start;white-space:nowrap;font-variant-numeric:tabular-nums}
+.when{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.pill{font-size:12px;font-weight:800;padding:4px 9px;border-radius:7px;white-space:nowrap;flex:none;display:inline-block}
+.live{background:var(--livebg);color:var(--live)}.com{background:var(--accbg);color:var(--acc)}.senat{background:var(--soft);color:var(--ink)}.done,.pour{background:var(--okbg);color:var(--ok)}.contre{background:var(--livebg);color:var(--live)}.part,.wait{background:var(--warnbg);color:var(--warn)}.neutral{background:var(--soft);color:var(--ink2)}
+.btn{min-height:50px;border-radius:25px;border:0;background:var(--acc);color:var(--onacc);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;text-decoration:none;text-align:center}
+.btn.ghost{background:var(--card);color:var(--acc);border:2px solid var(--acc)}.btn.sm{min-height:40px;font-size:14px;padding:0 15px;border-radius:20px}.btn.danger{background:var(--live);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;color:var(--ink2)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:13px;padding:3px;gap:3px}.seg button{min-height:40px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:700;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px #0002}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}.bar i{display:block}
+.chk{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:0}label.row{cursor:pointer}
+.av{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none;color:#fff}
+.field{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--card);border:2px solid var(--acc);border-radius:16px}.field input{flex:1;border:0;outline:0;background:transparent;font-size:17px;font-weight:600}
+.inp{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;font-weight:600;width:100%}
+.stat{--k:#2E86C1;background:color-mix(in srgb,var(--k) 10%,var(--card));border:1px solid color-mix(in srgb,var(--k) 30%,var(--line));border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;text-align:left;color:var(--ink)}
+.stat b{color:color-mix(in srgb,var(--k) 78%,var(--ink));font-size:32px;font-weight:800;line-height:1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.stat span{font-size:14px;font-weight:700;color:var(--ink2)}
+button.stat{cursor:pointer}button.stat[aria-pressed=true]{outline:3px solid color-mix(in srgb,var(--k) 70%,var(--ink));outline-offset:-1px}
+.k1{--k:#2E86C1}.k2{--k:#1E8449}.k3{--k:#C0392B}.k4{--k:#7D3C98}.k5{--k:#E67E22}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero{background:var(--night);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:left;border:0;width:100%;box-shadow:0 16px 30px -18px #14213Dcc}
+.hero .tag{font-size:12px;font-weight:800;padding:4px 9px;border-radius:7px;background:#ffffff1f;color:#fff}
+.hero p{margin:0;font-size:15px;font-weight:600;color:#C9D1E6}
+.note{font-size:13px;font-weight:600;color:var(--mut);line-height:1.45}
+.warnbox{background:var(--warnbg);border-radius:16px;padding:14px 16px;display:flex;gap:10px;font-size:14px;font-weight:600;line-height:1.45;color:var(--warn)}.warnbox b{color:var(--ink)}
+.lnk{border:0;background:none;padding:2px 0;color:var(--acc);font-size:13px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tbtn{border:0;background:none;padding:0;text-align:left;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}
+.odot{width:9px;height:9px;border-radius:5px;display:inline-block;margin-right:6px;flex:none}
+.num{width:46px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;flex:none}
+.big{font-size:40px;font-weight:800;line-height:1;letter-spacing:-1px}
+.verdict{font-family:Newsreader,Georgia,serif;font-size:30px;font-weight:800;line-height:1}
+.prose{font-size:16px;line-height:1.6;font-weight:500;color:var(--ink)}.prose p{margin:0 0 10px}
+.legal{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:17px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-left:0;border-radius:16px;padding:16px}
+.legal p{margin:0 0 10px}.legal ins{background:var(--okbg);text-decoration:none;border-radius:3px;padding:0 2px}.legal del{color:var(--live)}
+.tabs{position:sticky;top:61px;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;margin:0 -16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--ink2)}.tabs button[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:800}
+.empty{padding:22px;text-align:center;color:var(--mut);font-size:15px;font-weight:600}
+mark{background:light-dark(#FFE98A,#5A4A10);color:inherit;border-radius:2px}
+</style>
+
+<style>
+nav#nav{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:7}
+nav#nav:empty{display:none}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut);min-height:50px}
+nav button[aria-current=page]{color:var(--acc);font-weight:800}
+.push{position:fixed;left:50%;top:10px;transform:translate(-50%,-150%);width:min(430px,calc(100% - 20px));background:light-dark(#FFFFFFF5,#262A32F5);backdrop-filter:blur(12px);border-radius:20px;box-shadow:0 12px 32px #0003;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;z-index:30;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);border:1px solid var(--line);text-align:left}
+.push.on{transform:translate(-50%,0)}
+.push .lg{width:42px;height:42px;border-radius:11px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.scrim{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:10px 18px 28px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:14px;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+.days{display:flex;gap:6px;flex:1}.days button{flex:1;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}.days button b{font-size:20px;font-weight:800;color:var(--ink)}.days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.days button[aria-pressed=true] b{color:var(--onacc)}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mday{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--acc);line-height:1}
+.mday b{font-size:15px;font-weight:800;color:var(--ink)}.mday span{height:10px;letter-spacing:1px}
+.mday[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.mday[aria-pressed=true] b{color:var(--onacc)}
+.step{display:flex;gap:12px}.step .rail{display:flex;flex-direction:column;align-items:center;flex:none}.step .bul{width:22px;height:22px;border-radius:11px;border:2px solid var(--line);display:grid;place-items:center;background:var(--card)}.step .ln{width:2px;flex:1;min-height:18px;background:var(--line)}.step.ok .bul{background:var(--ok);border-color:var(--ok)}.step.ok .ln{background:var(--ok)}.step.now .bul{border:6px solid var(--live)}.step .lab{padding-bottom:16px;flex:1;display:flex;flex-direction:column;gap:4px}.step .lab .t1{font-size:15px}.step.todo .t1{color:var(--mut)}
+.fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:max(14px,calc(50% - 216px));width:56px;height:56px;border-radius:28px;border:3px solid var(--bg);background:var(--night);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #0005;z-index:6;transition:transform .25s ease,opacity .25s ease}
+.navai{color:var(--ink)!important;font-weight:800!important}.navai span{width:50px;height:50px;margin-top:-22px;border-radius:25px;background:var(--night);display:grid;place-items:center;border:4px solid var(--card);box-shadow:0 6px 16px #0004}.navai[aria-current=page] span{background:var(--acc)}
+.fab.hide{transform:translateY(160%);opacity:0;pointer-events:none}
+body.hasfab main{padding-bottom:104px}
+.srcl{display:flex;gap:6px;align-items:flex-start;font-size:12px;font-weight:600;color:var(--mut);line-height:1.4}
+.srcl b{color:var(--ink2)}
+.livedot{width:9px;height:9px;border-radius:5px;background:var(--live);display:inline-block;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.feed{position:relative;display:flex;flex-direction:column}
+.fi{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line2);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.fi:last-child{border-bottom:0}.fi .h{font-size:16px;font-weight:800;width:50px;flex:none;font-variant-numeric:tabular-nums}
+.fi.new{animation:flash 2s ease}@keyframes flash{0%{background:var(--accbg)}}
+.vbtn{border:0;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.vbtn.live{background:var(--live);color:#fff}.vbtn.rep{background:var(--soft);color:var(--ink)}
+.player{aspect-ratio:16/9;border-radius:16px;background:#0B1020;color:#fff;display:grid;place-items:center;text-align:center;padding:16px;position:relative;overflow:hidden}
+.dec h3{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--acc)}
+.msgs{display:flex;flex-direction:column;gap:12px}
+.bub{max-width:90%;padding:12px 15px;border-radius:18px;font-size:16px;font-weight:500;line-height:1.5}
+.bub.u{align-self:flex-end;background:var(--acc);color:var(--onacc);border-bottom-right-radius:6px;font-weight:600}
+.bub.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub.b ul{margin:6px 0;padding-left:18px}.bub.b p{margin:0 0 6px}.bub.b p:last-child{margin:0}
+.ref{border:0;background:var(--accbg);color:var(--acc);font-weight:700;font-size:15px;padding:1px 7px;border-radius:6px;cursor:pointer}
+.ask{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:86px;background:var(--bg);padding:8px 0}
+.ask textarea{flex:1;min-height:50px;max-height:140px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:16px;resize:none}
+</style>
+<div class="push" id="push" role="status"></div>
+<div id="layer"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',check:'<path d="M5 12l5 5L20 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',play:'<path d="M7 4l13 8-13 8z"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>'};
+const svg=(n,s=20,c='currentColor',w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
+const logo=(s=28)=>{let o='';const seq=['C0392B','E67E22','D4AC0D','2E86C1','1B4F72','7D3C98'];[[5,9],[7,14],[9,19]].forEach(([n,r])=>{for(let i=0;i<n;i++){const a=Math.PI*(1-i/(n-1));o+=`<circle cx="${(24+r*Math.cos(a)).toFixed(1)}" cy="${(25-r*Math.sin(a)).toFixed(1)}" r="2.4" fill="#${seq[Math.min(5,Math.floor(i/n*6))]}"/>`}});return `<svg width="${s}" height="${Math.round(s*.62)}" viewBox="2 3 44 27" aria-hidden="true" style="flex:none">${o}<rect x="18" y="25" width="12" height="3" rx="1.5" fill="currentColor" opacity=".85"/></svg>`};
+const hemi=()=>{let o='';const rows=[[7,70],[10,92],[13,114],[16,136]];const seq=['A','A','F','B','B','C','C','D','D','E','E'];rows.forEach(([n,r])=>{for(let i=0;i<n;i++){const a=Math.PI*(1-i/(n-1));o+=`<circle cx="${(160+r*Math.cos(a)).toFixed(1)}" cy="${(160-r*Math.sin(a)).toFixed(1)}" r="7.5" fill="${G[seq[Math.floor(i/n*seq.length)]].c}"/>`}});return `<svg viewBox="0 0 320 176" width="100%" role="img" aria-label="Un hémicycle stylisé en points colorés">${o}<rect x="128" y="150" width="64" height="12" rx="4" fill="var(--ink)" opacity=".85"/></svg>`};
+
+/* ================= Données fictives ================= */
+const G={A:{n:'Groupe A',c:'#C0392B'},B:{n:'Groupe B',c:'#E67E22'},C:{n:'Groupe C',c:'#D4AC0D'},D:{n:'Groupe D',c:'#2E86C1'},E:{n:'Groupe E',c:'#1B4F72'},F:{n:'Groupe F',c:'#7D3C98'}};
+const STEPS=['Dépôt','Examen en commission','Séance publique','Examen au Sénat','Commission mixte paritaire','Adoption définitive et promulgation'];
+const COMS=[['cult','Affaires culturelles et éducation'],['eco','Affaires économiques'],['etr','Affaires étrangères'],['soc','Affaires sociales'],['def','Défense nationale et forces armées'],['dev','Développement durable et aménagement du territoire'],['fin','Finances'],['lois','Lois']];
+const comName=id=>(COMS.find(c=>c[0]===id)||['',id])[1];
+const LN={cult:'Commission des affaires culturelles et de l’éducation',eco:'Commission des affaires économiques',etr:'Commission des affaires étrangères',soc:'Commission des affaires sociales',def:'Commission de la défense nationale et des forces armées',dev:'Commission du développement durable et de l’aménagement du territoire',fin:'Commission des finances',lois:'Commission des lois',seance:'Hémicycle · séance publique',cmp:'Commission mixte paritaire'};
+const OC={seance:'#C0392B',soc:'#E67E22',lois:'#1B4F72',fin:'#2E86C1',cult:'#7D3C98',eco:'#B7950B',dev:'#2E8B57',def:'#5D6D7E',cmp:'#8E44AD',etr:'#16A085'};
+const PFX={cult:'AC',eco:'CE',etr:'AE',soc:'AS',def:'DN',dev:'CD',fin:'CF',lois:'CL'};
+const THC={Logement:'#E67E22','Économie':'#2E86C1','Santé':'#C0392B','Sécurité':'#1B4F72','Numérique':'#7D3C98',Agriculture:'#2E8B57'};
+const CODE={Logement:'code de la construction et de l’habitation','Économie':'code général des impôts','Santé':'code de la sécurité sociale','Sécurité':'code de procédure pénale','Numérique':'code de l’éducation',Agriculture:'code rural et de la pêche maritime'};
+const THEMES=['Logement','Santé','Travail','Éducation','Environnement','Économie','Sécurité','Agriculture','Numérique'];
+const T=[
+{id:'loyers',titre:'Encadrement des loyers dans les zones tendues',type:'Proposition de loi',theme:'Logement',com:'eco',etape:2,statut:'En séance',tone:'live',dates:['14 oct.','26 nov.','Depuis le 8 déc.'],amdt:412,heures:'~14 h',articles:12,vote:'Mar. 15 déc.',live:'Article 3 en discussion · 186 amendements restants',progress:55,
+ resume:'Le texte permet aux villes où il est difficile de se loger de plafonner les loyers, et rend ce dispositif permanent.',obj:['Freiner la hausse des loyers dans les villes où l’offre manque','Donner aux maires un outil durable, et non plus une expérimentation','Mieux informer les locataires sur leurs droits'],changes:['Locataires : un loyer de référence affiché dans chaque bail.','Propriétaires : une amende en cas de dépassement du plafond.'],
+ pos:{A:['Pour','Veut l’étendre à toutes les villes'],B:['Pour','Soutient, avec des amendements'],C:['Partagé','Divisé sur l’article 3'],D:['Contre','Motion de rejet préalable déposée'],E:['Contre','Défend la liberté des contrats'],F:['Pour','Demande plus de contrôles']},
+ clusters:[['Supprimer le plafonnement',96,'Surtout sur l’article 1er · tous rejetés jusqu’ici'],['Étendre à d’autres villes',71,'Article 3 · en discussion · 4 adoptés'],['Sanctions des propriétaires',58,'Montant des amendes, délais de recours'],['Exceptions (meublés, logements neufs)',43,'Article 5 · examen prévu jeudi']]},
+{id:'plf',titre:'Projet de loi de finances pour 2027',type:'Projet de loi',theme:'Économie',com:'fin',etape:3,statut:'Au Sénat',tone:'senat',dates:['1er oct.','18 oct.','19 nov.','En cours'],amdt:3480,heures:'~120 h',articles:78,vote:'Adopté en 1re lecture',
+ resume:'Le budget de l’État pour l’an prochain : ce qu’il dépense, ce qu’il prélève, et le déficit qu’il prévoit.',obj:['Fixer les recettes et les dépenses de l’État pour 2027','Respecter la trajectoire de réduction du déficit','Financer les priorités du gouvernement'],changes:['Impôt sur le revenu : barème revalorisé avec l’inflation.','Collectivités : dotations stables, avec un effort demandé aux plus grandes.'],
+ pos:{A:['Contre','Juge les économies trop fortes'],B:['Partagé','Votera selon les arbitrages du Sénat'],C:['Pour','Soutient la trajectoire de déficit'],D:['Pour','Avec réserves sur les collectivités'],E:['Contre','Demande des baisses d’impôts'],F:['Contre','Conteste la hausse de taxes']},
+ clusters:[['Fiscalité des ménages',820,'Barème, niches, successions'],['Collectivités locales',610,'Dotations et fiscalité locale'],['Entreprises',540,'Crédits d’impôt, taxes sectorielles'],['Transition écologique',430,'Primes, fiscalité de l’énergie']]},
+{id:'plfss',titre:'Financement de la Sécurité sociale pour 2027',type:'Projet de loi',theme:'Santé',com:'soc',etape:4,statut:'Commission mixte paritaire',tone:'senat',dates:['8 oct.','22 oct.','5 nov.','28 nov.','Ven. 11 déc.'],amdt:2150,heures:'~60 h',articles:56,vote:'CMP vendredi',
+ resume:'Le budget de la Sécurité sociale : santé, retraites, famille, autonomie. Il fixe les recettes et l’objectif de dépenses de l’Assurance maladie.',obj:['Fixer l’objectif de dépenses de l’Assurance maladie','Équilibrer les comptes des retraites et de la famille','Financer l’hôpital et la prévention'],changes:['Franchises médicales : nouveau plafond annuel.','Retraites : revalorisation des pensions au 1er janvier.'],
+ pos:{A:['Contre','Refuse les franchises'],B:['Contre','Juge l’hôpital sous-financé'],C:['Pour','Soutient le texte'],D:['Partagé','Divisé sur les franchises'],E:['Contre','Veut d’autres économies'],F:['Partagé','Attend le texte de la CMP']},
+ clusters:[['Franchises et reste à charge',380,'Articles 18 à 21'],['Hôpital',350,'Financement et personnels'],['Retraites',310,'Revalorisations, carrières longues'],['Prévention',220,'Tabac, alcool, sucre']]},
+{id:'narco',titre:'Renforcement de la lutte contre le narcotrafic',type:'Proposition de loi',theme:'Sécurité',com:'lois',etape:1,statut:'En commission',tone:'com',dates:['3 nov.','Du 10 au 18 déc.'],amdt:186,heures:'~10 h',articles:24,vote:'Séance le 12 janv.',
+ resume:'Le texte crée de nouveaux outils d’enquête contre les réseaux et renforce la saisie de leurs avoirs.',obj:['Donner plus de moyens aux enquêteurs','Frapper les réseaux au portefeuille','Isoler les chefs de réseau en prison'],changes:['Enquêteurs : techniques spéciales élargies, sous contrôle d’un juge.','Prisons : quartiers dédiés aux chefs de réseau.'],
+ pos:{A:['Partagé','Craint pour les libertés publiques'],B:['Pour','Avec un contrôle renforcé du juge'],C:['Pour','Soutient le texte'],D:['Pour','Soutient le texte'],E:['Pour','Veut aller plus loin'],F:['Pour','Demande plus de moyens']},
+ clusters:[['Techniques d’enquête',62,'Articles 4 à 9'],['Saisie des avoirs',48,'Article 12'],['Prisons',41,'Articles 15 à 17'],['Contrôle du juge',35,'Garanties procédurales']]},
+{id:'mineurs',titre:'Protection des mineurs en ligne',type:'Proposition de loi',theme:'Numérique',com:'cult',etape:1,statut:'En commission',tone:'com',dates:['20 nov.','Aujourd’hui 16h30'],amdt:94,heures:'~6 h',articles:9,vote:'Séance en janvier',
+ resume:'Le texte oblige les réseaux sociaux à vérifier l’âge de leurs utilisateurs et encadre l’inscription des moins de 15 ans.',obj:['Protéger les plus jeunes des contenus dangereux','Associer les parents à l’inscription','Responsabiliser les plateformes'],changes:['Parents : accord obligatoire avant 15 ans.','Plateformes : amendes en cas de manquement.'],
+ pos:{A:['Partagé','Inquiet pour la vie privée'],B:['Pour','Soutient le texte'],C:['Pour','Soutient le texte'],D:['Pour','Soutient le texte'],E:['Pour','Veut un âge minimum plus haut'],F:['Partagé','Doute de l’efficacité']},
+ clusters:[['Vérification de l’âge',31,'Article 1er'],['Âge minimum',24,'Article 2'],['Sanctions',21,'Article 6'],['Éducation au numérique',18,'Après l’article 8']]},
+{id:'agri',titre:'Simplification des démarches agricoles',type:'Projet de loi',theme:'Agriculture',com:'eco',etape:3,statut:'Adopté à l’Assemblée',tone:'done',dates:['2 sept.','30 sept.','Hier, 18h12'],amdt:1210,heures:'~32 h',articles:31,vote:'Adopté hier',result:[312,201,34],
+ resume:'Le texte allège les formalités des exploitants et réduit certains délais de recours contre les projets agricoles.',obj:['Réduire le temps passé en formalités','Accélérer les projets d’installation','Sécuriser l’accès à l’eau'],changes:['Exploitants : un guichet unique pour les déclarations.','Projets : délais de recours raccourcis.'],
+ pos:{A:['Contre','A voté contre'],B:['Contre','A voté contre'],C:['Pour','A voté pour'],D:['Pour','A voté pour'],E:['Pour','A voté pour'],F:['Contre','A voté contre']},
+ clusters:[['Normes environnementales',410,'Articles 10 à 14'],['Installation des jeunes',280,'Article 3'],['Eau et irrigation',260,'Article 18'],['Formalités',180,'Articles 1 et 2']]}];
+const TX=id=>T.find(t=>t.id===id);
+const DEP=[
+{id:'cm',n:'Claire Martin',g:'A',circ:'Gironde, 3e circ.',com:'soc',collabs:['Sophie Durand','Thomas Bernard','Nadia Petit'],st:[127,18,32]},
+{id:'pl',n:'Paul Leroy',g:'C',circ:'Rhône, 5e circ.',com:'fin',collabs:['Inès Moreau','Hugo Lambert'],st:[88,11,19]},
+{id:'ab',n:'Amine Benali',g:'E',circ:'Nord, 2e circ.',com:'lois',collabs:['Camille Roussel','Yanis Faure'],st:[64,5,41]},
+{id:'jr',n:'Julie Roux',g:'B',circ:'Finistère, 1re circ.',com:'dev',collabs:['Lucas Girard'],st:[142,22,27]},
+{id:'mf',n:'Marc Fontaine',g:'D',circ:'Var, 4e circ.',com:'def',collabs:['Emma Chevalier','Louis Mercier'],st:[39,6,12]},
+{id:'lg',n:'Léa Garnier',g:'F',circ:'Paris, 9e circ.',com:'cult',collabs:['Chloé André','Nathan Blanc','Zoé Perrin'],st:[73,9,24]}];
+const DP=id=>DEP.find(d=>d.id===id);
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const AM=[
+{n:452,t:'loyers',art:3,a:'jr',s:'Adopté',c:1,o:'Étend le plafonnement aux communes de plus de 50 000 habitants.'},
+{n:1203,t:'loyers',art:3,a:'cm',s:'À examiner',c:1,o:'Inclut les logements meublés de courte durée dans le plafonnement.'},
+{n:1207,t:'loyers',art:3,a:'cm',s:'À examiner',c:1,o:'Publie chaque année la liste des communes concernées.'},
+{n:1219,t:'loyers',art:4,a:'cm',s:'À examiner',c:2,o:'Crée un observatoire local des loyers dans chaque département.',apres:true},
+{n:12,t:'loyers',art:1,a:'ab',s:'Rejeté',c:0,o:'Supprime l’article 1er instaurant le plafonnement.'},
+{n:57,t:'loyers',art:1,a:'mf',s:'Rejeté',c:0,o:'Limite le dispositif à une expérimentation de trois ans.'},
+{n:610,t:'loyers',art:5,a:'pl',s:'À examiner',c:3,o:'Exclut les logements neufs pendant dix ans.'},
+{n:733,t:'loyers',art:6,a:'lg',s:'Adopté',c:2,o:'Double l’amende en cas de récidive du bailleur.'},
+{n:801,t:'loyers',art:6,a:'ab',s:'Retiré',c:2,o:'Plafonne l’amende à 5 000 euros.'},
+{n:915,t:'loyers',art:3,a:'lg',s:'Rejeté',c:1,o:'Applique le plafonnement à toute la France.'},
+{n:88,t:'mineurs',art:1,a:'lg',s:'À examiner',c:0,o:'Confie la vérification de l’âge à un tiers indépendant.'},
+{n:214,t:'plfss',art:18,a:'cm',s:'Rejeté',c:0,o:'Supprime la hausse des franchises médicales.'},
+{n:1532,t:'plf',art:2,a:'pl',s:'Adopté',c:0,o:'Revalorise le barème de l’impôt sur le revenu de 1,8 %.'},
+{n:41,t:'narco',art:4,a:'ab',s:'À examiner',c:0,o:'Étend la durée des écoutes à six mois.'}];
+const TODAY='2026-12-09';
+const WD=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'],MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const fd=s=>{const x=dt(s);return s===TODAY?'Aujourd’hui':`${WD[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()]}`};
+const addD=(s,n)=>{const x=dt(s);x.setDate(x.getDate()+n);return iso(x)};
+const hm=h=>{const [a,b]=h.split('h');return [+a,+(b||0)]};
+const CM={loyers:['26 nov.','Adopté avec modifications',268],plf:['18 oct.','Rejeté',1650],plfss:['22 oct.','Adopté avec modifications',980],narco:['du 10 au 18 déc.','En cours',186],mineurs:['aujourd’hui 16h30','En cours',94],agri:['30 sept.','Adopté avec modifications',640]};
+const DL={loyers:['Lun. 23 nov. à 17h',false,'Jeu. 3 déc. à 17h',false],plf:['Délais propres au budget',false,'Délais propres au budget',false],plfss:['Délais propres au budget',false,'Délais propres au budget',false],narco:['Lun. 14 déc. à 17h',true,'Jeu. 7 janv. à 17h',true],mineurs:['Ven. 4 déc. à 17h',false,'Fixé par la Conférence des présidents',true],agri:['Lun. 22 sept. à 17h',false,'Mar. 7 oct. à 17h',false]};
+const W={A:.24,B:.12,C:.2,D:.1,E:.22,F:.12},RATE={Pour:.32,'Partagé':.16,Contre:.05};
+const cmStats=t=>{const c=CM[t.id],done=c[1]!=='En cours';const by={};let s=[0,0,0];Object.keys(G).forEach(g=>{const d=Math.round(c[2]*W[g]);const a=done?Math.round(d*RATE[t.pos[g][0]]):0;const r=done?Math.round((d-a)*.9):0;by[g]=[d,a,r];s[0]+=d;s[1]+=a;s[2]+=r});return {by,s,done}};
+const AG=[['2026-12-01','10h00','soc','Audition de la ministre de la Santé sur l’hôpital'],['2026-12-02','9h30','fin','Audition du Premier président de la Cour des comptes',null,['pl']],['2026-12-02','15h00','seance','Questions au gouvernement'],['2026-12-03','9h30','cult','Audition sur l’avenir de l’audiovisuel public',null,['lg']],['2026-12-08','17h00','seance','Encadrement des loyers · discussion générale','loyers',['cm','jr']],['2026-12-08','9h30','soc','Proches aidants · audition',null,['cm']],['2026-12-09','9h30','soc','Audition du ministre du Travail sur l’assurance chômage',null,['cm']],['2026-12-09','15h00','seance','Questions au gouvernement',null,['cm']],['2026-12-09','16h30','cult','Protection des mineurs en ligne · examen des amendements','mineurs',['lg']],['2026-12-09','21h30','seance','Encadrement des loyers · suite de la discussion','loyers',['cm','jr','lg']],['2026-12-10','9h00','fin','Contrôle de l’exécution du budget 2026',null,['pl']],['2026-12-10','11h00','lois','Narcotrafic · audition du garde des Sceaux','narco',['ab']],['2026-12-10','15h00','seance','Encadrement des loyers · articles 5 à 12','loyers'],['2026-12-11','9h30','cmp','Financement de la Sécurité sociale pour 2027','plfss'],['2026-12-14','17h00','dev','Mission sur l’eau potable · présentation du rapport',null,['jr']],['2026-12-15','15h00','seance','Vote solennel · encadrement des loyers','loyers'],['2026-12-15','17h00','def','Audition du chef d’état-major des armées',null,['mf']],['2026-12-16','9h30','soc','Proches aidants · examen du texte',null,['cm']],['2026-12-16','15h00','seance','Questions au gouvernement'],['2026-12-17','9h30','lois','Narcotrafic · examen des amendements','narco',['ab']],['2026-12-17','14h30','eco','Audition sur les prix de l’énergie',null,['pl']],['2026-12-18','9h30','lois','Narcotrafic · suite et vote en commission','narco',['ab']]]
+ .map((e,i)=>({id:i,d:e[0],h:e[1],l:e[2],ti:e[3],t:e[4]||null,deps:e[5]||[]})).sort((a,b)=>a.d===b.d?hm(a.h)[0]*60+hm(a.h)[1]-hm(b.h)[0]*60-hm(b.h)[1]:a.d<b.d?-1:1);
+const PV={Pour:'Pour',Contre:'Contre','Partagé':'Abstention'};
+const inv=o=>Object.fromEntries(Object.entries(o).map(([g,p])=>[g,[p[0]==='Pour'?'Contre':p[0]==='Contre'?'Pour':'Partagé']]));
+const SCR=[
+{id:'s3',t:'loyers',d:'2026-12-09',ti:'Amendement n° 452 à l’article 3',res:'Adopté',n:[148,121,9],by:{A:['Pour'],B:['Pour'],C:['Partagé'],D:['Contre'],E:['Contre'],F:['Pour']}},
+{id:'s2',t:'loyers',d:'2026-12-08',ti:'Motion de rejet préalable',res:'Rejeté',n:[198,331,12]},
+{id:'s1',t:'agri',d:'2026-12-08',ti:'Vote solennel sur l’ensemble du texte',res:'Adopté',n:[312,201,34]},
+{id:'s4',t:'plf',d:'2026-11-19',ti:'Vote solennel en première lecture',res:'Adopté',n:[290,250,20]},
+{id:'s5',t:'plfss',d:'2026-11-05',ti:'Vote solennel en première lecture',res:'Adopté',n:[280,262,18]}];
+const scrBy=s=>s.by||(s.id==='s2'?inv(TX('loyers').pos):TX(s.t).pos);
+const voteOf=(s,d)=>s.id==='s4'&&d.id==='jr'?'Abstention':PV[scrBy(s)[d.g][0]];
+const NOW='15h27';
+const FT={seance:['Séance','#C0392B'],commission:['Commission','#E67E22'],vote:['Vote','#1E8449'],amendement:['Amendements','#2E86C1'],delai:['Délai','#8A5300'],agenda:['Agenda','#7D3C98']};
+const FEED0=[
+{d:'2026-12-09',h:'15h24',ty:'seance',ti:'Questions au gouvernement : la ministre du Logement interrogée sur la hausse des loyers',go:'organe:seance',vid:'live',t:'loyers'},
+{d:'2026-12-09',h:'14h58',ty:'delai',ti:'Narcotrafic : le délai de dépôt des amendements en commission fixé au lundi 14 décembre, 17h',go:'texte:narco',t:'narco'},
+{d:'2026-12-09',h:'13h30',ty:'agenda',ti:'Conférence des présidents : vote solennel sur l’encadrement des loyers mardi 15 décembre',go:'texte:loyers',t:'loyers'},
+{d:'2026-12-09',h:'11h47',ty:'commission',ti:'Affaires sociales : fin de l’audition du ministre du Travail sur l’assurance chômage',go:'organe:soc',vid:'rep',l:'soc'},
+{d:'2026-12-09',h:'10h05',ty:'amendement',ti:'Mineurs en ligne : 94 amendements déposés avant l’examen en commission de 16h30',go:'texte:mineurs',t:'mineurs'},
+{d:'2026-12-09',h:'9h30',ty:'commission',ti:'Début de l’audition du ministre du Travail en commission des affaires sociales',go:'organe:soc',vid:'rep',l:'soc'},
+{d:'2026-12-09',h:'0h41',ty:'vote',ti:'Amendement n° 452 adopté : le plafonnement des loyers s’étend aux villes de plus de 50 000 habitants',go:'amdt:452|loyers',dec:'d452',vid:'rep',t:'loyers'},
+{d:'2026-12-08',h:'23h10',ty:'seance',ti:'Loyers : l’article 2 sur le loyer de référence adopté',go:'article:loyers|2',t:'loyers',vid:'rep'},
+{d:'2026-12-08',h:'18h12',ty:'vote',ti:'Agriculture : le projet de loi de simplification adopté en première lecture',go:'texte:agri|votes',dec:'dagri',t:'agri',vid:'rep'},
+{d:'2026-12-08',h:'17h55',ty:'vote',ti:'Loyers : la motion de rejet préalable est rejetée, le débat continue',go:'texte:loyers|votes',dec:'dmotion',t:'loyers',vid:'rep'},
+{d:'2026-12-08',h:'17h00',ty:'seance',ti:'Ouverture de la discussion générale sur l’encadrement des loyers',go:'texte:loyers',t:'loyers',vid:'rep'},
+{d:'2026-12-08',h:'11h20',ty:'agenda',ti:'Sécurité sociale : la commission mixte paritaire convoquée vendredi 11 décembre',go:'texte:plfss',dec:'dcmp',t:'plfss'}];
+const FEEDQ=[
+{d:'2026-12-09',h:'15h31',ty:'seance',ti:'Questions au gouvernement : réponse du ministre de l’Intérieur sur le narcotrafic',go:'texte:narco',vid:'live',t:'narco'},
+{d:'2026-12-09',h:'15h38',ty:'amendement',ti:'Loyers : 12 nouveaux amendements du rapporteur publiés sur l’article 5',go:'texte:loyers|amend',t:'loyers'},
+{d:'2026-12-09',h:'15h44',ty:'commission',ti:'Mineurs en ligne : la commission des affaires culturelles confirme sa réunion de 16h30',go:'organe:cult',l:'cult'}];
+const DEC={
+d452:{t:'loyers',k:'Vote · nuit du 8 au 9 décembre',ti:'Les loyers bientôt plafonnés dans les villes de plus de 50 000 habitants',
+ quoi:'En séance publique, peu après minuit, les députés ont adopté l’amendement n° 452 à l’article 3 par 148 voix contre 121. Il permet aux villes de plus de 50 000 habitants de demander à entrer dans le dispositif de plafonnement.',
+ pourquoi:'Le texte initial visait seulement les grandes agglomérations. Plusieurs maires de villes moyennes réclamaient le même outil face à la hausse des loyers. L’auteur de l’amendement a fait valoir que la tension locative ne s’arrête pas aux métropoles.',
+ pos:{A:['Pour','A voté pour : demande d’aller plus loin, jusqu’à toute la France.'],B:['Pour','A porté l’amendement.'],C:['Partagé','Divisé : une partie s’est abstenue, craignant un effet sur l’investissement.'],D:['Contre','Opposé à toute extension avant une évaluation.'],E:['Contre','Juge que le plafonnement décourage la mise en location.'],F:['Pour','A voté pour, en demandant plus de contrôles.']},
+ cons:['Une ville de plus de 50 000 habitants pourra demander le plafonnement de ses loyers.','Les locataires de ces villes pourraient contester un loyer trop élevé.','Rien ne change tant que le texte n’est pas définitivement adopté.'],
+ next:[['Suite de l’examen ce soir à 21h30 (articles 4 à 12)','organe:seance'],['Vote solennel sur l’ensemble du texte mardi 15 décembre','texte:loyers'],['Puis examen au Sénat, qui peut modifier ou supprimer cet ajout','texte:loyers|parcours']],
+ links:[['Amendement n° 452','amdt:452|loyers'],['Article 3','article:loyers|3'],['Le scrutin','texte:loyers|votes']],vid:'rep',src:'scrutin public n° 2214 et compte rendu de la séance (démonstration)'},
+dmotion:{t:'loyers',k:'Vote · lundi 8 décembre, 17h55',ti:'Loyers : la motion de rejet écartée, le débat continue',
+ quoi:'Une motion de rejet préalable visait à refuser l’examen du texte. Elle a été rejetée par 331 voix contre 198. La discussion des articles a donc pu commencer.',
+ pourquoi:'Les groupes opposés au plafonnement estiment qu’il réduit l’offre de logements. La motion de rejet est l’outil qui permet de demander l’arrêt immédiat de l’examen.',
+ pos:{A:['Contre la motion','Soutient le texte.'],B:['Contre la motion','Soutient le texte.'],C:['Partagé','Liberté de vote.'],D:['Pour la motion','Auteur de la motion.'],E:['Pour la motion','Opposé au texte.'],F:['Contre la motion','Soutient le texte.']},
+ cons:['Le texte n’est pas rejeté : son examen se poursuit.','Si la motion avait été adoptée, le texte aurait été rejeté sans débat.'],
+ next:[['Discussion des articles en cours','texte:loyers|articles'],['Vote solennel mardi 15 décembre','texte:loyers']],
+ links:[['Le scrutin','texte:loyers|votes'],['Positions des groupes','texte:loyers|positions']],vid:'rep',src:'scrutin public n° 2209 (démonstration)'},
+dagri:{t:'agri',k:'Vote · lundi 8 décembre, 18h12',ti:'Le projet de loi de simplification agricole adopté à l’Assemblée',
+ quoi:'Le projet de loi a été adopté en première lecture par 312 voix contre 201, avec 34 abstentions, après environ 32 heures de débat et 1 210 amendements examinés.',
+ pourquoi:'Le gouvernement veut réduire le temps passé par les exploitants en formalités et accélérer les projets. Ses opposants craignent un recul de la protection de l’environnement.',
+ pos:Object.fromEntries(Object.entries({A:'Contre',B:'Contre',C:'Pour',D:'Pour',E:'Pour',F:'Contre'}).map(([g,v])=>[g,[v,'A voté '+v.toLowerCase()+' lors du scrutin solennel.']])),
+ cons:['Un guichet unique pour les déclarations des exploitants.','Des délais de recours raccourcis contre certains projets agricoles.','Ces mesures ne s’appliquent qu’après l’adoption définitive.'],
+ next:[['Examen au Sénat','texte:agri|parcours'],['Puis commission mixte paritaire si les deux chambres divergent','texte:agri|parcours']],
+ links:[['Le scrutin','texte:agri|votes'],['Les articles','texte:agri|articles']],vid:'rep',src:'scrutin public n° 2210 (démonstration)'},
+dcmp:{t:'plfss',k:'Agenda · lundi 8 décembre',ti:'Budget de la Sécu : sept députés et sept sénateurs pour trouver un accord',
+ quoi:'La commission mixte paritaire sur le projet de loi de financement de la Sécurité sociale se réunira vendredi 11 décembre à 9h30.',
+ pourquoi:'L’Assemblée et le Sénat ont adopté des versions différentes, notamment sur les franchises médicales. La commission mixte paritaire doit proposer un texte commun.',
+ pos:{A:['Contre','Refuse les franchises.'],B:['Contre','Juge l’hôpital sous-financé.'],C:['Pour','Souhaite un accord rapide.'],D:['Partagé','Divisé sur les franchises.'],E:['Contre','Veut d’autres économies.'],F:['Partagé','Attend le texte de la commission.']},
+ cons:['En cas d’accord, le texte commun revient devant les deux chambres pour un vote final.','En cas d’échec, une nouvelle lecture a lieu, puis l’Assemblée peut avoir le dernier mot.'],
+ next:[['Réunion vendredi 11 décembre, 9h30','organe:cmp'],['Lecture des conclusions dans chaque chambre','texte:plfss|parcours']],
+ links:[['Le texte','texte:plfss'],['Le parcours','texte:plfss|parcours']],vid:null,src:'ordre du jour et communiqué de la commission (démonstration)'}};
+const nowMin=hm(NOW)[0]*60+hm(NOW)[1];
+const vidOf=e=>{if(e.l==='cmp')return {s:'none',why:'Les commissions mixtes paritaires ne sont pas retransmises.'};if(e.l==='def')return {s:'none',why:'Audition à huis clos : pas de retransmission.'};const m=hm(e.h)[0]*60+hm(e.h)[1];if(e.d<TODAY||(e.d===TODAY&&nowMin>m+120))return {s:'rep'};if(e.d===TODAY&&nowMin>=m)return {s:'live'};return {s:'soon'}};
+const vbtn=(e)=>{const v=vidOf(e);return v.s==='live'?`<button class="vbtn live" data-a="vid" data-v="ag:${e.id}">${svg('play',13,'#fff',2.4)} En direct</button>`:v.s==='rep'?`<button class="vbtn rep" data-a="vid" data-v="ag:${e.id}">${svg('play',13,'currentColor',2.4)} Replay</button>`:''};
+const NT=[['odj','Inscription d’un texte à l’ordre du jour',true],['seance','Début de l’examen en séance',true],['com','Réunions de commission',true],['vote','Résultats des votes',true],['amdt','Amendements adoptés ou rejetés',true],['delai','Ouverture et clôture des délais de dépôt',true],['article','Modification d’un article suivi',true],['dep','Activité des députés suivis',true],['flash','Flashs importants et décryptages',true],['video','Début d’un direct vidéo',false]];
+const UPD={fil:NOW,agenda:'15h20',textes:'15h05',amend:'15h25',votes:'15h12',deputes:'8h00',video:'15h24'};
+const DSN={fil:'agenda, comptes rendus et scrutins',agenda:'agenda des réunions',textes:'dossiers législatifs',amend:'amendements',votes:'scrutins publics',deputes:'députés et organes',video:'portail vidéo'};
+const srcl=k=>`<div class="srcl">${svg('shield',14)}<span>Source : <b>Assemblée nationale</b> · ${DSN[k]} · actualisé aujourd’hui à ${UPD[k]} · données de démonstration</span></div>`;
+const PUSHES=[
+{ty:'seance',h:'dans 1 h',ti:'Dans 1 heure dans l’hémicycle : encadrement des loyers',b:'Reprise de la discussion à 21h30 · article 3 · 186 amendements restants',go:'texte:loyers'},
+{ty:'com',h:'dans 2 h',ti:'Dans 2 heures en commission : protection des mineurs en ligne',b:'Commission des affaires culturelles · 16h30 · examen des amendements',go:'organe:cult'},
+{ty:'odj',h:'maintenant',ti:'Le texte sur l’encadrement des loyers va être étudié à l’Assemblée',b:'Ce soir 21h30 · vote solennel mardi',go:'texte:loyers'},
+{ty:'article',h:'maintenant',ti:'L’article 3 que vous suivez a été modifié',b:'Encadrement des loyers · amendement n° 452 adopté',go:'article:loyers|3'},
+{ty:'delai',h:'maintenant',ti:'Plus que 5 jours pour déposer vos amendements en commission',b:'Narcotrafic · commission des lois · lundi 14 déc. à 17h',go:'texte:narco'},
+{ty:'vote',h:'maintenant',ti:'Résultat du vote : texte adopté',b:'Simplification des démarches agricoles · 312 pour, 201 contre',go:'texte:agri'},
+{ty:'flash',h:'maintenant',ti:'Décryptage : les loyers bientôt plafonnés dans les villes moyennes',b:'Ce qui a été voté cette nuit, pourquoi, et la suite',go:'decrypt:d452'},
+{ty:'video',h:'maintenant',ti:'En direct : questions au gouvernement',b:'Hémicycle · depuis 15h00',go:'video:ag:7'}];
+
+/* ----- Articles ----- */
+const LOY=[
+[1,'Zones tendues','Adopté','Le présent chapitre s’applique aux communes appartenant à une zone d’urbanisation continue de plus de 50 000 habitants où il existe un déséquilibre marqué entre l’offre et la demande de logements.','Il dit où la loi s’applique : dans les grandes agglomérations où il manque des logements.',['Environ 1 100 communes concernées (chiffre de démonstration).'],[]],
+[2,'Loyer de référence','Adopté','Le représentant de l’État dans le département fixe chaque année, par arrêté, un loyer de référence exprimé en euros par mètre carré de surface habitable, par catégorie de logement et par secteur géographique.','Chaque année, le préfet publie un prix de référence au mètre carré, quartier par quartier.',['Les locataires peuvent comparer leur loyer à ce prix.'],['Modifié en commission (amendement CE18) : l’arrêté est publié avant le 1er juillet.']],
+[3,'Plafonnement des loyers','En discussion','Le loyer de base des logements mis en location ne peut excéder le loyer de référence majoré de 20 %. <ins>Ces dispositions s’appliquent aux communes de plus de 50 000 habitants qui en font la demande.</ins>','C’est le cœur du texte : un loyer ne peut pas dépasser le prix de référence de plus de 20 %.',['Un loyer au-dessus du plafond peut être contesté.','Les villes de plus de 50 000 habitants pourront entrer dans le dispositif.'],['Modifié en séance par l’amendement n° 452 (adopté le 9 déc.) : extension aux villes de plus de 50 000 habitants.'],'Le loyer de base des logements mis en location ne peut excéder le loyer de référence majoré de 20 %.'],
+[4,'Complément de loyer','À examiner','Un complément de loyer peut être appliqué pour un logement présentant des caractéristiques de localisation ou de confort exceptionnelles. Son montant et ces caractéristiques figurent dans le bail.','Un propriétaire peut demander un peu plus si le logement a des atouts exceptionnels, à condition de l’écrire dans le bail.',['Les terrasses ou vues exceptionnelles peuvent justifier un supplément.'],[]],
+[5,'Logements neufs et meublés','À examiner','Le présent chapitre s’applique aux locations meublées. Il ne s’applique pas aux logements neufs pendant les cinq années suivant leur achèvement.','Les meublés sont concernés ; les logements neufs sont exemptés cinq ans.',['Les meublés de longue durée entrent dans le plafonnement.'],['Modifié en commission (amendement CE41) : exemption ramenée de dix à cinq ans.']],
+[6,'Sanctions','À examiner','Le bailleur qui ne respecte pas le plafond est passible d’une amende administrative dont le montant ne peut excéder 5 000 € pour une personne physique et 15 000 € pour une personne morale.','Une amende est prévue pour le propriétaire qui dépasse le plafond.',['Jusqu’à 5 000 € pour un particulier.'],[]],
+[7,'Information du locataire','À examiner','Le contrat de location mentionne le loyer de référence et le loyer de référence majoré applicables au logement.','Le bail doit afficher le prix de référence.',['Le locataire voit tout de suite s’il paie trop.'],[]],
+[8,'Contrôle par les préfets','À examiner','Le représentant de l’État dans le département peut, d’office ou sur signalement, mettre en demeure le bailleur de mettre le contrat en conformité.','Le préfet peut obliger un propriétaire à corriger le loyer.',['Les signalements peuvent venir du locataire ou d’une association.'],[]],
+[9,'Observatoires locaux','À examiner','Des observatoires locaux des loyers sont agréés dans chaque zone concernée. Ils transmettent leurs données au représentant de l’État.','Des observatoires mesurent les loyers pour fixer des références fiables.',['Les références reposent sur des données locales.'],[]],
+[10,'Recours du locataire','À examiner','Le locataire peut contester le montant du loyer devant la commission départementale de conciliation dans un délai de trois mois.','Le locataire a trois mois pour contester.',['Recours gratuit, sans avocat.'],[]],
+[11,'Évaluation','À examiner','Le Gouvernement remet au Parlement, trois ans après la promulgation de la présente loi, un rapport évaluant ses effets sur le niveau des loyers et sur l’offre de logements.','Un bilan sera fait au bout de trois ans.',['Le Parlement pourra corriger le dispositif.'],[]],
+[12,'Entrée en vigueur','À examiner','La présente loi entre en vigueur le premier jour du sixième mois suivant sa promulgation.','La loi s’appliquera six mois après sa publication.',['Le temps pour les préfets de fixer les références.'],[]]];
+const artStatus=t=>t.etape>=3?'Adopté':t.etape===2?'En discussion':'En commission';
+const ARTS={};
+const arts=id=>{if(ARTS[id])return ARTS[id];const t=TX(id);let l;
+ if(id==='loyers')l=LOY.map(a=>({n:a[0],ti:a[1],st:a[2],txt:a[3],exp:a[4],cons:a[5],mod:a[6],orig:a[7]||null}));
+ else l=Array.from({length:t.articles},(_,i)=>{const c=t.clusters[i%t.clusters.length][0];const n=i+1;return {n,ti:c+(n>t.clusters.length?' · dispositions complémentaires':''),st:t.tone==='done'||t.etape>=3?(n%9===0?'Supprimé':'Adopté'):artStatus(t),
+  txt:`I. – Le ${CODE[t.theme]} est ainsi modifié :<br>1° À l’article L. ${100+n*7}, les mots : « dans les conditions prévues par décret » sont remplacés par les mots : « dans des conditions fixées par décret en Conseil d’État » ;<br>2° Après l’article L. ${100+n*7}, il est inséré un article L. ${100+n*7}-1 ainsi rédigé : « Art. L. ${100+n*7}-1. – Les modalités d’application relatives à ${c.toLowerCase()} sont précisées par voie réglementaire. »<br>II. – Le présent article entre en vigueur le 1er janvier 2027.`,
+  exp:`Cet article porte sur : ${c.toLowerCase()}. Il modifie le ${CODE[t.theme]} et renvoie les détails à un décret.`,cons:['Texte de démonstration : les conséquences concrètes viendront de l’étude d’impact officielle.'],mod:n%3===0&&CM[id][1]!=='En cours'?[`Modifié en commission (amendement ${PFX[t.com]}${10+n}).`]:[],orig:null}});
+ return ARTS[id]=l};
+const artLab=n=>n===1?'Art. 1er':'Art. '+n;
+
+/* ----- Amendements : enrichissement déterministe ----- */
+const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%9973;return h};
+const amOf=id=>{const l=AM.filter(a=>a.t===id).map(a=>({...a,lieu:'seance'}));if(id==='loyers')return l;const t=TX(id);return l.concat(t.clusters.flatMap((c,i)=>[0,1].map(j=>({n:100+i*37+j*11,t:id,art:(i*4+j+1)%t.articles+1,a:DEP[(i+j)%6].id,s:['Rejeté','À examiner','Adopté','Rejeté'][(i+j)%4],c:i,lieu:'seance',o:c[0]+(j?' : variante plus large.':' : proposition principale.')}))))};
+const amCom=id=>{const t=TX(id),done=CM[id][1]!=='En cours';return t.clusters.flatMap((c,i)=>[0,1].map(j=>({n:PFX[t.com]+(12+i*23+j*7),t:id,art:(i*3+j)%t.articles+1,a:DEP[(i+j+2)%6].id,s:done?['Adopté','Rejeté','Rejeté','Retiré'][(i+j)%4]:'À examiner',c:i,lieu:'com',o:c[0]+(j?' : rédaction alternative.':' : proposition en commission.')})))};
+const allAm=()=>T.flatMap(t=>amOf(t.id).concat(amCom(t.id)));
+const findAm=(n,tid)=>amOf(tid).concat(amCom(tid)).find(x=>String(x.n)===String(n));
+const amDate=a=>{const base={loyers:a.lieu==='com'?'2026-11-20':'2026-12-01',plf:a.lieu==='com'?'2026-10-12':'2026-11-02',plfss:a.lieu==='com'?'2026-10-16':'2026-10-29',narco:a.lieu==='com'?'2026-12-03':'2026-12-07',mineurs:a.lieu==='com'?'2026-12-01':'2026-12-08',agri:a.lieu==='com'?'2026-09-21':'2026-10-06'}[a.t];return addD(base,hsh(a.n)%3)};
+const amFull=a=>{const h=hsh(a.n);const co=DEP.filter(d=>d.id!==a.a&&(DP(d.id).g===DP(a.a).g||(h+d.id.charCodeAt(0))%3===0)).slice(0,2+h%3).map(d=>d.id);const lab=(a.apres?'Après l’':'')+(a.apres?'article '+a.art:artLab(a.art));
+ return {...a,lab,date:amDate(a),co,dispo:a.apres?`Après l’article ${a.art}, insérer l’article suivant :<br>« Il est créé, dans chaque département comprenant une commune soumise au présent chapitre, un observatoire local des loyers. Sa composition est fixée par décret. »`:`À l’alinéa ${1+h%4} de l’article ${a.art===1?'1er':a.art}, ${a.s==='Retiré'?'après':'remplacer'} les mots : « ${['des communes concernées','du loyer de référence','du bailleur','de cinq années'][h%4]} » ${a.s==='Retiré'?'insérer':'par'} les mots : « ${['de toutes les communes de plus de 50 000 habitants','du loyer de référence majoré','du bailleur, personne physique ou morale,','de dix années'][h%4]} ».`,
+ expose:`Cet amendement vise à ${a.o.charAt(0).toLowerCase()+a.o.slice(1).replace(/\.$/,'')}. Ses auteurs estiment que la rédaction actuelle ne répond pas suffisamment à l’objectif du texte. (Exposé de démonstration : dans l’appli réelle, il est repris tel que publié par l’Assemblée.)`,
+ vote:a.s==='Adopté'?[140+h%40,100+h%30,h%12]:a.s==='Rejeté'?[80+h%30,150+h%40,h%15]:null}};
+
+/* ================= État ================= */
+const NAMES={citoyen:'Camille Lefèvre',presse:'Alex Moreau',collab:'Sophie Durand'};
+const blank=()=>({nt:Object.fromEntries(NT.map(x=>[x[0],x[2]])),role:null,name:'',f:{t:['loyers','plf'],c:['fin'],d:['cm'],g:[],th:['Logement'],a:['loyers|3']},rem:{seance:true,com:true},freq:'live',my:['cm','pl'],me:'cm',z:1,summ:true,
+ team:[{n:'Sophie Durand',r:'Prépare les amendements',s:'ok'},{n:'Thomas Bernard',r:'Consultation seule',s:'ok'},{n:'Nadia Petit',r:'Invitation envoyée hier',s:'wait'},{n:'Julien Morel',r:'Absent de la liste officielle depuis le 2 déc.',s:'susp'}],tfa:true,notifs:[],unread:0});
+let S=blank();try{const r=localStorage.getItem('hemicycle-proto');if(r){const o=JSON.parse(r);S=Object.assign(blank(),o);S.f=Object.assign(blank().f,o.f||{});S.rem=Object.assign(blank().rem,o.rem||{});S.nt=Object.assign(blank().nt,o.nt||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem('hemicycle-proto',JSON.stringify(S))}catch(e){}};
+let V={stack:S.role?[['home']]:[['welcome']],q:'',qf:'all',tt:'apercu',ver:null,amTab:'theme',amF:'all',amC:null,amStage:'seance',day:TODAY,agView:'week',agMine:false,agDep:null,depTab:'cm',inv:false,pushI:0,chat:[],busy:false,onbRole:'citoyen',mf:{s:'all',t:'all',p:'all',l:'all'},logout:false,feed:FEED0.slice(),fq:0,ff:'all',fresh:null,upd:NOW};
+const cur=()=>V.stack[V.stack.length-1];
+const go=(s,p)=>{V.stack.push([s,p]);render(true)};
+const back=()=>{if(V.stack.length>1)V.stack.pop();render(true)};
+const tab=s=>{V.stack=[[s]];V.agDep=null;render(true)};
+const isF=(k,id)=>S.f[k].includes(id);
+const tog=(k,id)=>{const a=S.f[k];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save()};
+const myName=()=>S.role==='depute'?DP(S.me).n:(S.name||NAMES[S.role]||'');
+const ROLE={citoyen:'Citoyen',collab:'Collaborateur parlementaire',depute:'Député',presse:'Journaliste, chercheur'};
+
+/* ================= Composants ================= */
+const tone={'Pour':'pour','Contre':'contre','Partagé':'part','Abstention':'part','Adopté':'done','Rejeté':'contre','À examiner':'com','Retiré':'neutral','Adopté avec modifications':'done','En cours':'com','En discussion':'live','En commission':'com','Supprimé':'contre'};
+const pill=(txt,cls)=>`<span class="pill ${cls||tone[txt]||'neutral'}">${esc(txt)}</span>`;
+const go_=(s,p)=>`data-a="go" data-v="${s}${p!==undefined?':'+p:''}"`;
+const head=(title,kick,right='')=>`<div class="top"><div style="display:flex;flex-direction:column;gap:4px">${kick?`<div class="kick">${kick}</div>`:''}<h1 class="ttl serif">${title}</h1></div>${right}</div>`;
+const follow=(k,id,lab='ce texte')=>isF(k,id)?`<button class="btn sm ghost" data-a="tog" data-v="${k}:${id}" aria-pressed="true">${svg('check',16)} Suivi${k==='c'?'e':''}</button>`:`<button class="btn sm" data-a="tog" data-v="${k}:${id}" aria-pressed="false">${svg('mark',16)} Suivre ${lab}</button>`;
+const avatar=d=>`<span class="av" style="background:${G[d.g].c}">${ini(d.n)}</span>`;
+const gdot=g=>`<span class="odot" style="background:${G[g].c}"></span>`;
+const txRow=t=>`<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="kick" style="color:${THC[t.theme]}">${esc(t.theme)} · ${esc(t.type)}</span><span class="t1">${esc(t.titre)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(t.statut,t.tone)}<span class="t3">Étape ${t.etape+1} sur ${STEPS.length}</span></span></div>${svg('next',18)}</button>`;
+const amRow=a=>{const d=DP(a.a);return `<button class="row" ${go_('amdt',a.n+'|'+a.t)}><div class="grow"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="t3">N° ${a.n} · ${a.apres?'Après l’art. '+a.art:artLab(a.art)} · ${a.lieu==='com'?'commission':'séance'}</span>${pill(a.s)}</span><span class="t1" style="font-size:15px">${esc(a.o)}</span><span class="t2">${gdot(d.g)}${esc(d.n)}</span></div></button>`};
+const agItem=(e,withDate)=>`<div class="row" style="align-items:flex-start"><span class="time">${e.h}</span><div class="grow">${withDate?`<span class="when">${fd(e.d)}</span>`:''}${e.t?`<button class="tbtn" ${go_('texte',e.t)}>${esc(e.ti)}</button>`:`<span class="t1">${esc(e.ti)}</span>`}<span style="display:flex;align-items:center"><span class="odot" style="background:${OC[e.l]}"></span><button class="lnk" ${go_('organe',e.l)}>${esc(LN[e.l])}</button></span>${(e.t&&isF('t',e.t))||isF('c',e.l)||e.deps.some(d=>isF('d',d))?'<span class="t3" style="color:var(--acc)">Dans vos suivis</span>':''}${vbtn(e)?`<span style="margin-top:4px">${vbtn(e)}</span>`:''}</div><button class="ib s" data-a="cal" data-v="${e.id}" aria-label="Ajouter au calendrier">${svg('cal',18)}</button></div>`;
+const voteBar=r=>`<div class="bar" role="img" aria-label="${r[0]} pour, ${r[1]} contre, ${r[2]} abstentions"><i style="flex:${r[0]};background:var(--ok)"></i><i style="flex:${r[1]};background:var(--live)"></i><i style="flex:${r[2]};background:var(--mut)"></i></div><div style="display:flex;gap:14px;font-size:14px;font-weight:700"><span style="color:var(--ok)">${r[0]} pour</span><span style="color:var(--live)">${r[1]} contre</span><span style="color:var(--ink2)">${r[2]} abst.</span></div>`;
+const groupTable=(by,cols)=>`<div class="card"><div class="row" style="font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:10px 16px"><span class="grow">Groupe</span>${cols.map(c=>`<span class="num">${c}</span>`).join('')}</div>${Object.keys(G).map(g=>`<button class="row" ${go_('groupe',g)}>${gdot(g)}<span class="t1 grow" style="font-size:15px">${G[g].n}</span>${by[g].map((v,i)=>`<span class="num" style="${i===1&&v?'color:var(--ok);font-weight:800':i===2&&v?'color:var(--live)':''}">${v}</span>`).join('')}</button>`).join('')}</div>`;
+const deadlines=t=>{const d=DL[t.id];const r=(lab,txt,open)=>`<div class="row"><div class="grow"><span class="t1" style="font-size:15px">${lab}</span><span class="t2">${esc(txt)}</span></div>${open?pill('Ouvert','done'):pill('Clos','neutral')}</div>`;return `<div class="card">${r('En commission',d[0],d[1])}${r('En séance publique',d[2],d[3])}</div>`};
+const src=label=>`<a class="btn ghost sm" style="align-self:flex-start" href="https://www.assemblee-nationale.fr" target="_blank" rel="noopener">${svg('ext',16)} ${label}</a><div class="note" style="margin-top:-6px">Dans la démo, ce lien ouvre le site de l’Assemblée nationale ; dans la version réelle, il pointe vers la page exacte.</div>`;
+const stepper=(t,detail)=>`<div class="card" style="padding:18px 16px 4px">${STEPS.map((s,i)=>{const st=i<t.etape?'ok':i===t.etape?'now':'todo';const c=CM[t.id];return `<div class="step ${st}"><div class="rail"><span class="bul">${st==='ok'?svg('check',12,'#fff',3):''}</span>${i<STEPS.length-1?'<span class="ln"></span>':''}</div><div class="lab"><span style="display:flex;justify-content:space-between;gap:8px"><span class="t1">${s}</span><span class="t3" style="${st==='now'?'color:var(--live)':''}">${t.dates[i]||''}</span></span>${i===1?`<span>${pill(c[1]==='En cours'?'Examen en cours':c[1])}</span>`:''}${detail&&i===1?`<button class="lnk" ${go_('organe',t.com)}>${LN[t.com]}</button>`:''}${detail&&i===2&&t.etape>=2?`<span class="t2">${t.result?'Vote solennel : adopté ('+t.result[0]+' pour, '+t.result[1]+' contre)':t.etape===2?'Discussion en cours · vote '+t.vote:'Adopté en première lecture'}</span>`:''}</div></div>`}).join('')}</div>`;
+
+/* ================= Écrans ================= */
+const SC={},RIGHT={};
+SC.welcome=()=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding-top:12px">${hemi()}
+ <div style="display:flex;flex-direction:column;gap:12px"><h1 class="serif" style="font-size:52px;line-height:1;margin:0;font-weight:800">Hémicycle</h1>
+ <p style="margin:0;font-size:19px;font-weight:600;line-height:1.45;color:var(--ink2)">L’Assemblée nationale, en clair et en direct. Ce qui est examiné, où en est chaque texte, et ce que ça change pour vous.</p></div>
+ <button class="btn" ${go_('role')}>Commencer</button><p class="note" style="text-align:center;margin:0">Prototype de démonstration · aucune donnée réelle</p></div>`;
+SC.role=()=>{const r=V.onbRole;return `<div class="sec"><div class="kick">Étape 1 sur 2</div><h1 class="ttl serif">Vous suivez l’Assemblée en tant que…</h1></div>
+ <div class="g2" role="radiogroup">${Object.entries(ROLE).map(([id,l])=>`<button role="radio" aria-checked="${r===id}" data-a="role" data-v="${id}" style="min-height:64px;padding:12px;border-radius:16px;text-align:left;font-weight:800;font-size:15px;border:${r===id?'2px solid var(--acc)':'1px solid var(--line)'};background:${r===id?'var(--accbg)':'var(--card)'};color:${r===id?'var(--acc)':'var(--ink)'}">${l}</button>`).join('')}</div>
+ <div class="card" style="padding:16px"><div class="t2">${{citoyen:'À l’étape suivante, vous cochez ce que vous voulez suivre : grands textes, commissions, députés, groupes et sujets.',presse:'À l’étape suivante, vous cochez ce que vous voulez suivre : grands textes, commissions, députés, groupes et sujets.',collab:'Vous indiquerez pour quel(s) député(s) vous travaillez. Chaque député confirme votre accès, et votre nom est vérifié sur la liste officielle de ses collaborateurs.',depute:'Nous enverrons un code à votre adresse officielle de l’Assemblée, celle qui figure sur votre fiche député.'}[r]}</div></div>
+ <div class="note">Dans la version réelle, les espaces collaborateur et député sont protégés par une authentification et des autorisations adaptées.</div>
+ <button class="btn" ${go_({citoyen:'onbSuivis',presse:'onbSuivis',collab:'onbCollab',depute:'onbDepute'}[r])}>Continuer</button>`};
+const checkList=(k,items)=>`<div class="card">${items.map(([id,t1,t2,pre])=>`<label class="row"><input type="checkbox" class="chk" data-tog="${k}:${id}" ${isF(k,id)?'checked':''}>${pre||''}<div class="grow"><span class="t1" style="font-size:15px">${esc(t1)}</span>${t2?`<span class="t2">${esc(t2)}</span>`:''}</div></label>`).join('')}</div>`;
+const cnt=k=>`<small>${S.f[k].length} suivi(s)</small>`;
+const notifPrefs=()=>`<div class="sec"><h2 class="h2">Quand être notifié</h2><div class="seg">${[['live','En direct'],['day','Chaque soir'],['off','Jamais']].map(([id,l])=>`<button data-a="freq" data-v="${id}" aria-pressed="${S.freq===id}">${l}</button>`).join('')}</div><div class="note">${{live:'Une notification dès que quelque chose bouge : inscription à l’ordre du jour, début de l’examen, vote.',day:'Un seul résumé par jour, vers 20h.',off:'Pas de notification : vous retrouvez vos suivis dans l’appli.'}[S.freq]}</div></div>
+ <div class="sec"><h2 class="h2">Par type d’événement <small>${NT.filter(x=>S.nt[x[0]]).length}/${NT.length}</small></h2><div class="card">${NT.map(([k,l])=>`<label class="row"><input type="checkbox" class="chk" data-nt="${k}" ${S.nt[k]?'checked':''}><span class="t1 grow" style="font-size:15px">${l}</span></label>`).join('')}</div><div class="note">Ces réglages s’appliquent à tout ce que vous suivez.</div></div>
+ <div class="sec"><h2 class="h2">Rappels avant les débats</h2><div class="card"><label class="row"><input type="checkbox" class="chk" data-rem="seance" ${S.rem.seance?'checked':''}><div class="grow"><span class="t1" style="font-size:15px">1 heure avant, dans l’hémicycle</span><span class="t2">Quand un texte suivi arrive en séance publique</span></div></label><label class="row"><input type="checkbox" class="chk" data-rem="com" ${S.rem.com?'checked':''}><div class="grow"><span class="t1" style="font-size:15px">2 heures avant, en commission</span><span class="t2">Pour les commissions et les textes suivis</span></div></label></div></div>`;
+SC.suivisForm=onb=>`<div class="sec">${onb?'<div class="kick">Étape 2 sur 2</div>':''}<h1 class="ttl serif">Que voulez-vous suivre ?</h1><div class="t2">Cochez ce qui vous intéresse. Tout se modifie ensuite dans « Mon compte ».</div></div>
+ <div class="sec"><h2 class="h2">Grands textes du moment ${cnt('t')}</h2>${checkList('t',T.filter(t=>t.tone!=='done').map(t=>[t.id,t.titre,t.statut+' · '+t.theme]))}</div>
+ <div class="sec"><h2 class="h2">Commissions ${cnt('c')}</h2><div class="note" style="margin-top:-6px">Notification avant chaque réunion et à l’ouverture des délais d’amendement</div>${checkList('c',COMS.map(c=>[c[0],c[1]]))}</div>
+ <div class="sec"><h2 class="h2">Députés ${cnt('d')}</h2>${checkList('d',DEP.map(d=>[d.id,d.n,G[d.g].n+' · '+d.circ,avatar(d)]))}</div>
+ <div class="sec"><h2 class="h2">Groupes politiques ${cnt('g')}</h2><div class="g2">${Object.keys(G).map(g=>`<label class="card" style="min-height:52px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="chk" data-tog="g:${g}" ${isF('g',g)?'checked':''}>${gdot(g)}<span class="t1" style="font-size:15px">${G[g].n}</span></label>`).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Sujets ${cnt('th')}</h2><div class="chips">${THEMES.map(th=>`<button class="chip" data-a="tog" data-v="th:${th}" aria-pressed="${isF('th',th)}">${isF('th',th)?'✓ ':''}${th}</button>`).join('')}</div></div>
+ ${notifPrefs()}
+ <button class="btn" data-a="${onb?'finish':'back'}" data-v="${V.onbRole}">${onb?'Terminer':'Enregistrer'} · ${Object.values(S.f).reduce((a,b)=>a+b.length,0)} suivis</button>`;
+SC.onbSuivis=()=>SC.suivisForm(true);SC.editSuivis=()=>SC.suivisForm(false);
+SC.onbCollab=()=>`<div class="sec"><div class="kick">Étape 2 sur 2</div><h1 class="ttl serif">Pour quel(s) député(s) travaillez-vous ?</h1></div>
+ <div class="card">${DEP.map(d=>`<label class="row"><input type="checkbox" class="chk" data-my="${d.id}" ${S.my.includes(d.id)?'checked':''}>${avatar(d)}<div class="grow"><span class="t1" style="font-size:15px">${d.n}</span><span class="t2">${G[d.g].n} · ${comName(d.com)}</span></div></label>`).join('')}</div>
+ <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;color:var(--ok)">${svg('shield')}<span class="t2">Chaque député reçoit une demande pour confirmer votre accès. Votre nom est aussi vérifié sur la liste officielle de ses collaborateurs.</span></div>
+ <label class="t3" style="display:flex;flex-direction:column;gap:6px">E-mail professionnel<input class="inp" type="email" placeholder="prenom.nom@…" autocomplete="off"></label></div>
+ <button class="btn" data-a="finish" data-v="collab">Continuer</button>`;
+SC.onbDepute=()=>`<div class="sec"><div class="kick">Étape 2 sur 2</div><h1 class="ttl serif">Vérifions votre identité</h1></div>
+ <label class="t3" style="display:flex;flex-direction:column;gap:6px">Vous êtes<select class="inp" data-me>${DEP.map(d=>`<option value="${d.id}" ${S.me===d.id?'selected':''}>${d.n} · ${d.circ}</option>`).join('')}</select></label>
+ <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;color:var(--ok)">${svg('shield')}<span class="t2">Un code à 6 chiffres a été envoyé à l’adresse officielle de votre fiche député.</span></div>
+ <label class="t3" style="display:flex;flex-direction:column;gap:6px">Code reçu<input class="inp" inputmode="numeric" maxlength="6" placeholder="Pour la démo, n’importe quel code" autocomplete="one-time-code"></label></div>
+ <button class="btn" data-a="finish" data-v="depute">Valider</button>`;
+
+SC.home=()=>{const live=TX('loyers'),today=AG.filter(e=>e.d===TODAY),voted=TX('agri');const mine=T.filter(t=>isF('t',t.id)&&t.id!=='loyers');
+ return `${head('En ce moment','Mercredi 9 décembre')}
+ <button class="hero" ${go_('texte','loyers')}><span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#FF8A80"><span style="width:9px;height:9px;border-radius:5px;background:#FF5252"></span>En séance maintenant</span>
+ <span class="serif" style="font-size:27px;line-height:1.1;font-weight:800">${live.titre}</span><p>${live.live}</p>
+ <span class="bar" style="height:8px;background:#ffffff26"><i style="width:${live.progress}%;background:linear-gradient(90deg,#E67E22,#D4AC0D)"></i></span>
+ <span style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700"><span style="color:#C9D1E6">Vote solennel ${live.vote.toLowerCase()}</span><span>Ouvrir le texte →</span></span></button>
+ <div class="sec"><h2 class="h2"><span style="display:flex;align-items:center;gap:8px"><span class="livedot"></span>Le fil en direct</span><button class="chip" style="min-height:32px" data-a="tab" data-v="fil">Tout le fil</button></h2><div class="card">${V.feed.slice(0,4).map(feedItem).join('')}</div></div>
+ ${mine.length?`<div class="sec"><h2 class="h2">Vos textes suivis <small>${mine.length}</small></h2><div class="card">${mine.map(txRow).join('')}</div></div>`:''}
+ <div class="sec"><h2 class="h2">Aujourd’hui à l’Assemblée <button class="chip" style="min-height:32px" data-a="tab" data-v="agenda">Agenda</button></h2><div class="card">${today.map(e=>agItem(e)).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Dernier vote</h2><button class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;width:100%" ${go_('texte','agri')}><span class="kick" style="color:${THC.Agriculture}">Agriculture · hier, 18h12</span><span class="t1" style="font-size:18px">${voted.titre}</span><span class="verdict" style="color:var(--ok)">Adopté</span>${voteBar(voted.result)}</button></div>
+ <button class="card row" style="background:color-mix(in srgb,#7D3C98 9%,var(--card));border-color:color-mix(in srgb,#7D3C98 32%,var(--line))" ${go_('assistant')}>${svg('spark',24,'#7D3C98')}<div class="grow"><span class="t1">Demandez à l’assistant</span><span class="t2">« Les votes de Claire Martin », « les amendements du Groupe A sur le logement »…</span></div>${svg('next',18)}</button>
+ <button class="card row" style="border:2px dashed var(--acc)" data-a="push">${svg('bell',22,'var(--acc)')}<div class="grow"><span class="t1" style="color:var(--acc)">Simuler une notification</span><span class="t2">Pour tester ce que vous recevriez sur votre téléphone</span></div></button>`};
+
+SC.search=()=>`${head('Rechercher')}<label class="field">${svg('search',22,'var(--acc)',2.2)}<input id="q" type="search" value="${esc(V.q)}" placeholder="Texte, article, député, amendement…" aria-label="Rechercher" autocomplete="off"></label><div class="chips" id="qf"></div><div id="res" style="display:flex;flex-direction:column;gap:20px"></div>`;
+const nm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const searchRes=()=>{const q=V.q.trim();const qq=nm(q);
+ const hl=s=>{if(!q)return esc(s);const i=nm(s).indexOf(qq);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
+ const tx=T.filter(t=>!q||nm(t.titre+' '+t.theme+' '+t.type).includes(qq)),dp=DEP.filter(d=>!q||nm(d.n+' '+d.circ+' '+G[d.g].n).includes(qq)),am=q?AM.filter(a=>nm(a.o).includes(qq)||String(a.n)===q.replace(/\D/g,'')).map(a=>({...a,lieu:'seance'})):[],og=q?Object.keys(LN).filter(k=>nm(LN[k]).includes(qq)):[],ar=q.length>2?T.flatMap(t=>arts(t.id).filter(a=>nm(a.ti).includes(qq)).slice(0,3).map(a=>({t,a}))).slice(0,6):[];
+ const F=[['all','Tout'],['t','Textes'],['r','Articles'],['d','Députés'],['a','Amendements'],['o','Commissions']];const N={all:tx.length+dp.length+am.length+og.length+ar.length,t:tx.length,r:ar.length,d:dp.length,a:am.length,o:og.length};
+ $('#qf').innerHTML=F.map(([id,l])=>`<button class="chip" data-a="qf" data-v="${id}" aria-pressed="${V.qf===id}">${l}${q?' · '+N[id]:''}</button>`).join('');
+ const sec=(k,title,arr,fn)=>(V.qf==='all'||V.qf===k)&&arr.length?`<div class="sec"><div class="kick">${title}</div><div class="card">${arr.map(fn).join('')}</div></div>`:'';
+ let h=sec('t',q?'Textes':'Textes en cours',tx,t=>`<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="t1">${hl(t.titre)}</span><span style="display:flex;gap:8px;align-items:center">${pill(t.statut,t.tone)}<span class="t3">${esc(t.type)}</span></span></div>${svg('next',18)}</button>`)
+ +sec('r','Articles',ar,({t,a})=>`<button class="row" ${go_('article',t.id+'|'+a.n)}><div class="grow"><span class="t1">${artLab(a.n)} · ${hl(a.ti)}</span><span class="t2">${esc(t.titre)}</span></div>${svg('next',18)}</button>`)
+ +sec('o','Commissions et séance',og,k=>`<button class="row" ${go_('organe',k)}><span class="odot" style="background:${OC[k]}"></span><span class="t1 grow">${hl(LN[k])}</span>${svg('next',18)}</button>`)
+ +sec('d','Députés',q?dp:dp.slice(0,3),d=>`<button class="row" ${go_('depute',d.id)}>${avatar(d)}<div class="grow"><span class="t1">${hl(d.n)}</span><span class="t2">${G[d.g].n} · ${hl(d.circ)}</span></div>${svg('next',18)}</button>`)
+ +sec('a','Amendements',am,amRow);
+ if(!q)h+=`<div class="sec"><div class="kick">Essayez</div><div class="chips">${['loyers','plafonnement','Gironde','franchises','452','affaires sociales'].map(s=>`<button class="chip" data-a="try" data-v="${s}">${s}</button>`).join('')}</div></div>`;
+ $('#res').innerHTML=h||`<div class="empty">Aucun résultat pour « ${esc(q)} ». Essayez un mot plus court, un nom ou un numéro d’amendement.</div>`};
+
+/* ----- Fiche législative ----- */
+const TABS=[['apercu','Vue d’ensemble'],['texte','Texte intégral'],['articles','Articles'],['amend','Amendements'],['votes','Votes'],['positions','Positions'],['parcours','Parcours']];
+RIGHT.texte=id=>follow('t',id);
+SC.texte=id=>{const t=TX(id);const tt=V.tt;
+ return `<div class="sec" style="gap:10px"><span class="kick" style="color:${THC[t.theme]}">${esc(t.theme)} · ${esc(t.type)}</span><h1 class="serif" style="font-size:31px;line-height:1.08;margin:0;font-weight:800;text-wrap:balance">${t.titre}</h1><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${pill(t.statut,t.tone)}<span class="t3">Étape ${t.etape+1} sur 6 · ${STEPS[t.etape]}</span></span>${srcl('textes')}</div>
+ <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-a="tt" data-v="${k}" aria-current="${tt===k}">${l}</button>`).join('')}</div>
+ ${TT[tt](t)}`};
+const TT={};
+TT.apercu=t=>{const ev=AG.filter(e=>e.t===t.id&&e.d>=TODAY);return `${t.result?`<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px"><span class="kick">Vote solennel</span><span class="verdict" style="color:var(--ok)">Adopté</span>${voteBar(t.result)}</div>`:''}
+ <div class="g2"><button class="stat k1" data-a="tt" data-v="amend"><b>${t.amdt.toLocaleString('fr-FR')}</b><span>amendements →</span></button><button class="stat k5" data-a="tt" data-v="articles"><b>${t.articles}</b><span>articles →</span></button><div class="stat k4"><b>${t.heures}</b><span>de débat prévues</span></div><div class="stat k3"><b style="font-size:22px;line-height:1.15">${t.vote}</b><span>prochain vote</span></div></div>
+ <div class="sec"><h2 class="h2">En 30 secondes</h2><div class="card" style="padding:18px"><div class="prose">${t.resume}</div></div></div>
+ <div class="sec"><h2 class="h2">Objectifs</h2><div class="card">${t.obj.map((o,i)=>`<div class="row"><span class="big" style="font-size:24px;color:${Object.values(THC)[i]};width:24px">${i+1}</span><span class="t1" style="font-size:15px">${o}</span></div>`).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Principales mesures</h2><div class="card">${t.changes.map(x=>{const [who,what]=x.split(' : ');return `<div class="row"><div class="grow"><span class="kick">${who}</span><span class="t1" style="font-size:15px">${what}</span></div></div>`}).join('')}</div></div>
+ <div class="sec"><h2 class="h2">État d’avancement <button class="chip" style="min-height:32px" data-a="tt" data-v="parcours">Détail</button></h2><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div class="bar" style="height:12px;background:var(--soft)">${STEPS.map((s,i)=>`<i style="flex:1;background:${i<t.etape?'var(--ok)':i===t.etape?'var(--live)':'transparent'}"></i>`).join('')}</div><span class="t1">${STEPS[t.etape]}</span><span class="t2">${t.dates[t.etape]||''}</span></div></div>
+ <div class="sec"><h2 class="h2">Prochaines échéances</h2>${ev.length?`<div class="card">${ev.map(e=>agItem(e,true)).join('')}</div>`:''}${deadlines(t)}</div>
+ ${(()=>{const vs=AG.filter(e=>e.t===t.id&&vidOf(e).s!=='soon'&&vidOf(e).s!=='none');return vs.length?`<div class="sec"><h2 class="h2">Vidéos des débats <small>${vs.length}</small></h2><div class="card">${vs.map(e=>`<button class="row" data-a="vid" data-v="ag:${e.id}"><span class="ib s" style="background:${vidOf(e).s==='live'?'var(--live)':'var(--night)'};border:0">${svg('play',16,'#fff',2.4)}</span><div class="grow"><span class="when">${fd(e.d)} · ${e.h}</span><span class="t1" style="font-size:15px">${esc(e.ti)}</span><span class="t2">${vidOf(e).s==='live'?'En direct':'Replay'} · ${esc(LN[e.l])}</span></div></button>`).join('')}</div></div>`:''})()}
+ <button class="hero" style="flex-direction:row;justify-content:space-between;align-items:center" data-a="tt" data-v="texte"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:17px">Lire le texte intégral</b><p>${t.articles} articles · version examinée</p></span>${svg('next',22,'#fff',2.2)}</button>`};
+const versions=t=>{const c=CM[t.id];const v=[['depose','Texte déposé',t.dates[0]]];if(c[1]!=='En cours'&&c[1]!=='Rejeté')v.push(['com','Texte adopté par la commission',t.dates[1]]);if(t.etape>=3)v.push(['an','Texte adopté par l’Assemblée',t.dates[2]]);return v};
+TT.texte=t=>{const v=versions(t);const curV=v[v.length-1][0];const sel=V.ver&&v.some(x=>x[0]===V.ver)?V.ver:curV;const A=arts(t.id);
+ return `<div class="sec"><h2 class="h2">Versions du texte</h2><div class="card">${v.map(([k,l,d])=>`<button class="row" data-a="ver" data-v="${k}" aria-pressed="${sel===k}" style="${sel===k?'background:var(--accbg)':''}"><div class="grow"><span class="t1" style="font-size:15px">${l}</span><span class="t2">${d||''}</span></div>${k===curV?pill(t.etape>=3?'Transmise au Sénat':'Version examinée','live'):''}${sel===k?svg('check',20,'var(--acc)',2.4):''}</button>`).join('')}</div>
+ ${sel!==curV?'<div class="warnbox">'+svg('alert',20)+'<div>Vous lisez une version antérieure. Les passages ajoutés ensuite n’y figurent pas.</div></div>':''}</div>
+ <div class="sec"><h2 class="h2">${esc(t.titre)}</h2>${A.map(a=>`<div class="sec" style="gap:8px"><button class="row card" style="border-radius:14px" ${go_('article',t.id+'|'+a.n)}><div class="grow"><span class="kick">${artLab(a.n).replace('Art.','Article')}</span><span class="t1">${esc(a.ti)}</span></div>${pill(a.st)}</button><div class="legal">${sel==='depose'&&a.orig?a.orig:a.txt.replace(sel==='depose'?/<ins>.*?<\/ins>/g:/$^/,'')}</div></div>`).join('')}</div>${srcl('textes')}${src('Texte officiel sur le site de l’Assemblée')}`};
+TT.articles=t=>{const A=arts(t.id);const all=amOf(t.id).concat(amCom(t.id));
+ return `<div class="sec"><h2 class="h2">${A.length} articles <small>touchez pour le détail</small></h2><div class="card">${A.map(a=>{const n=all.filter(x=>x.art===a.n).length;return `<button class="row" ${go_('article',t.id+'|'+a.n)}><span class="big" style="font-size:22px;width:38px;color:var(--acc)">${a.n}</span><div class="grow"><span class="t1" style="font-size:15px">${esc(a.ti)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(a.st)}${n?`<span class="t3">${n} amendement${n>1?'s':''}</span>`:''}${isF('a',t.id+'|'+a.n)?'<span class="t3" style="color:var(--acc)">Suivi</span>':''}</span></div>${svg('next',18)}</button>`}).join('')}</div></div>`};
+TT.amend=t=>{const id=t.id,com=V.amStage==='com';return srcl('amend')+TT.amend0(t)};
+TT.amend0=t=>{const id=t.id,com=V.amStage==='com';const cs=cmStats(t);const all=com?amCom(id):amOf(id);
+ const sum=com?(cs.done?[cs.s[1],cs.s[2],0,cs.s[0]-cs.s[1]-cs.s[2]]:[0,0,cs.s[0],0]):id==='loyers'?[38,190,160,24]:[Math.round(t.amdt*.12),Math.round(t.amdt*.48),Math.round(t.amdt*.33),Math.round(t.amdt*.07)];const total=com?cs.s[0]:t.amdt;
+ let list=all.filter(a=>V.amF==='all'||a.s===V.amF);if(V.amTab==='theme'&&V.amC!==null)list=list.filter(a=>a.c===V.amC);
+ const byA={};all.forEach(a=>{byA[a.art]=(byA[a.art]||0)+1});
+ const byG=com?cs.by:Object.fromEntries(Object.keys(G).map(g=>{const d=Math.round(t.amdt*W[g]);const a=Math.min(d,Math.round(sum[0]*W[g]*(RATE[t.pos[g][0]]/.18)));return [g,[d,a,Math.round((d-a)*.6)]]}));
+ const panel=V.amTab==='theme'?`<div style="display:flex;flex-direction:column;gap:8px">${t.clusters.map((c,i)=>`<button class="card" data-a="amc" data-v="${i}" aria-pressed="${V.amC===i}" style="padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;${V.amC===i?'border:2px solid var(--acc)':''}"><span style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span class="t1">${c[0]}</span><b style="font-size:22px;font-weight:800">${com?Math.round(c[1]*total/t.amdt):c[1]}</b></span><span class="t2">${c[2]}</span></button>`).join('')}</div>`
+ :V.amTab==='groupe'?groupTable(com&&!cs.done?Object.fromEntries(Object.entries(byG).map(([g,v])=>[g,[v[0]]])):byG,com&&!cs.done?['Déposés']:['Dép.','Adop.','Rej.'])
+ :`<div class="card">${Object.entries(byA).sort((a,b)=>a[0]-b[0]).map(([a,n])=>`<button class="row" ${go_('article',id+'|'+a)}><span class="t1 grow" style="font-size:15px">${artLab(+a)}${arts(id)[a-1]?' · '+esc(arts(id)[a-1].ti):''}</span><b>${n}</b>${svg('next',16)}</button>`).join('')}<div class="row note">Dans l’échantillon affiché ci-dessous</div></div>`;
+ return `<div class="seg"><button data-a="stage" data-v="com" aria-pressed="${com}">En commission</button><button data-a="stage" data-v="seance" aria-pressed="${!com}">En séance</button></div>
+ <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><span style="display:flex;align-items:baseline;gap:8px"><span class="big">${total.toLocaleString('fr-FR')}</span><span class="t1">amendements ${com?'en commission':'en séance'}</span></span>${com?`<span class="t2">${LN[t.com]} · ${CM[id][1]==='En cours'?'examen '+CM[id][0]:'texte '+CM[id][1].toLowerCase()+' le '+CM[id][0]}</span>`:''}
+ <div class="bar"><i style="flex:${sum[0]};background:var(--ok)"></i><i style="flex:${sum[1]};background:var(--live)"></i><i style="flex:${sum[2]};background:#7C9BFF"></i><i style="flex:${sum[3]};background:var(--mut)"></i></div>
+ <div class="g2" style="gap:6px 12px">${[['ok','adoptés'],['live','rejetés'],['x','à examiner'],['mut','retirés, irrecevables']].map((k,i)=>`<span style="display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700"><span style="width:10px;height:10px;border-radius:3px;background:${k[0]==='x'?'#7C9BFF':'var(--'+k[0]+')'}"></span>${sum[i].toLocaleString('fr-FR')} ${k[1]}</span>`).join('')}</div></div>
+ <div class="seg">${[['theme','Par thème'],['groupe','Par groupe'],['article','Par article']].map(([k,l])=>`<button data-a="amtab" data-v="${k}" aria-pressed="${V.amTab===k}">${l}</button>`).join('')}</div>${panel}
+ <div class="sec"><h2 class="h2">${V.amTab==='theme'&&V.amC!==null?esc(t.clusters[V.amC][0]):'Amendements'} <small>${list.length} affichés</small></h2>
+ <div class="chips">${[['all','Tous'],['Adopté','Adoptés'],['Rejeté','Rejetés'],['À examiner','À examiner']].map(([k,l])=>`<button class="chip" data-a="amf" data-v="${k}" aria-pressed="${V.amF===k}">${l}</button>`).join('')}</div>
+ <div class="card">${list.map(amRow).join('')||'<div class="empty">Aucun amendement avec ce filtre.</div>'}</div></div>`};
+TT.votes=t=>{const sc=SCR.filter(s=>s.t===t.id);const c=CM[t.id];return `${srcl('votes')}<div class="sec"><h2 class="h2">Scrutins publics <small>${sc.length}</small></h2>${sc.map(s=>`<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px"><span class="when">${fd(s.d)}</span><span class="t1" style="font-size:18px">${esc(s.ti)}</span><span class="verdict" style="color:${s.res==='Adopté'?'var(--ok)':'var(--live)'}">${s.res}</span>${voteBar(s.n)}<div class="g2" style="gap:6px">${Object.keys(G).map(g=>{const v=PV[scrBy(s)[g][0]];return `<button class="row" style="padding:6px 0;border:0" ${go_('groupe',g)}>${gdot(g)}<span class="t2 grow" style="font-weight:700">${G[g].n}</span>${pill(v)}</button>`}).join('')}</div></div>`).join('')||'<div class="card empty">Aucun scrutin public sur ce texte pour l’instant.</div>'}</div>
+ <div class="sec"><h2 class="h2">Vote en commission</h2><div class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px"><span class="t2">${LN[t.com]} · ${c[0]}</span><span class="verdict" style="font-size:24px;color:${c[1]==='Rejeté'?'var(--live)':c[1]==='En cours'?'var(--acc)':'var(--ok)'}">${c[1]==='En cours'?'Examen en cours':c[1]}</span>${c[1]==='Rejeté'?'<span class="t2">Le texte rejeté en commission est quand même discuté en séance, dans sa version initiale.</span>':''}</div></div>`};
+TT.positions=t=>`<div class="sec"><h2 class="h2">Positions politiques</h2><div class="note" style="margin-top:-6px">${t.result?'D’après le scrutin public':'D’après la discussion générale, les motions et les amendements déposés'}</div>${Object.keys(G).map(g=>{const p=t.pos[g];return `<button class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;border-top:4px solid ${G[g].c}" ${go_('groupe',g)}><span style="display:flex;justify-content:space-between;align-items:center"><span class="t1">${G[g].n}</span>${pill(p[0])}</span><span class="t2" style="font-size:15px;color:var(--ink)">${p[1]}</span><span class="t3">Source : ${t.etape>=2?'discussion générale du 8 déc.':'réunion de commission'} (démonstration)</span></button>`}).join('')}</div>`;
+TT.parcours=t=>{const cs=cmStats(t),c=CM[t.id];return `<div class="sec"><h2 class="h2">Parcours législatif</h2>${stepper(t,true)}</div>
+ <div class="sec" id="com"><h2 class="h2">Examen en commission ${pill(c[1])}</h2><div class="g3"><div class="stat k1"><b>${cs.s[0]}</b><span>déposés</span></div><div class="stat k2"><b>${cs.done?cs.s[1]:'—'}</b><span>adoptés</span></div><div class="stat k3"><b>${cs.done?cs.s[2]:'—'}</b><span>rejetés</span></div></div>
+ ${groupTable(Object.fromEntries(Object.entries(cs.by).map(([g,v])=>[g,cs.done?v:[v[0]]])),cs.done?['Dép.','Adop.','Rej.']:['Déposés'])}</div>
+ <div class="sec"><h2 class="h2">Délais de dépôt des amendements</h2>${deadlines(t)}<div class="note">Règle générale : jusqu’au 3e jour ouvrable avant le début de l’examen, à 17h, en commission comme en séance. Les textes budgétaires ont leurs propres délais.</div></div>`};
+
+/* ----- Article ----- */
+RIGHT.article=p=>follow('a',p,'l’article');
+SC.article=p=>{const [tid,n]=p.split('|');const t=TX(tid);const a=t&&arts(tid)[+n-1];if(!a)return '<div class="empty">Article introuvable.</div>';const ams=amOf(tid).concat(amCom(tid)).filter(x=>x.art===+n);const k=s=>ams.filter(x=>x.s===s).length;
+ return `<div class="sec" style="gap:8px"><button class="lnk" ${go_('texte',tid)}>${esc(t.titre)}</button><span class="kick">${artLab(a.n).replace('Art.','Article')}</span><h1 class="serif" style="font-size:30px;line-height:1.1;margin:0;font-weight:800">${esc(a.ti)}</h1><span>${pill(a.st)}</span></div>
+ ${isF('a',p)?`<div class="note" style="margin-top:-12px">Vous serez notifié si cet article est modifié, adopté ou supprimé.</div>`:''}
+ ${(()=>{const clair=`<div class="sec"><h2 class="h2">En clair</h2><div class="card" style="padding:18px;background:color-mix(in srgb,#2E86C1 8%,var(--card))"><div class="prose">${a.exp}</div></div></div>
+ <div class="sec"><h2 class="h2">Ce que ça change concrètement</h2><div class="card">${a.cons.map(c=>`<div class="row"><b style="color:var(--acc);font-size:18px">→</b><span class="t1" style="font-size:15px">${c}</span></div>`).join('')}</div></div>`;const leg=`<div class="sec"><h2 class="h2">Contenu juridique intégral</h2><div class="legal">${a.txt}</div>${a.txt.includes('<ins>')?'<div class="note">En vert : passage ajouté au cours de l’examen.</div>':''}</div>`;return S.summ?clair+leg:leg+clair})()}
+ <div class="sec"><h2 class="h2">Modifications au cours de l’examen</h2><div class="card">${a.mod.length?a.mod.map(m=>`<div class="row">${svg('doc',18,'var(--acc)')}<span class="t2" style="color:var(--ink)">${m}</span></div>`).join(''):'<div class="empty">Aucune modification pour l’instant.</div>'}</div></div>
+ <div class="sec"><h2 class="h2">Amendements sur cet article <small>${ams.length}</small></h2><div class="g3"><div class="stat k2"><b>${k('Adopté')}</b><span>adoptés</span></div><div class="stat k3"><b>${k('Rejeté')}</b><span>rejetés</span></div><div class="stat k1"><b>${k('À examiner')}</b><span>à examiner</span></div></div><div class="card">${ams.map(amRow).join('')||'<div class="empty">Aucun amendement déposé sur cet article dans la démo.</div>'}</div></div>
+ <div class="sec"><h2 class="h2">Positions des groupes</h2>${a.n===3&&tid==='loyers'?`<div class="card">${Object.keys(G).map(g=>`<button class="row" ${go_('groupe',g)}>${gdot(g)}<div class="grow"><span class="t1" style="font-size:15px">${G[g].n}</span><span class="t2">${t.pos[g][1]}</span></div>${pill(t.pos[g][0])}</button>`).join('')}</div><div class="note">Positions exprimées lors de la discussion de l’article (démonstration).</div>`:'<div class="card empty">Pas de position documentée sur cet article précis. Voir les positions sur l’ensemble du texte.</div>'}</div>
+ ${srcl('textes')}${src('Article sur le site de l’Assemblée')}`};
+
+/* ----- Amendement (fiche complète) ----- */
+SC.amdt=p=>{const [n,tid]=p.split('|');const r=findAm(n,tid);if(!r)return '<div class="empty">Amendement introuvable.</div>';const a=amFull(r);const d=DP(a.a),t=TX(tid);
+ return `<div class="sec" style="gap:8px"><span class="kick">Amendement n° ${a.n} · ${a.lieu==='com'?'commission':'séance publique'}</span><h1 class="serif" style="font-size:26px;line-height:1.15;margin:0;font-weight:800">${esc(a.o)}</h1><span style="display:flex;gap:8px;flex-wrap:wrap">${pill(a.s)}<span class="t3">Déposé le ${fd(a.date).replace('Aujourd’hui','9 déc.').toLowerCase()}</span></span></div>
+ <div class="card"><button class="row" ${go_('texte',tid)}><div class="grow"><span class="kick">Texte</span><span class="t1" style="font-size:15px">${esc(t.titre)}</span></div>${svg('next',18)}</button><button class="row" ${go_('article',tid+'|'+a.art)}><div class="grow"><span class="kick">Article</span><span class="t1" style="font-size:15px">${a.lab}${arts(tid)[a.art-1]?' · '+esc(arts(tid)[a.art-1].ti):''}</span></div>${svg('next',18)}</button></div>
+ <div class="sec"><h2 class="h2">Résultat de l’examen</h2><div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">${a.vote?`<span class="verdict" style="color:${a.s==='Adopté'?'var(--ok)':'var(--live)'}">${a.s}</span>${voteBar(a.vote)}`:`<span class="t1">${a.s==='Retiré'?'Retiré par son auteur avant le vote.':'Pas encore examiné.'}</span><span class="t2">${a.s==='À examiner'?'Déposé et publié : il sera discuté lors du prochain examen du texte. Il peut encore être déclaré irrecevable.':''}</span>`}</div></div>
+ <div class="sec"><h2 class="h2">Dispositif</h2><div class="legal">${a.dispo}</div></div>
+ <div class="sec"><h2 class="h2">Exposé sommaire</h2><div class="card" style="padding:18px"><div class="prose">${esc(a.expose)}</div></div></div>
+ <div class="sec"><h2 class="h2">Auteur et cosignataires <small>${1+a.co.length}</small></h2><div class="card"><button class="row" ${go_('depute',d.id)}>${avatar(d)}<div class="grow"><span class="t1" style="font-size:15px">${d.n}</span><span class="t2">${G[d.g].n} · premier signataire</span></div>${svg('next',18)}</button>${a.co.map(id=>{const c=DP(id);return `<button class="row" ${go_('depute',c.id)}>${avatar(c)}<div class="grow"><span class="t1" style="font-size:15px">${c.n}</span><span class="t2">${G[c.g].n} · cosignataire</span></div>${svg('next',18)}</button>`}).join('')}</div></div>
+ ${srcl('amend')}${src('Amendement sur le site de l’Assemblée')}`};
+
+/* ----- Organe, groupe, député ----- */
+RIGHT.organe=l=>PFX[l]?follow('c',l,'la commission'):'';
+SC.organe=l=>{const up=AG.filter(e=>e.l===l&&e.d>=TODAY),past=AG.filter(e=>e.l===l&&e.d<TODAY).reverse();const tx=l==='seance'?T.filter(t=>t.etape===2):l==='cmp'?T.filter(t=>t.etape===4):T.filter(t=>t.com===l&&t.etape<=2);const mem=DEP.filter(d=>d.com===l);
+ return `<div class="sec" style="gap:8px"><span class="kick" style="color:${OC[l]}">${l==='seance'?'Toutes les séances publiques':l==='cmp'?'Députés et sénateurs réunis':'Commission permanente'}</span><h1 class="serif" style="font-size:29px;line-height:1.1;margin:0;font-weight:800">${LN[l]}</h1></div>
+ <div class="sec"><h2 class="h2">Prochaines réunions <small>${up.length}</small></h2><div class="card">${up.map(e=>agItem(e,true)).join('')||'<div class="empty">Aucune réunion annoncée pour l’instant.</div>'}</div></div>
+ ${tx.length?`<div class="sec"><h2 class="h2">${l==='seance'?'Textes en discussion':'Textes examinés'}</h2><div class="card">${tx.map(txRow).join('')}</div></div>`:''}
+ ${PFX[l]&&tx.length?`<div class="sec"><h2 class="h2">Délais de dépôt</h2><div class="card">${tx.map(t=>`<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="t1" style="font-size:15px">${esc(t.titre)}</span><span class="t2">En commission : ${esc(DL[t.id][0])}</span></div>${DL[t.id][1]?pill('Ouvert','done'):pill('Clos','neutral')}</button>`).join('')}</div></div>`:''}
+ ${mem.length?`<div class="sec"><h2 class="h2">Membres <small>dans la démo</small></h2><div class="card">${mem.map(d=>`<button class="row" ${go_('depute',d.id)}>${avatar(d)}<div class="grow"><span class="t1" style="font-size:15px">${d.n}</span><span class="t2">${G[d.g].n}</span></div>${svg('next',18)}</button>`).join('')}</div></div>`:''}
+ <div class="sec"><h2 class="h2">Réunions passées <small>${past.length}</small></h2><div class="card">${past.map(e=>agItem(e,true)).join('')||'<div class="empty">Rien ce mois-ci.</div>'}</div></div>${srcl('agenda')}`};
+RIGHT.groupe=g=>follow('g',g,'ce groupe');
+SC.groupe=g=>`<div class="sec" style="gap:8px"><span class="kick" style="color:${G[g].c}">Groupe politique</span><h1 class="serif" style="font-size:34px;margin:0;font-weight:800;display:flex;gap:12px;align-items:center"><span style="width:18px;height:18px;border-radius:9px;background:${G[g].c}"></span>${G[g].n}</h1><span class="t2">Nom fictif pour la démonstration.</span></div>
+ <div class="sec"><h2 class="h2">Positions sur les textes</h2><div class="card">${T.map(t=>`<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="t1" style="font-size:15px">${esc(t.titre)}</span><span class="t2">${t.pos[g][1]}</span></div>${pill(t.pos[g][0])}</button>`).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Votes aux scrutins publics</h2><div class="card">${SCR.map(s=>`<button class="row" ${go_('texte',s.t)}><div class="grow"><span class="when">${fd(s.d)}</span><span class="t1" style="font-size:15px">${esc(s.ti)}</span><span class="t2">${esc(TX(s.t).titre)}</span></div>${pill(PV[scrBy(s)[g][0]])}</button>`).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Députés <small>dans la démo</small></h2><div class="card">${DEP.filter(d=>d.g===g).map(d=>`<button class="row" ${go_('depute',d.id)}>${avatar(d)}<div class="grow"><span class="t1" style="font-size:15px">${d.n}</span><span class="t2">${d.circ}</span></div>${svg('next',18)}</button>`).join('')}</div></div>`;
+RIGHT.depute=id=>follow('d',id,'');
+SC.depute=id=>{const d=DP(id);const am=AM.filter(a=>a.a===id).map(a=>({...a,lieu:'seance'}));
+ return `<div style="display:flex;gap:16px;align-items:center"><span class="av" style="width:80px;height:80px;border-radius:40px;font-size:28px;background:${G[d.g].c}">${ini(d.n)}</span><div style="display:flex;flex-direction:column;gap:6px"><h1 class="serif" style="font-size:30px;line-height:1.05;margin:0;font-weight:800">${d.n}</h1><button class="lnk" style="font-size:15px" ${go_('groupe',d.g)}>${G[d.g].n}</button><span class="t2">${d.circ}</span></div></div>
+ <div class="sec"><h2 class="h2">Commission</h2><div class="card"><button class="row" ${go_('organe',d.com)}><span class="odot" style="background:${OC[d.com]}"></span><span class="t1 grow" style="font-size:15px">${LN[d.com]}</span>${svg('next',18)}</button></div></div>
+ <div class="sec"><h2 class="h2">Depuis le début de la législature</h2><div class="g3"><div class="stat k1"><b>${d.st[0]}</b><span>amendements</span></div><div class="stat k2"><b>${d.st[1]}</b><span>adoptés</span></div><div class="stat k4"><b>${d.st[2]}</b><span>questions</span></div></div></div>
+ ${am.length?`<div class="sec"><h2 class="h2">Derniers amendements</h2><div class="card">${am.map(amRow).join('')}</div></div>`:''}
+ <div class="sec"><h2 class="h2">Votes <small>scrutins publics</small></h2><div class="card">${SCR.map(s=>{const v=voteOf(s,d);return `<button class="row" ${go_('texte',s.t)}><div class="grow"><span class="when">${fd(s.d)}</span><span class="t1" style="font-size:15px">${esc(s.ti)}</span><span class="t2">${esc(TX(s.t).titre)} · ${s.res.toLowerCase()}</span></div>${pill(v)}</button>`}).join('')}</div></div>
+ <div class="sec"><h2 class="h2">Collaborateurs</h2><div class="note" style="margin-top:-6px">Liste publiée par l’Assemblée nationale</div><div class="card">${d.collabs.map(c=>`<div class="row"><span class="av" style="background:var(--soft);color:var(--ink)">${ini(c)}</span><div class="grow"><span class="t1" style="font-size:15px">${c}</span><span class="t2">Collaborateur parlementaire</span></div></div>`).join('')}</div></div>${srcl('deputes')}`};
+
+/* ----- Mes suivis, agenda, notifications ----- */
+SC.suivis=()=>{const f=S.f;const none=Object.values(f).every(a=>!a.length);const block=(title,arr,fn)=>arr.length?`<div class="sec"><h2 class="h2">${title} <small>${arr.length}</small></h2><div class="card">${arr.map(fn).join('')}</div></div>`:'';
+ return `${head('Mes suivis','',`<button class="btn sm ghost" ${go_('editSuivis')}>Modifier</button>`)}
+ ${none?'<div class="card empty">Vous ne suivez rien pour l’instant. Touchez « Modifier ».</div>':''}
+ ${block('Textes',f.t.map(TX),t=>`<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="t1">${t.titre}</span><span style="display:flex;gap:8px;align-items:center">${pill(t.statut,t.tone)}<span class="t3">${STEPS[t.etape]}</span></span><span class="bar" style="height:6px;margin-top:4px;background:var(--soft)"><i style="width:${((t.etape+.5)/6*100).toFixed(0)}%;background:var(--acc)"></i></span></div></button>`)}
+ ${block('Articles',f.a,p=>{const [tid,n]=p.split('|');const a=arts(tid)[+n-1];return `<button class="row" ${go_('article',p)}><div class="grow"><span class="t1" style="font-size:15px">${artLab(+n)} · ${esc(a.ti)}</span><span class="t2">${esc(TX(tid).titre)}</span></div>${pill(a.st)}</button>`})}
+ ${block('Commissions',f.c,c=>{const n=AG.find(e=>e.l===c&&e.d>=TODAY);return `<button class="row" ${go_('organe',c)}><span class="odot" style="background:${OC[c]}"></span><div class="grow"><span class="t1" style="font-size:15px">${LN[c]}</span><span class="t2">${n?'Prochaine réunion : '+fd(n.d).toLowerCase()+' à '+n.h:'Pas de réunion annoncée'}</span></div>${svg('next',18)}</button>`})}
+ ${block('Députés',f.d.map(DP),d=>`<button class="row" ${go_('depute',d.id)}>${avatar(d)}<div class="grow"><span class="t1" style="font-size:15px">${d.n}</span><span class="t2">${G[d.g].n} · ${d.circ}</span></div>${svg('next',18)}</button>`)}
+ ${block('Groupes',f.g,g=>`<button class="row" ${go_('groupe',g)}>${gdot(g)}<span class="t1 grow" style="font-size:15px">${G[g].n}</span>${svg('next',18)}</button>`)}
+ ${f.th.length?`<div class="sec"><h2 class="h2">Sujets</h2><div class="chips">${f.th.map(t=>`<button class="chip" data-a="sujet" data-v="${t}">${t}</button>`).join('')}</div></div>`:''}`};
+const agFilter=e=>{if(V.agDep&&!V.agDep.some(id=>e.l===DP(id).com||e.deps.includes(id)))return false;if(V.agMine&&!((e.t&&isF('t',e.t))||isF('c',e.l)||e.deps.some(d=>isF('d',d))))return false;return true};
+SC.agenda=()=>{const ev=AG.filter(e=>e.d===V.day&&agFilter(e));const x=dt(V.day);const mon=addD(V.day,-((x.getDay()+6)%7));const week=[0,1,2,3,4].map(i=>addD(mon,i));const n=d=>AG.filter(e=>e.d===d&&agFilter(e)).length;const depLab=V.agDep?(V.agDep.length>1?'vos députés':DP(V.agDep[0]).n):'';
+ let cal;if(V.agView==='week')cal=`<div style="display:flex;align-items:center;gap:6px"><button class="ib s" data-a="wk" data-v="-7" aria-label="Semaine précédente" ${mon<='2026-11-30'?'disabled style="opacity:.35"':''}>${svg('back',18)}</button><div class="days">${week.map(d=>{const y=dt(d);return `<button data-a="day" data-v="${d}" aria-pressed="${V.day===d}" style="${d===TODAY&&V.day!==d?'border:2px solid var(--acc)':''}">${WD[y.getDay()]}<b>${y.getDate()}</b><span style="display:flex;gap:2px;height:5px">${'<i style="width:5px;height:5px;border-radius:3px;background:currentColor;opacity:.7"></i>'.repeat(Math.min(n(d),3))}</span></button>`}).join('')}</div><button class="ib s" data-a="wk" data-v="7" aria-label="Semaine suivante" ${mon>='2026-12-28'?'disabled style="opacity:.35"':''}>${svg('next',18)}</button></div>`;
+ else{const off=(dt('2026-12-01').getDay()+6)%7;let cells='';for(let i=0;i<off;i++)cells+='<span></span>';for(let d=1;d<=31;d++){const s='2026-12-'+String(d).padStart(2,'0');const k=n(s);cells+=`<button class="mday" data-a="day" data-v="${s}" aria-pressed="${V.day===s}" aria-label="${fd(s)}, ${k} réunion(s)" style="${s===TODAY&&V.day!==s?'border:2px solid var(--acc);':''}${s<TODAY?'opacity:.55':''}"><b>${d}</b><span>${k?'•'.repeat(Math.min(k,3)):''}</span></button>`}cal=`<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b class="serif" style="font-size:20px">Décembre 2026</b><span class="t3">Démo : décembre</span></div><div class="mgrid">${['L','M','M','J','V','S','D'].map(l=>`<span class="t3" style="text-align:center">${l}</span>`).join('')}${cells}</div></div>`}
+ return `${head('Agenda',V.agView==='week'?'Semaine du '+dt(mon).getDate()+' décembre':'Vue du mois')}
+ ${V.agDep?`<button class="chip" style="align-self:flex-start;display:flex;align-items:center;gap:6px" aria-pressed="true" data-a="agdepx">Agenda de ${esc(depLab)} ${svg('x',14,'currentColor',2.4)}</button>`:''}
+ <div class="seg"><button data-a="agv" data-v="week" aria-pressed="${V.agView==='week'}">Semaine</button><button data-a="agv" data-v="month" aria-pressed="${V.agView==='month'}">Mois</button></div>${cal}
+ <div class="seg"><button data-a="agm" data-v="0" aria-pressed="${!V.agMine}">Tout l’agenda</button><button data-a="agm" data-v="1" aria-pressed="${V.agMine}">Mes suivis</button></div>
+ <div class="sec"><h2 class="h2">${fd(V.day)} <small>${ev.length} réunion(s)</small></h2><div class="card">${ev.map(e=>agItem(e)).join('')||'<div class="empty">Rien de prévu ce jour-là avec ces filtres.</div>'}</div><div class="note">Touchez le nom d’une commission ou « Hémicycle » pour voir toutes ses réunions. « En direct » et « Replay » ouvrent la vidéo officielle.</div>${srcl('agenda')}</div>`};
+SC.notifs=()=>`${head('Notifications')}<div class="card">${S.notifs.length?S.notifs.map(n=>`<button class="row" ${go_(...n.go.split(/:(.*)/s))}>${svg('bell',20,'var(--acc)')}<div class="grow"><span class="t1" style="font-size:15px">${esc(n.ti)}</span><span class="t2">${esc(n.b)} · ${n.at}</span></div></button>`).join(''):'<div class="empty">Pas encore de notification.</div>'}</div>
+ <button class="btn ghost" data-a="push">${svg('bell',18)} Simuler une notification</button><button class="btn ghost" ${go_('compte')}>Gérer mes notifications</button>`;
+
+/* ----- Espaces pro ----- */
+SC.espace=()=>{if(S.role==='depute')return SC.espaceDep();
+ const my=S.my.length?S.my:['cm'];if(!my.includes(V.depTab)&&V.depTab!=='all')V.depTab=my[0];const sel=V.depTab==='all'?my:[V.depTab];
+ const wkEnd=addD(TODAY,6);const ev=AG.filter(e=>e.d>=TODAY&&e.d<=wkEnd&&sel.some(id=>e.l===DP(id).com||e.deps.includes(id)));const nx=ev[0];
+ const ams=AM.filter(a=>sel.includes(a.a)&&a.s==='À examiner').map(a=>({...a,lieu:'seance'}));const byT={};ams.forEach(a=>{(byT[a.t]=byT[a.t]||[]).push(a)});const txs=T.filter(t=>DL[t.id][1]||DL[t.id][3]);
+ return `${head('Bonjour '+myName().split(' ')[0],'Espace collaborateur')}
+ <div class="seg">${my.map(id=>`<button data-a="dtab" data-v="${id}" aria-pressed="${V.depTab===id}">${DP(id).n.split(' ')[0][0]}. ${DP(id).n.split(' ')[1]}</button>`).join('')}${my.length>1?`<button data-a="dtab" data-v="all" aria-pressed="${V.depTab==='all'}">Tous</button>`:''}</div>
+ ${nx?`<div class="hero"><span style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em"><span style="color:#C9D1E6">Prochaine réunion</span><span style="padding:3px 8px;border-radius:6px;background:#C62828;color:#fff">${fd(nx.d)} · ${nx.h}</span></span><span class="serif" style="font-size:23px;line-height:1.15;font-weight:800">${esc(LN[nx.l])}</span><p>${esc(nx.ti)}</p><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="background:#fff;color:#14213D" ${go_('organe',nx.l)}>Toutes ses réunions</button><button class="btn sm" style="background:transparent;border:2px solid #ffffff55;color:#fff" data-a="cal" data-v="${nx.id}">${svg('cal',16,'#fff')} Calendrier</button></span></div>`:''}
+ <div class="sec"><h2 class="h2">Leur semaine <button class="chip" style="min-height:32px" data-a="agdep" data-v="${sel.join(',')}">Agenda complet</button></h2><div class="card">${ev.map(e=>agItem(e,true)).join('')||'<div class="empty">Rien cette semaine.</div>'}</div></div>
+ <div class="sec"><h2 class="h2">Amendements à défendre <small>${ams.length}</small></h2><div class="note" style="margin-top:-6px">Déposés et publiés par l’Assemblée, pas encore discutés. Ils peuvent encore être déclarés irrecevables.</div>
+ ${Object.entries(byT).map(([tid,l])=>{const t=TX(tid);const nxt=AG.find(e=>e.t===tid&&e.d>=TODAY);return `<div class="card"><button class="row" style="background:var(--accbg)" ${go_('texte',tid)}><div class="grow"><span class="t1">${esc(t.titre)}</span><span class="t2">${t.statut}${nxt?' · prochaine discussion '+fd(nxt.d).toLowerCase()+' '+nxt.h:''}</span></div>${svg('next',18)}</button>${l.map(amRow).join('')}</div>`}).join('')||'<div class="card empty">Aucun amendement en attente.</div>'}</div>
+ <div class="sec"><h2 class="h2">Délais de dépôt ouverts</h2><div class="card">${txs.map(t=>{const d=DL[t.id];return `<button class="row" ${go_('texte',t.id)}><div class="grow"><span class="t1" style="font-size:15px">${esc(t.titre)}</span>${d[1]?`<span class="t2"><b style="color:var(--warn)">En commission</b> · ${esc(d[0])}</span>`:''}${d[3]?`<span class="t2"><b style="color:var(--warn)">En séance</b> · ${esc(d[2])}</span>`:''}</div>${svg('clock',20,'var(--warn)')}</button>`}).join('')}</div><div class="note">Règle générale : 3e jour ouvrable avant l’examen, à 17h.</div></div>`};
+const myAms=()=>allAm().filter(a=>a.a===S.me).map(amFull);
+SC.espaceDep=()=>{const me=DP(S.me);const l=myAms();const c=s=>l.filter(a=>a.s===s).length;
+ const tiles=[['all','Déposés',l.length,'k1'],['Adopté','Adoptés',c('Adopté'),'k2'],['Rejeté','Rejetés',c('Rejeté'),'k3'],['À examiner','À examiner',c('À examiner'),'k4']];
+ return `${head('Mon activité','Espace député · '+me.n)}
+ <div class="g2">${tiles.map(([k,lab,n,cl])=>`<button class="stat ${cl}" data-a="mesam" data-v="${k}"><b>${n}</b><span>${lab} →</span></button>`).join('')}</div>
+ <div class="note" style="margin-top:-12px">Touchez un indicateur pour voir la liste complète. Chiffres de la démo.</div>
+ <div class="sec"><h2 class="h2">Prochains passages</h2><div class="card">${l.filter(a=>a.s==='À examiner').slice(0,3).map(amRow).join('')||'<div class="empty">Rien en attente.</div>'}</div></div>
+ <div class="card"><button class="row" data-a="agdep" data-v="${S.me}">${svg('cal',22,'var(--acc)')}<div class="grow"><span class="t1">Mon agenda</span><span class="t2">Commission et séance, semaine et mois</span></div>${svg('next',18)}</button><button class="row" ${go_('equipe')}>${svg('user',22,'var(--acc)')}<div class="grow"><span class="t1">Mon équipe</span><span class="t2">${S.team.filter(t=>t.s==='ok').length} collaborateurs ont accès</span></div>${S.team.some(t=>t.s==='susp')?pill('1 alerte','part'):''}${svg('next',18)}</button><button class="row" ${go_('depute',S.me)}>${svg('doc',22,'var(--acc)')}<div class="grow"><span class="t1">Ma page publique</span><span class="t2">Ce que voient les citoyens</span></div>${svg('next',18)}</button></div>`};
+SC.mesAm=()=>{const f=V.mf;let l=myAms();const lim={'7':addD(TODAY,-7),'30':addD(TODAY,-30)}[f.p];l=l.filter(a=>(f.s==='all'||a.s===f.s)&&(f.t==='all'||a.t===f.t)&&(f.l==='all'||a.lieu===f.l)&&(!lim||a.date>=lim)).sort((a,b)=>a.date<b.date?1:-1);
+ const ch=(key,opts)=>`<div class="chips">${opts.map(([k,lab])=>`<button class="chip" data-a="mf" data-v="${key}:${k}" aria-pressed="${f[key]===k}">${lab}</button>`).join('')}</div>`;
+ return `${head('Mes amendements',DP(S.me).n)}
+ <div class="sec" style="gap:10px"><div class="kick">Statut</div>${ch('s',[['all','Tous'],['Adopté','Adoptés'],['Rejeté','Rejetés'],['À examiner','À examiner'],['Retiré','Retirés']])}
+ <div class="kick">Lieu d’examen</div><div class="seg">${[['all','Tous'],['com','Commission'],['seance','Séance']].map(([k,lab])=>`<button data-a="mf" data-v="l:${k}" aria-pressed="${f.l===k}">${lab}</button>`).join('')}</div>
+ <div class="kick">Date de dépôt</div>${ch('p',[['all','Toutes'],['7','7 derniers jours'],['30','30 derniers jours']])}
+ <label class="kick" style="display:flex;flex-direction:column;gap:6px">Texte législatif<select class="inp" data-mft><option value="all">Tous les textes</option>${T.map(t=>`<option value="${t.id}" ${f.t===t.id?'selected':''}>${esc(t.titre)}</option>`).join('')}</select></label></div>
+ <div class="sec"><h2 class="h2">${l.length} amendement${l.length>1?'s':''}</h2><div class="card">${l.map(a=>`<button class="row" ${go_('amdt',a.n+'|'+a.t)}><div class="grow"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="t3">N° ${a.n} · ${a.lab} · ${a.lieu==='com'?'commission':'séance'}</span>${pill(a.s)}</span><span class="t1" style="font-size:15px">${esc(a.o)}</span><span class="t2">${esc(TX(a.t).titre)} · déposé ${fd(a.date).toLowerCase()}</span></div></button>`).join('')||'<div class="empty">Aucun amendement avec ces filtres.</div>'}</div></div>`};
+SC.equipe=()=>{const sus=S.team.find(t=>t.s==='susp');
+ return `${head('Mon équipe',DP(S.me).n)}
+ ${sus?`<div class="warnbox" style="flex-direction:column"><div style="display:flex;gap:10px">${svg('alert',20)}<div><b>${sus.n}</b> n’apparaît plus sur la liste officielle de vos collaborateurs depuis le 2 déc. Son accès est suspendu.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="background:var(--ink);color:var(--bg)" data-a="tremove">Retirer l’accès</button><button class="btn sm ghost" data-a="trestore">C’est une erreur</button></div></div>`:''}
+ <div class="card">${S.team.filter(t=>t.s!=='susp').map(t=>`<div class="row"><span class="av" style="background:var(--soft);color:var(--ink)">${ini(t.n)}</span><div class="grow"><span class="t1" style="font-size:15px">${esc(t.n)}</span><span class="t2">${esc(t.r)}</span></div>${t.s==='ok'?pill('Vérifié','done'):pill('En attente','neutral')}</div>`).join('')}</div>
+ ${V.inv?`<form class="card" id="invf" style="padding:16px;display:flex;flex-direction:column;gap:10px"><label class="t3" style="display:flex;flex-direction:column;gap:6px">Nom du collaborateur<input class="inp" name="n" required autocomplete="off" placeholder="Prénom Nom"></label><div class="note">Son nom sera comparé à la liste officielle de vos collaborateurs.</div><div style="display:flex;gap:8px"><button class="btn sm" type="submit">Envoyer l’invitation</button><button class="btn sm ghost" type="button" data-a="inv">Annuler</button></div></form>`:`<button class="btn ghost" data-a="inv">${svg('plus',18)} Inviter un collaborateur</button>`}
+ <div class="sec"><h2 class="h2">Sécurité</h2><div class="card"><label class="row"><div class="grow"><span class="t1" style="font-size:15px">Double authentification</span><span class="t2">Obligatoire pour toute l’équipe</span></div><input type="checkbox" class="chk" data-tfa ${S.tfa?'checked':''}></label><div class="row"><div class="grow"><span class="t1" style="font-size:15px">Dernière connexion</span><span class="t2">Sophie Durand · aujourd’hui 9h12 · Paris</span></div></div></div></div>`};
+
+/* ----- Fil en direct ----- */
+const feedMine=f=>(f.t&&isF('t',f.t))||(f.l&&isF('c',f.l));
+const feedItem=f=>`<div class="fi ${V.fresh===f.h?'new':''}"><span class="h">${f.h}</span><div class="grow"><span class="kick" style="color:${FT[f.ty][1]}">${FT[f.ty][0]}${f.d!==TODAY?' · hier':''}</span><button class="tbtn" ${go_(...f.go.split(/:(.*)/s))}>${esc(f.ti)}</button><span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${f.dec?`<button class="vbtn" style="background:var(--accbg);color:var(--acc)" ${go_('decrypt',f.dec)}>${svg('doc',13,'currentColor',2.2)} Décryptage</button>`:''}${f.vid?`<button class="vbtn ${f.vid}" data-a="vid" data-v="fd:${f.h}">${svg('play',13,f.vid==='live'?'#fff':'currentColor',2.4)} ${f.vid==='live'?'En direct':'Replay'}</button>`:''}${feedMine(f)?'<span class="t3" style="color:var(--acc);align-self:center">Dans vos suivis</span>':''}</span></div></div>`;
+SC.fil=()=>{const F=[['all','Tout'],['mine','Mes suivis'],['seance','Séance'],['commission','Commissions'],['vote','Votes'],['amendement','Amendements'],['delai','Délais'],['agenda','Agenda']];
+ const l=V.feed.filter(f=>V.ff==='all'||(V.ff==='mine'?feedMine(f):f.ty===V.ff));const days=[...new Set(l.map(f=>f.d))];
+ return `<div class="top"><div style="display:flex;flex-direction:column;gap:4px"><span class="kick" style="display:flex;align-items:center;gap:8px;color:var(--live)"><span class="livedot"></span>En direct</span><h1 class="ttl serif">Le fil parlementaire</h1></div><button class="btn sm ghost" data-a="refresh">Actualiser</button></div>
+ <div class="t3" style="margin-top:-14px">Dernière actualisation : aujourd’hui à ${V.upd}${V.fq>=FEEDQ.length?' · vous êtes à jour':''}</div>
+ <div class="chips" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">${F.map(([k,lab])=>`<button class="chip" style="flex:none" data-a="ff" data-v="${k}" aria-pressed="${V.ff===k}">${lab}</button>`).join('')}</div>
+ ${days.map(d=>`<div class="sec"><h2 class="h2">${d===TODAY?'Aujourd’hui':'Hier · '+fd(d).toLowerCase()}</h2><div class="card feed">${l.filter(f=>f.d===d).map(feedItem).join('')}</div></div>`).join('')||'<div class="card empty">Aucun flash pour ce filtre.</div>'}
+ ${srcl('fil')}`};
+SC.decrypt=id=>{const x=DEC[id];if(!x)return '<div class="empty">Décryptage introuvable.</div>';const t=TX(x.t);
+ return `<div class="sec dec" style="gap:10px"><span class="kick">Décryptage · ${esc(x.k)}</span><h1 class="serif" style="font-size:30px;line-height:1.1;margin:0;font-weight:800;text-wrap:balance">${esc(x.ti)}</h1><button class="lnk" ${go_('texte',x.t)}>${esc(t.titre)}</button></div>
+ ${x.vid?`<button class="card row" data-a="vid" data-v="dec:${id}"><span class="ib s" style="background:var(--night);border:0">${svg('play',16,'#fff',2.4)}</span><div class="grow"><span class="t1" style="font-size:15px">Revoir le moment en vidéo</span><span class="t2">Retransmission officielle de la séance</span></div>${svg('next',18)}</button>`:''}
+ <div class="sec dec"><h3>Que s’est-il passé ?</h3><div class="card" style="padding:18px"><div class="prose">${esc(x.quoi)}</div></div></div>
+ <div class="sec dec"><h3>Pourquoi ?</h3><div class="card" style="padding:18px"><div class="prose">${esc(x.pourquoi)}</div></div></div>
+ <div class="sec dec"><h3>Positions des groupes</h3><div class="card">${Object.keys(G).map(g=>`<button class="row" ${go_('groupe',g)}>${gdot(g)}<div class="grow"><span class="t1" style="font-size:15px">${G[g].n}</span><span class="t2">${esc(x.pos[g][1])}</span></div>${pill(x.pos[g][0],/Contre|^Pour la motion/.test(x.pos[g][0])?'contre':/Pour|Contre la motion/.test(x.pos[g][0])?'pour':'part')}</button>`).join('')}</div><div class="note">Positions documentées : ${esc(x.src)}.</div></div>
+ <div class="sec dec"><h3>Conséquences concrètes</h3><div class="card">${x.cons.map(c=>`<div class="row"><b style="color:var(--acc);font-size:18px">→</b><span class="t1" style="font-size:15px">${esc(c)}</span></div>`).join('')}</div></div>
+ <div class="sec dec"><h3>Prochaines étapes</h3><div class="card">${x.next.map(([l,r],i)=>`<button class="row" ${go_(...r.split(/:(.*)/s))}><span class="big" style="font-size:22px;width:26px;color:var(--acc)">${i+1}</span><span class="t1 grow" style="font-size:15px">${esc(l)}</span>${svg('next',18)}</button>`).join('')}</div></div>
+ <div class="sec dec"><h3>Pour aller plus loin</h3><div class="chips">${x.links.map(([l,r])=>`<button class="chip" ${go_(...r.split(/:(.*)/s))}>${esc(l)}</button>`).join('')}</div></div>
+ ${srcl('votes')}`};
+const vidSheet=(title,sub,state,why)=>sheet(`<span class="kick">${state==='live'?'<span style="color:var(--live)">● En direct</span>':state==='rep'?'Replay':'Vidéo'}</span><span class="serif" style="font-size:22px;line-height:1.2;font-weight:800">${esc(title)}</span><span class="t2">${esc(sub)}</span>
+ ${state==='none'?`<div class="card empty">${esc(why||'Pas de retransmission annoncée.')}</div>`:`<div class="player">${state==='live'?'<span style="position:absolute;top:12px;left:12px" class="vbtn live">● DIRECT</span>':''}<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="width:64px;height:64px;border-radius:32px;background:#ffffff22;display:grid;place-items:center">${svg('play',28,'#fff',2.2)}</span><span style="font-weight:700;font-size:14px;color:#C9D1E6">Lecture sur le portail vidéo de l’Assemblée</span></div></div>
+ <a class="btn" href="https://videos.assemblee-nationale.fr" target="_blank" rel="noopener">${svg('ext',18)} Ouvrir la vidéo officielle</a>`}
+ <div class="note">Dans la démo, le bouton ouvre le portail vidéo de l’Assemblée nationale ; dans la version réelle, la vidéo se lance ici quand elle est disponible.</div>${srcl('video')}`);
+function openVid(v){const [k,x]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)];
+ if(k==='ag'){const e=AG.find(a=>a.id===+x);const s=vidOf(e);return vidSheet(e.ti,fd(e.d)+' · '+e.h+' · '+LN[e.l],s.s,s.why)}
+ if(k==='fd'){const f=V.feed.find(a=>a.h===x);return vidSheet(f.ti,(f.d===TODAY?'Aujourd’hui':'Hier')+' · '+f.h,f.vid)}
+ if(k==='dec'){const d=DEC[x];return vidSheet(d.ti,d.k,d.vid)}}
+
+/* ----- Mon compte ----- */
+SC.compte=()=>`${head('Mon compte')}
+ <div class="card" style="padding:18px;display:flex;gap:14px;align-items:center"><span class="me" style="width:58px;height:58px;border-radius:29px;font-size:20px">${ini(myName())}</span><div class="grow"><span class="t1" style="font-size:19px">${esc(myName())}</span><span class="t2">${ROLE[S.role]}${S.role==='collab'?' · '+S.my.map(id=>DP(id).n).join(', '):''}</span><span class="t3" style="color:var(--ok)">${S.role==='depute'||S.role==='collab'?'✓ Identité vérifiée (démo)':'Compte personnel'}</span></div></div>
+ ${S.role!=='depute'?`<label class="t3" style="display:flex;flex-direction:column;gap:6px">Nom affiché<input class="inp" data-name value="${esc(myName())}" autocomplete="name"></label>`:''}
+ <div class="sec"><h2 class="h2">Abonnements et suivis</h2><div class="card"><button class="row" ${go_('editSuivis')}>${svg('mark',22,'var(--acc)')}<div class="grow"><span class="t1" style="font-size:15px">Modifier mes suivis</span><span class="t2">${S.f.t.length} textes · ${S.f.a.length} articles · ${S.f.c.length} commissions · ${S.f.d.length} députés · ${S.f.g.length} groupes</span></div>${svg('next',18)}</button>${S.role==='collab'?`<button class="row" ${go_('onbCollab')}>${svg('user',22,'var(--acc)')}<div class="grow"><span class="t1" style="font-size:15px">Mes députés</span><span class="t2">${S.my.length} député(s)</span></div>${svg('next',18)}</button>`:''}${S.role==='depute'?`<button class="row" ${go_('equipe')}>${svg('user',22,'var(--acc)')}<div class="grow"><span class="t1" style="font-size:15px">Mon équipe</span><span class="t2">Accès des collaborateurs</span></div>${svg('next',18)}</button>`:''}</div></div>
+ ${notifPrefs()}
+ <div class="sec"><h2 class="h2">Préférences</h2><div class="card"><div class="row"><div class="grow"><span class="t1" style="font-size:15px">Taille du texte</span></div><div class="seg" style="width:150px"><button data-a="zoom" data-v="1" aria-pressed="${S.z===1}">Normal</button><button data-a="zoom" data-v="1.12" aria-pressed="${S.z!==1}">Grand</button></div></div><label class="row"><div class="grow"><span class="t1" style="font-size:15px">Résumés en langage courant</span><span class="t2">Afficher « En clair » en premier sur les articles</span></div><input type="checkbox" class="chk" data-summ ${S.summ?'checked':''}></label></div></div>
+ <div class="sec"><h2 class="h2">Profil</h2><div class="card"><button class="row" data-a="switch">${svg('user',22,'var(--acc)')}<div class="grow"><span class="t1" style="font-size:15px">Changer de profil</span><span class="t2">Citoyen, collaborateur, député, journaliste</span></div>${svg('next',18)}</button></div>
+ ${V.logout?`<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><span class="t1">Se déconnecter ?</span><span class="t2">Vous reviendrez au choix du profil. Vos suivis restent enregistrés sur cet appareil.</span><span style="display:flex;gap:8px"><button class="btn sm danger" data-a="logout">Se déconnecter</button><button class="btn sm ghost" data-a="logoutx">Annuler</button></span></div>`:`<button class="btn ghost" style="border-color:var(--live);color:var(--live)" data-a="logoutask">${svg('out',18)} Se déconnecter</button>`}</div>
+ <div class="sec"><h2 class="h2">Sources des données</h2><div class="card">${Object.keys(DSN).map(k=>`<div class="row"><div class="grow"><span class="t1" style="font-size:15px">${DSN[k].charAt(0).toUpperCase()+DSN[k].slice(1)}</span><span class="t2">Assemblée nationale · actualisé à ${UPD[k]}</span></div>${pill('Démo','neutral')}</div>`).join('')}</div><div class="note">Dans la version réelle : open data de l’Assemblée nationale et portail vidéo officiel, actualisés automatiquement.</div></div>
+ <div class="card row"><div class="grow"><span class="t1" style="font-size:15px">Version</span><span class="t2">Prototype V1.0 · 9 décembre 2026</span></div></div>
+ <div class="note">Dans la version réelle, les espaces collaborateur et député seront protégés par une authentification forte et des autorisations adaptées à chaque rôle.</div>
+ <button class="chip" style="align-self:center" data-a="reset">Effacer toutes les données de la démo</button>`;
+/* ---------- Assistant (pose les questions à Claude, avec les données de l'appli comme outils) ---------- */
+const nm2=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const gName=g=>G[g]?G[g].n:g;
+const TOOLS=[
+{name:'chercher_textes',description:'Cherche des textes de loi par mot-clé (titre, thème, type). Sans mot-clé, renvoie tous les textes suivis par l’appli.',inputSchema:{type:'object',properties:{mot_cle:{type:'string'}}},
+ execute:({mot_cle}={})=>T.filter(t=>!mot_cle||nm2(t.titre+' '+t.theme+' '+t.type).includes(nm2(mot_cle))).map(t=>({id:t.id,titre:t.titre,type:t.type,theme:t.theme,statut:t.statut,etape:STEPS[t.etape],commission:LN[t.com],amendements_seance:t.amdt}))},
+{name:'detail_texte',description:'Tout sur un texte : parcours, résultat en commission (avec amendements par groupe), délais de dépôt, résumé, positions des groupes, prochaines réunions.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+ execute:({id})=>{const t=TX(id);if(!t)throw new Error('Texte inconnu');const cs=cmStats(t);return {id,titre:t.titre,statut:t.statut,
+  parcours:STEPS.map((s,i)=>({etape:s,date:t.dates[i]||null,etat:i<t.etape?'fait':i===t.etape?'en cours':'à venir'})),
+  commission:{nom:LN[t.com],code:t.com,date:CM[id][0],resultat:CM[id][1],deposes:cs.s[0],adoptes:cs.done?cs.s[1]:null,rejetes:cs.done?cs.s[2]:null,par_groupe:Object.fromEntries(Object.entries(cs.by).map(([g,v])=>[gName(g),{deposes:v[0],adoptes:cs.done?v[1]:null,rejetes:cs.done?v[2]:null}]))},
+  delais_amendements:{commission:DL[id][0],commission_ouvert:DL[id][1],seance:DL[id][2],seance_ouvert:DL[id][3]},
+  amendements_seance:t.amdt,themes_amendements:t.clusters.map(c=>({theme:c[0],nombre:c[1]})),resume:t.resume,changements:t.changes,
+  positions:Object.fromEntries(Object.keys(G).map(g=>[gName(g),t.pos[g][0]+' : '+t.pos[g][1]])),
+  prochaines_reunions:AG.filter(e=>e.t===id&&e.d>=TODAY).map(e=>({date:fd(e.d),heure:e.h,lieu:LN[e.l]})),vote_final:t.result||null}}},
+{name:'chercher_deputes',description:'Cherche des députés par nom, circonscription ou groupe.',inputSchema:{type:'object',properties:{requete:{type:'string'}}},
+ execute:({requete}={})=>DEP.filter(d=>!requete||nm2(d.n+' '+d.circ+' '+G[d.g].n).includes(nm2(requete))).map(d=>({id:d.id,nom:d.n,groupe:G[d.g].n,circonscription:d.circ,commission:LN[d.com],commission_code:d.com,amendements:d.st[0],adoptes:d.st[1],questions:d.st[2],collaborateurs:d.collabs}))},
+{name:'votes_depute',description:'Les votes d’un député aux derniers scrutins publics.',inputSchema:{type:'object',properties:{depute_id:{type:'string'}},required:['depute_id']},
+ execute:({depute_id})=>{const d=DP(depute_id);if(!d)throw new Error('Député inconnu');return {depute:d.n,groupe:G[d.g].n,votes:SCR.map(s=>({date:fd(s.d),scrutin:s.ti,texte:TX(s.t).titre,texte_id:s.t,resultat:s.res,son_vote:voteOf(s,d)}))}}},
+{name:'scrutins',description:'Les scrutins publics récents, avec le résultat et la position de chaque groupe. Filtre facultatif par texte.',inputSchema:{type:'object',properties:{texte_id:{type:'string'}}},
+ execute:({texte_id}={})=>SCR.filter(s=>!texte_id||s.t===texte_id).map(s=>({date:fd(s.d),scrutin:s.ti,texte:TX(s.t).titre,texte_id:s.t,resultat:s.res,pour:s.n[0],contre:s.n[1],abstentions:s.n[2],groupes:Object.fromEntries(Object.keys(G).map(g=>[gName(g),PV[scrBy(s)[g][0]]]))}))},
+{name:'chercher_amendements',description:'Cherche des amendements. Filtres facultatifs : mot_cle (sujet), texte_id, groupe (lettre A à F), depute_id, statut (Adopté, Rejeté, À examiner, Retiré), etape (séance ou commission). Renvoie au plus 25 amendements et le décompte par groupe.',
+ inputSchema:{type:'object',properties:{mot_cle:{type:'string'},texte_id:{type:'string'},groupe:{type:'string'},depute_id:{type:'string'},statut:{type:'string'},etape:{type:'string'}}},
+ execute:(f={})=>{const g=f.groupe?String(f.groupe).replace(/groupe\s*/i,'').trim().toUpperCase():null;
+  const l=allAm().filter(a=>{const t=TX(a.t);return (!f.mot_cle||nm2(a.o+' '+t.titre+' '+t.theme+' '+t.clusters[a.c][0]).includes(nm2(f.mot_cle)))&&(!f.texte_id||a.t===f.texte_id)&&(!g||DP(a.a).g===g)&&(!f.depute_id||a.a===f.depute_id)&&(!f.statut||nm2(a.s)===nm2(f.statut))&&(!f.etape||(nm2(f.etape).startsWith('com')?a.lieu==='com':a.lieu==='seance'))});
+  const par={};l.forEach(a=>{const k=gName(DP(a.a).g);par[k]=(par[k]||0)+1});
+  return {total:l.length,par_groupe:par,amendements:l.slice(0,25).map(a=>({numero:a.n,texte_id:a.t,texte:TX(a.t).titre,article:artLab(a.art),auteur:DP(a.a).n,groupe:gName(DP(a.a).g),statut:a.s,etape:a.lieu==='com'?'commission':'séance',objet:a.o}))}}},
+{name:'agenda',description:'Réunions entre deux dates (AAAA-MM-JJ), en décembre 2026. Filtres facultatifs : organe (seance, soc, lois, fin, cult, eco, dev, def, etr, cmp) et depute_id.',
+ inputSchema:{type:'object',properties:{du:{type:'string'},au:{type:'string'},organe:{type:'string'},depute_id:{type:'string'}}},
+ execute:(f={})=>AG.filter(e=>(!f.du||e.d>=f.du)&&(!f.au||e.d<=f.au)&&(!f.organe||e.l===f.organe)&&(!f.depute_id||e.deps.includes(f.depute_id)||(DP(f.depute_id)&&DP(f.depute_id).com===e.l))).slice(0,30).map(e=>({date:fd(e.d),heure:e.h,organe:LN[e.l],organe_code:e.l,objet:e.ti,texte_id:e.t}))},
+{name:'delais_ouverts',description:'Les délais de dépôt d’amendements encore ouverts, en commission et en séance.',inputSchema:{type:'object',properties:{}},
+ execute:()=>T.filter(t=>DL[t.id][1]||DL[t.id][3]).map(t=>({texte:t.titre,texte_id:t.id,commission:DL[t.id][1]?DL[t.id][0]+' ('+LN[t.com]+')':'clos',seance:DL[t.id][3]?DL[t.id][2]:'clos'}))}];
+const INSTR=`Tu es l’assistant de l’application Hémicycle, qui suit l’activité de l’Assemblée nationale. Nous sommes le mercredi 9 décembre 2026.
+Règles :
+- Réponds en français, sans écriture inclusive, de façon courte, claire et neutre politiquement.
+- Utilise toujours les outils avant de répondre. N’invente aucun chiffre, vote, nom ou date. Si l’information n’est pas dans les données, dis-le simplement.
+- Les données de cette démonstration sont fictives ; les groupes s’appellent Groupe A à Groupe F.
+- Pour que l’utilisateur puisse ouvrir les fiches, écris les références ainsi : [[texte:ID|titre court]], [[depute:ID|Nom]], [[organe:CODE|nom]], [[amdt:NUMERO:TEXTE_ID|n° NUMERO]].
+- Utilise des listes dont chaque ligne commence par « - » quand il y a plusieurs éléments, et **gras** pour les chiffres clés. Pas de titres, pas de tableaux.`;
+const SUGG=['Retrouve les votes de Claire Martin','Tous les amendements sur le logement, par groupe','Qu’est-ce qui passe en commission des lois cette semaine ?','Où en est le budget de la Sécurité sociale ?','Quels délais de dépôt d’amendements sont encore ouverts ?'];
+const md=s=>{const x=esc(s).replace(/\[\[(texte|depute|organe):([A-Za-z0-9]+)\|([^\]]{1,90})\]\]/g,(m,k,id,l)=>{const ok=k==='texte'?TX(id):k==='depute'?DP(id):LN[id];return ok?`<button class="ref" data-a="go" data-v="${k}:${id}">${l}</button>`:l})
+ .replace(/\[\[amdt:([A-Za-z0-9]+):([a-z]+)\|([^\]]{1,90})\]\]/g,(m,n,t,l)=>TX(t)?`<button class="ref" data-a="go" data-v="amdt:${n}|${t}">${l}</button>`:l)
+ .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ let out='',ul=false;x.split('\n').forEach(line=>{const li=/^\s*[-•]\s+/.test(line);if(li&&!ul){out+='<ul>';ul=true}if(!li&&ul){out+='</ul>';ul=false}if(li)out+='<li>'+line.replace(/^\s*[-•]\s+/,'')+'</li>';else if(line.trim())out+='<p>'+line+'</p>'});return out+(ul?'</ul>':'')};
+const fallback=q=>{const w=nm2(q).split(/[^a-z0-9]+/).filter(x=>x.length>3);const tx=T.filter(t=>w.some(x=>nm2(t.titre+' '+t.theme).includes(x))),dp=DEP.filter(d=>w.some(x=>nm2(d.n+' '+d.circ).includes(x)));
+ return 'L’assistant n’est pas disponible dans cette vue, alors voici ce que j’ai trouvé avec une recherche simple :\n'+(tx.concat(dp).length?tx.map(t=>`- [[texte:${t.id}|${t.titre}]]`).concat(dp.map(d=>`- [[depute:${d.id}|${d.n}]]`)).join('\n'):'- Rien de précis. Essayez l’onglet Rechercher.')};
+RIGHT.assistant=()=>V.chat.length?'<button class="chip" data-a="chatx">Nouvelle conversation</button>':'';
+SC.assistant=()=>`
+ <div class="sec" style="gap:4px"><h1 class="ttl serif" style="display:flex;gap:10px;align-items:center">${svg('spark',30,'#7D3C98')}Assistant</h1><div class="t2">Posez une question sur les textes, les votes, les amendements ou l’agenda. Il cherche dans les données de l’appli et vous donne les liens vers les fiches.</div></div>
+ <div class="msgs">${V.chat.length?V.chat.map((m,i)=>`<div class="bub ${m.role==='user'?'u':'b'}" ${i===V.chat.length-1&&m.role!=='user'?'id="mlast"':''}>${m.role==='user'?esc(m.content):m.pending&&!m.content?'<span class="t2">Je cherche dans les données…</span>':md(m.content)}</div>`).join(''):SUGG.map(s=>`<button class="chip" style="min-height:48px;padding:10px 14px;text-align:left;border-radius:14px;font-size:15px" data-a="sugg" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <form class="ask" id="askf"><textarea rows="1" placeholder="Votre question…" aria-label="Votre question" ${V.busy?'disabled':''}></textarea><button class="ib" style="background:var(--acc);border:0" type="submit" aria-label="Envoyer" ${V.busy?'disabled':''}>${svg('next',20,'#fff',2.4)}</button></form>
+ <div class="note">Données fictives dans la démo. Ouvrez toujours la fiche pour vérifier.</div>`;
+const afterChat=()=>{if(V.chat.length)setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),0)};
+async function ask(q){if(V.busy)return;V.chat.push({role:'user',content:q});const last={role:'assistant',content:'',pending:true};V.chat.push(last);V.busy=true;render();
+ let s=null;try{s=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){s=null}
+ if(!s){last.content=fallback(q)}else{
+  const hist=V.chat.slice(0,-1).filter(m=>m.content).map((m,i)=>({role:m.role,content:i===0?INSTR+'\n\nQuestion : '+m.content:m.content}));
+  try{const r=await s(hist,{tools:TOOLS,cache:false,onText:({text})=>{last.content=text;const el=$('#mlast');if(el){el.innerHTML=md(text);window.scrollTo(0,document.body.scrollHeight)}}});last.content=r.text}
+  catch(err){last.content=err&&err.code==='not_granted'?'L’assistant n’a pas été autorisé dans cette vue. '+fallback(q):err&&err.code==='rate_limited'?'Trop de questions d’un coup : réessayez dans une minute.':'Désolé, je n’ai pas pu répondre cette fois. Réessayez.'}}
+ last.pending=false;V.busy=false;if(cur()[0]==='assistant'){render();afterChat()}}
+
+/* ================= Rendu ================= */
+const PRE=['welcome','role','onbSuivis','onbCollab','onbDepute'];
+function render(top){const [s,p]=cur();
+ document.documentElement.style.setProperty('--z',S.z||1);
+ const bar=$('#bar');bar.innerHTML=`<button class="brand" ${S.role?'data-a="tab" data-v="home"':''} aria-label="Hémicycle, accueil">${logo(34)}Hémicycle</button>${S.role&&!PRE.includes(s)?`<span class="r"><button class="ib" data-a="tab" data-v="search" aria-label="Rechercher">${svg('search')}</button><button class="ib" ${go_('notifs')} aria-label="Notifications">${svg('bell')}${S.unread?`<span class="dot">${S.unread}</span>`:''}</button><button class="me" ${go_('compte')} aria-label="Mon compte">${ini(myName())}</button></span>`:''}`;
+ const body=(SC[s]||SC.home)(p);
+ $('#app').innerHTML=(V.stack.length>1&&s!=='welcome'?`<div class="top"><button class="ib" data-a="back" aria-label="Retour">${svg('back')}</button>${RIGHT[s]?RIGHT[s](p):''}</div>`:'')+body;
+ if(s==='search')searchRes();
+ const pro=S.role==='collab'||S.role==='depute';const tabs=[...(pro?[['espace',S.role==='depute'?'doc':'user',S.role==='depute'?'Activité':'Députés']]:[]),['home','home','Accueil'],['fil','bolt','Direct'],['suivis','mark','Suivis'],['agenda','cal','Agenda']];
+ const root=V.stack[0][0];const mid=Math.ceil(tabs.length/2);const btn=([id,ic,l])=>`<button data-a="tab" data-v="${id}" ${root===id&&s!=='assistant'?'aria-current="page"':''}>${svg(ic,23)}${l}</button>`;$('#nav').innerHTML=!S.role||PRE.includes(s)?'':tabs.slice(0,mid).map(btn).join('')+`<button class="navai" ${go_('assistant')} ${s==='assistant'?'aria-current="page"':''}><span>${svg('spark',24,'#fff',2)}</span>Assistant</button>`+tabs.slice(mid).map(btn).join('');
+ {const f=$('#fab');if(f)f.remove();document.body.classList.remove('hasfab')}
+ if(top)window.scrollTo(0,0);if(s==='assistant')afterChat()}
+const sheet=html=>{$('#layer').innerHTML=`<div class="scrim" data-a="close"><div class="sheet" role="dialog" aria-modal="true" data-stop><div class="grab"></div>${html}<button class="btn ghost" data-a="close">Fermer</button></div></div>`};
+const pad=n=>String(n).padStart(2,'0');
+function sheetCal(id){const e=AG.find(x=>x.id===+id);const [h,m]=hm(e.h);const d=e.d.replace(/-/g,'');const eh=h+2;const loc='Assemblée nationale, 126 rue de l’Université, 75007 Paris';const title=e.ti+' · '+LN[e.l];const body='Ajouté depuis Hémicycle (démo).';
+ const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${d}T${pad(h)}${pad(m)}00/${d}T${pad(eh)}${pad(m)}00&ctz=Europe/Paris&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(body)}`;
+ const o=host=>`https://${host}/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${encodeURIComponent(title)}&startdt=${e.d}T${pad(h)}%3A${pad(m)}%3A00%2B01%3A00&enddt=${e.d}T${pad(eh)}%3A${pad(m)}%3A00%2B01%3A00&location=${encodeURIComponent(loc)}&body=${encodeURIComponent(body)}`;
+ sheet(`<span class="kick">Ajouter au calendrier</span><span class="serif" style="font-size:23px;line-height:1.2;font-weight:800">${esc(e.ti)}</span><span class="t2">${fd(e.d)} · ${e.h} · ${esc(LN[e.l])}</span>
+ <div style="display:flex;flex-direction:column;gap:8px"><a class="btn" href="${g}" target="_blank" rel="noopener">Google Agenda</a><a class="btn ghost" href="${o('outlook.office.com')}" target="_blank" rel="noopener">Outlook · compte pro (Microsoft 365)</a><a class="btn ghost" href="${o('outlook.live.com')}" target="_blank" rel="noopener">Outlook.com · compte personnel</a></div>
+ <div class="note">Votre agenda s’ouvre dans un nouvel onglet avec l’événement prérempli : il ne reste qu’à l’enregistrer. Durée indicative de 2 heures.</div>`)}
+let pt;function push(){let n=null;for(let k=0;k<PUSHES.length;k++){const c=PUSHES[(V.pushI+k)%PUSHES.length];if(S.nt[c.ty]!==false||((c.ty==='seance'||c.ty==='com')&&S.rem[c.ty])){n=c;V.pushI+=k+1;break}}if(!n||S.freq==='off'){toast(S.freq==='off'?'Notifications désactivées dans vos préférences':'Tous les types de notification sont désactivés');return}const at=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});S.notifs.unshift({...n,at});S.unread++;save();
+ const el=$('#push');el.innerHTML=`<span class="lg">${logo(30)}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="t3" style="display:flex;justify-content:space-between"><b style="color:var(--ink)">HÉMICYCLE</b><span>${n.h}</span></span><span class="t1" style="font-size:15px">${esc(n.ti)}</span><span class="t2">${esc(n.b)}</span></div>`;
+ el.dataset.go=n.go;el.classList.add('on');clearTimeout(pt);pt=setTimeout(()=>el.classList.remove('on'),6500);render()}
+function toast(msg){const el=$('#push');el.innerHTML=`<span class="lg" style="background:var(--ok);border:0">${svg('check',22,'#fff',2.6)}</span><div class="t1" style="align-self:center;font-size:15px">${esc(msg)}</div>`;delete el.dataset.go;el.classList.add('on');clearTimeout(pt);pt=setTimeout(()=>el.classList.remove('on'),2600)}
+const openRoute=v=>{const i=v.indexOf(':');const s=i<0?v:v.slice(0,i),x=i<0?undefined:v.slice(i+1);if(s==='texte'){V.tt='apercu';V.ver=null;if(x&&x.includes('|')){const [a,b]=x.split('|');V.tt=b;if(b==='amend'){V.amStage='seance';V.amC=null;V.amF='all'}return go('texte',a)}}if(s==='video'){return openVid(x)}if(s==='amdts'){V.tt='amend';V.amStage='seance';V.amC=null;V.amF='all';return go('texte',x)}if(s==='notifs'){S.unread=0;save()}go(s,x)};
+
+/* ================= Événements ================= */
+document.addEventListener('click',e=>{
+ const p=e.target.closest('#push');if(p){p.classList.remove('on');if(p.dataset.go){S.unread=Math.max(0,S.unread-1);save();openRoute(p.dataset.go)}return}
+ const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='close'&&e.target.closest('[data-stop]')&&!e.target.closest('button[data-a=close]'))return;
+ const a=el.dataset.a,v=el.dataset.v||'';
+ if($('#layer').innerHTML&&!e.target.closest('.sheet')&&a!=='close')return;
+ switch(a){
+ case 'go':$('#layer').innerHTML='';openRoute(v);break;
+ case 'back':back();break;
+ case 'tab':tab(v);break;
+ case 'tt':{const y=window.scrollY;V.tt=v;render();const tb=$('.tabs');if(tb){const top=tb.offsetTop-62;window.scrollTo(0,el.closest('.tabs')?Math.min(y,top):top);const b=tb.querySelector('[aria-current=true]');if(b)tb.scrollLeft=b.offsetLeft-tb.clientWidth/2+b.clientWidth/2}break}
+ case 'ver':V.ver=v;render();break;
+ case 'tog':{const i=v.indexOf(':');const k=v.slice(0,i),id=v.slice(i+1);tog(k,id);if(isF(k,id))toast({t:'Texte suivi : notifié à chaque étape',a:'Article suivi : notifié s’il est modifié, adopté ou supprimé',c:'Commission suivie : notifiée avant chaque réunion',d:'Député suivi',g:'Groupe suivi',th:'Sujet ajouté'}[k]);render();break}
+ case 'role':V.onbRole=v;render();break;
+ case 'freq':S.freq=v;save();render();break;
+ case 'finish':S.role=v;if(v==='collab')V.depTab=S.my[0]||'cm';save();V.stack=[[v==='collab'||v==='depute'?'espace':'home']];render(true);setTimeout(push,2500);break;
+ case 'push':push();break;
+ case 'ff':V.ff=v;render();break;
+ case 'refresh':{if(V.fq<FEEDQ.length){const n=FEEDQ[V.fq++];V.feed.unshift(n);V.fresh=n.h;V.upd=n.h;UPD.fil=n.h;render();toast('1 nouveau flash')}else{toast('Le fil est à jour')}break}
+ case 'vid':openVid(v);break;
+ case 'sugg':ask(v);break;
+ case 'chatx':V.chat=[];render();break;
+ case 'qf':V.qf=v;searchRes();break;
+ case 'try':V.q=v;$('#q').value=v;searchRes();break;
+ case 'sujet':V.q=v;V.qf='all';tab('search');break;
+ case 'amtab':V.amTab=v;V.amC=null;render();break;
+ case 'amc':V.amC=V.amC===+v?null:+v;render();break;
+ case 'amf':V.amF=v;render();break;
+ case 'stage':V.amStage=v;V.amC=null;V.amF='all';render();break;
+ case 'cal':sheetCal(v);break;
+ case 'close':$('#layer').innerHTML='';break;
+ case 'day':V.day=v;render();break;
+ case 'wk':{const nd=addD(V.day,+v);V.day=nd<'2026-12-01'?'2026-12-01':nd>'2026-12-31'?'2026-12-31':nd;render();break}
+ case 'agv':V.agView=v;render();break;
+ case 'agm':V.agMine=v==='1';render();break;
+ case 'agdep':V.agDep=v.split(',');V.day=TODAY;go('agenda');break;
+ case 'agdepx':V.agDep=null;render();break;
+ case 'dtab':V.depTab=v;render();break;
+ case 'mesam':V.mf={s:v,t:'all',p:'all',l:'all'};go('mesAm');break;
+ case 'mf':{const [k,x]=v.split(':');V.mf[k]=x;render();break}
+ case 'tremove':S.team=S.team.filter(t=>t.s!=='susp');save();toast('Accès retiré');render();break;
+ case 'trestore':{const t=S.team.find(t=>t.s==='susp');t.s='ok';t.r='Accès rétabli par vous';save();render();break}
+ case 'inv':V.inv=!V.inv;render();break;
+ case 'zoom':S.z=+v;save();render();break;
+ case 'switch':V.onbRole=S.role||'citoyen';S.role=null;save();V.stack=[['role']];render(true);break;
+ case 'logoutask':V.logout=true;render();break;
+ case 'logoutx':V.logout=false;render();break;
+ case 'logout':V.logout=false;S.role=null;S.unread=0;save();V.chat=[];V.onbRole='citoyen';V.stack=[['role']];render(true);toast('Vous êtes déconnecté');break;
+ case 'reset':try{localStorage.removeItem('hemicycle-proto')}catch(x){}S=blank();V.chat=[];V.stack=[['welcome']];render(true);break;
+ }});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.tog){const i=t.dataset.tog.indexOf(':');tog(t.dataset.tog.slice(0,i),t.dataset.tog.slice(i+1));render();return}
+ if(t.dataset.my){const i=S.my.indexOf(t.dataset.my);i<0?S.my.push(t.dataset.my):S.my.splice(i,1);save();return}
+ if(t.dataset.nt){S.nt[t.dataset.nt]=t.checked;save();render();return}
+ if(t.dataset.rem){S.rem[t.dataset.rem]=t.checked;save();toast(t.checked?'Rappel activé':'Rappel désactivé');return}
+ if(t.hasAttribute('data-me')){S.me=t.value;save();return}
+ if(t.hasAttribute('data-mft')){V.mf.t=t.value;render();return}
+ if(t.hasAttribute('data-summ')){S.summ=t.checked;save();return}
+ if(t.hasAttribute('data-name')){S.name=t.value.trim().slice(0,40);save();render();toast('Nom mis à jour');return}
+ if(t.hasAttribute('data-tfa')){S.tfa=t.checked;save();toast(t.checked?'Double authentification activée':'Double authentification désactivée')}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;searchRes()}});
+document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();const ta=e.target.querySelector('textarea');const q=ta.value.trim();if(q){ta.value='';ask(q)}return}
+ if(e.target.id==='invf'){e.preventDefault();const n=new FormData(e.target).get('n').trim();if(n){S.team.push({n,r:'Invitation envoyée à l’instant',s:'wait'});save();V.inv=false;render();toast('Invitation envoyée')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.closest('#askf')){e.preventDefault();e.target.closest('form').requestSubmit();return}if(e.key==='Escape'&&$('#layer').innerHTML)$('#layer').innerHTML=''});
+render();
+}
+</script>
+</body>
+</html>

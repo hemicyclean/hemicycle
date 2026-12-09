@@ -1,0 +1,67 @@
+// Test de la collecte sur un petit jeu de données au format de l'open data de l'Assemblée.
+// Utilisation : node collecte/test/test.mjs
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hemi-'));
+const w = (rel, obj) => { const p = path.join(dir, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(obj)); };
+
+// Organes (format « un fichier par organe »)
+w('amo/json/organe/PO1.json', { organe: { uid: 'PO1', codeType: 'ASSEMBLEE', libelle: 'Assemblée nationale', viMoDe: { dateFin: null } } });
+w('amo/json/organe/PO2.json', { organe: { uid: 'PO2', codeType: 'GP', libelle: 'Groupe Exemple', libelleAbrev: 'EX', couleurAssociee: '#123456', viMoDe: { dateFin: null } } });
+w('amo/json/organe/PO3.json', { organe: { uid: 'PO3', codeType: 'COMPER', libelle: 'Commission des lois constitutionnelles', viMoDe: { dateFin: null } } });
+// Acteur avec mandats (dont un seul objet au lieu d'une liste, comme souvent dans l'open data)
+w('amo/json/acteur/PA1.json', { acteur: { uid: { '#text': 'PA1' }, etatCivil: { ident: { civ: 'Mme', prenom: 'Anne', nom: 'Exemple' } }, mandats: { mandat: [
+  { typeOrgane: 'ASSEMBLEE', dateFin: null, organes: { organeRef: 'PO1' }, election: { lieu: { departement: 'Gironde', numCirco: '3' } }, collaborateurs: { collaborateur: { prenom: 'Paul', nom: 'Aide' } } },
+  { typeOrgane: 'GP', dateFin: null, organes: { organeRef: 'PO2' } },
+  { typeOrgane: 'COMPER', dateFin: null, organes: { organeRef: 'PO3' } },
+] } } });
+// Dossier législatif en séance (format « export » avec une liste)
+w('dossiers/json/export.json', { export: { dossiersLegislatifs: { dossier: [{ dossierParlementaire: { uid: 'DLR1', titreDossier: { titre: 'encadrement des loyers' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' },
+  actesLegislatifs: { acteLegislatif: { codeActe: 'AN1', dateActe: '2026-10-14T00:00:00+02:00', actesLegislatifs: { acteLegislatif: [
+    { codeActe: 'AN1-DEPOT', dateActe: '2026-10-14T00:00:00+02:00' },
+    { codeActe: 'AN1-COM', dateActe: '2026-11-20T00:00:00+01:00', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-COM-FOND-SAISIE', organeRef: 'PO3', dateActe: '2026-11-20T00:00:00+01:00' }, { codeActe: 'AN1-COM-FOND-RAPPORT', dateActe: '2026-11-26T00:00:00+01:00' }] } },
+    { codeActe: 'AN1-DEBATS', dateActe: '2026-12-08T00:00:00+01:00', actesLegislatifs: { acteLegislatif: { codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-08T00:00:00+01:00' } } },
+  ] } } } } }] } } });
+// Réunions
+w('agenda/json/reunion/RU1.json', { reunion: { uid: 'RU1', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-09T21:30:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' }, captationVideo: 'true',
+  ODJ: { resumeODJ: { item: 'suite de la discussion sur les loyers' }, pointsODJ: { pointODJ: { objet: 'Loyers', dossiersLegislatifsRefs: { dossierRef: 'DLR1' } } } } } });
+w('agenda/json/reunion/RU2.json', { reunion: { uid: 'RU2', timeStampDebut: '2026-12-10T09:30:00.000+01:00', organeReuniRef: 'PO3', cycleDeVie: { etat: 'Annulé' } } });
+// Scrutin
+w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { dossierLegislatif: { dossierRef: 'DLR1' } },
+  syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour' } } } } } } });
+
+const out = process.env.TEST_OUT ?? path.join(dir, 'out.json');
+execFileSync(process.execPath, [path.join(import.meta.dirname, '..', 'build.mjs'), dir, out], { env: { ...process.env, HEMICYCLE_TEST: '1', HEMICYCLE_NOW: '2026-12-09T14:27:00Z' }, stdio: 'inherit' });
+const d = JSON.parse(fs.readFileSync(out, 'utf8'));
+
+assert.equal(d.aujourdhui, '2026-12-09');
+assert.equal(d.maintenant, '15h27');
+assert.deepEqual(d.groupes.map((g) => [g.id, g.couleur]), [['PO2', '#123456']]);
+assert.equal(d.deputes.length, 1);
+assert.equal(d.deputes[0].nom, 'Anne Exemple');
+assert.equal(d.deputes[0].circonscription, 'Gironde, 3e circ.');
+assert.deepEqual(d.deputes[0].collaborateurs, ['Paul Aide']);
+assert.equal(d.deputes[0].groupe, 'PO2');
+assert.equal(d.textes.length, 1);
+assert.equal(d.textes[0].titre, 'Encadrement des loyers');
+assert.equal(d.textes[0].type, 'Proposition de loi');
+assert.equal(d.textes[0].etape, 2);
+assert.equal(d.textes[0].statut, 'En séance');
+assert.equal(d.textes[0].commission, 'PO3');
+assert.deepEqual(d.textes[0].dates, ['14 oct.', '20 nov.', '8 déc.']);
+assert.deepEqual(d.textes[0].positions.PO2[0], 'Pour');
+assert.equal(d.agenda.length, 1, 'la réunion annulée est écartée');
+assert.equal(d.agenda[0].organe, 'seance');
+assert.equal(d.agenda[0].heure, '21h30');
+assert.equal(d.agenda[0].texte, 'DLR1');
+assert.equal(d.agenda[0].video, true);
+assert.equal(d.agenda[0].objet, 'Suite de la discussion sur les loyers');
+assert.deepEqual(d.scrutins[0].decompte, [148, 121, 9]);
+assert.equal(d.scrutins[0].resultat, 'Adopté');
+assert.ok(d.fil.some((f) => f.type === 'vote'));
+assert.ok(!d.fil.some((f) => f.type === 'seance'), 'une séance pas encore commencée n’est pas un flash');
+console.log('Tous les tests de la collecte passent.');

@@ -1,0 +1,204 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useData } from '@/data/store';
+import { F, HEMI, useTheme } from '@/theme';
+
+/* ---------- Logo : l'hémicycle en points ---------- */
+export function Logo({ size = 34 }: { size?: number }) {
+  const c = useTheme();
+  const dots: ReactNode[] = [];
+  ([[5, 9], [7, 14], [9, 19]] as const).forEach(([n, r], k) => {
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1 - i / (n - 1));
+      dots.push(<Circle key={`${k}-${i}`} cx={24 + r * Math.cos(a)} cy={25 - r * Math.sin(a)} r={2.4} fill={HEMI[Math.min(5, Math.floor((i / n) * 6))]} />);
+    }
+  });
+  return (
+    <Svg width={size} height={Math.round(size * 0.62)} viewBox="2 3 44 27">
+      {dots}
+      <Rect x={18} y={25} width={12} height={3} rx={1.5} fill={c.ink} opacity={0.85} />
+    </Svg>
+  );
+}
+
+/* ---------- Icônes au trait ---------- */
+const ICONS: Record<string, string> = {
+  back: 'M15 18l-6-6 6-6', next: 'M9 6l6 6-6 6', home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', mark: 'M6 3h12v18l-6-4-6 4z', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z',
+  play: 'M7 4l13 8-13 8z', check: 'M5 12l5 5L20 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', doc: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
+};
+export function Icon({ name, size = 20, color, width = 1.9 }: { name: keyof typeof ICONS | string; size?: number; color?: string; width?: number }) {
+  const c = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? c.ink} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={ICONS[name]} />
+    </Svg>
+  );
+}
+
+/* ---------- Typographie ---------- */
+type TP = { children: ReactNode; style?: StyleProp<TextStyle>; color?: string; numberOfLines?: number };
+export function Title({ children, style, size = 32 }: TP & { size?: number }) {
+  const c = useTheme();
+  return <Text accessibilityRole="header" style={[{ fontFamily: F.serifX, fontSize: size, lineHeight: size * 1.08, color: c.ink, letterSpacing: -0.4 }, style]}>{children}</Text>;
+}
+export function Kicker({ children, color, style }: TP) {
+  const c = useTheme();
+  return <Text style={[{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: color ?? c.acc }, style]}>{children}</Text>;
+}
+export function H2({ children, right }: { children: ReactNode; right?: ReactNode }) {
+  const c = useTheme();
+  return (
+    <View style={s.rowBetween}>
+      <Text accessibilityRole="header" style={{ fontFamily: F.ui8, fontSize: 20, color: c.ink, letterSpacing: -0.2, flexShrink: 1 }}>{children}</Text>
+      {right}
+    </View>
+  );
+}
+export function T1({ children, style, numberOfLines }: TP) {
+  const c = useTheme();
+  return <Text numberOfLines={numberOfLines} style={[{ fontFamily: F.ui7, fontSize: 16, lineHeight: 21, color: c.ink }, style]}>{children}</Text>;
+}
+export function T2({ children, style, color }: TP) {
+  const c = useTheme();
+  return <Text style={[{ fontFamily: F.ui, fontSize: 14, lineHeight: 20, color: color ?? c.ink2 }, style]}>{children}</Text>;
+}
+export function T3({ children, style, color }: TP) {
+  const c = useTheme();
+  return <Text style={[{ fontFamily: F.ui6, fontSize: 13, color: color ?? c.mut }, style]}>{children}</Text>;
+}
+
+/* ---------- Blocs ---------- */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  return <View style={[{ backgroundColor: c.card, borderColor: c.line, borderWidth: 1, borderRadius: 18, overflow: 'hidden' }, s.shadow, style]}>{children}</View>;
+}
+export function Row({ children, onPress, last, style, label }: { children: ReactNode; onPress?: () => void; last?: boolean; style?: StyleProp<ViewStyle>; label?: string }) {
+  const c = useTheme();
+  const base: StyleProp<ViewStyle> = [{ paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center', borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line2 }, style];
+  if (!onPress) return <View style={base}>{children}</View>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [base, pressed && { backgroundColor: c.soft }]}>{children}</Pressable>;
+}
+export function Grow({ children, gap = 3 }: { children: ReactNode; gap?: number }) {
+  return <View style={{ flex: 1, gap }}>{children}</View>;
+}
+export function Section({ children, gap = 12 }: { children: ReactNode; gap?: number }) {
+  return <View style={{ gap }}>{children}</View>;
+}
+
+const TONES = (c: ReturnType<typeof useTheme>): Record<string, [string, string]> => ({
+  live: [c.liveBg, c.live], com: [c.accBg, c.acc], senat: [c.soft, c.ink], done: [c.okBg, c.ok], pour: [c.okBg, c.ok],
+  contre: [c.liveBg, c.live], part: [c.warnBg, c.warn], neutral: [c.soft, c.ink2],
+});
+export const toneDe = (txt: string) => ({ Pour: 'pour', Contre: 'contre', 'Partagé': 'part', Abstention: 'part', 'Adopté': 'done', 'Rejeté': 'contre', 'En cours': 'com', 'Adopté avec modifications': 'done', Ouvert: 'done', Clos: 'neutral' } as Record<string, string>)[txt] ?? 'neutral';
+export function Pill({ children, tone }: { children: string; tone?: string }) {
+  const c = useTheme();
+  const [bg, fg] = TONES(c)[tone ?? toneDe(children)] ?? TONES(c).neutral;
+  return <View style={{ backgroundColor: bg, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7, alignSelf: 'flex-start' }}><Text style={{ fontFamily: F.ui8, fontSize: 12, color: fg }}>{children}</Text></View>;
+}
+export function Chip({ children, selected, onPress }: { children: string; selected?: boolean; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
+      style={{ minHeight: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, justifyContent: 'center', borderColor: selected ? c.ink : c.line, backgroundColor: selected ? c.ink : c.card }}>
+      <Text style={{ fontFamily: F.ui7, fontSize: 14, color: selected ? c.bg : c.ink2 }}>{children}</Text>
+    </Pressable>
+  );
+}
+export function Button({ children, onPress, ghost, small, icon }: { children: string; onPress: () => void; ghost?: boolean; small?: boolean; icon?: string }) {
+  const c = useTheme();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress}
+      style={({ pressed }) => [{ minHeight: small ? 40 : 50, borderRadius: 25, paddingHorizontal: small ? 15 : 20, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: ghost ? c.card : c.acc, borderWidth: ghost ? 2 : 0, borderColor: c.acc, opacity: pressed ? 0.85 : 1 }]}>
+      {icon ? <Icon name={icon} size={16} color={ghost ? c.acc : c.onAcc} width={2.2} /> : null}
+      <Text style={{ fontFamily: F.ui8, fontSize: small ? 14 : 16, color: ghost ? c.acc : c.onAcc }}>{children}</Text>
+    </Pressable>
+  );
+}
+export function Stat({ value, label, color, onPress }: { value: string | number; label: string; color: string; onPress?: () => void }) {
+  const c = useTheme();
+  const body = (
+    <View style={{ flex: 1, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: color + '4D', backgroundColor: color + '1A', gap: 2 }}>
+      <Text style={{ fontFamily: F.ui8, fontSize: 30, color, letterSpacing: -0.5 }} adjustsFontSizeToFit numberOfLines={1}>{value}</Text>
+      <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.ink2 }}>{label}</Text>
+    </View>
+  );
+  return onPress ? <Pressable accessibilityRole="button" onPress={onPress} style={{ flex: 1 }}>{body}</Pressable> : <View style={{ flex: 1 }}>{body}</View>;
+}
+export function VoteBar({ n }: { n: [number, number, number] }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: 8 }} accessible accessibilityLabel={`${n[0]} pour, ${n[1]} contre, ${n[2]} abstentions`}>
+      <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 }}>
+        <View style={{ flex: n[0], backgroundColor: c.ok }} /><View style={{ flex: n[1], backgroundColor: c.live }} /><View style={{ flex: Math.max(n[2], 1), backgroundColor: c.mut }} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 14 }}>
+        <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.ok }}>{n[0]} pour</Text>
+        <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.live }}>{n[1]} contre</Text>
+        <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.ink2 }}>{n[2]} abst.</Text>
+      </View>
+    </View>
+  );
+}
+export function Dot({ color, size = 9 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
+/** Source officielle et heure de dernière actualisation : affichées sur chaque écran de données. */
+export function SourceLine({ jeu }: { jeu: string }) {
+  const c = useTheme();
+  const { data } = useData();
+  const src = data.sources[jeu];
+  if (!src) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+      <Icon name="shield" size={14} color={c.mut} />
+      <Text style={{ flex: 1, fontFamily: F.ui6, fontSize: 12, lineHeight: 17, color: c.mut }}>
+        Source : <Text style={{ color: c.ink2 }}>Assemblée nationale</Text> · {src.jeu} · actualisé aujourd’hui à {src.actualise}{data.demo ? ' · données de démonstration' : ''}
+      </Text>
+    </View>
+  );
+}
+
+/* ---------- Écran : barre du haut, défilement, retour ---------- */
+export function Screen({ children, back, right }: { children: ReactNode; back?: boolean; right?: ReactNode }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const { data } = useData();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: c.bg, borderBottomWidth: 1, borderBottomColor: c.line }}>
+        <View style={{ flexDirection: 'row', height: 5 }}>{HEMI.map((h) => <View key={h} style={{ flex: 1, backgroundColor: h }} />)}</View>
+        <View style={[s.rowBetween, { paddingHorizontal: 14, paddingVertical: 8 }]}>
+          <Pressable accessibilityRole="link" accessibilityLabel="Hémicycle, accueil" onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+            <Logo />
+            <Text style={{ fontFamily: F.serifX, fontSize: 21, color: c.ink, letterSpacing: -0.4 }}>Hémicycle</Text>
+          </Pressable>
+          {data.demo ? <Pill tone="neutral">Démo</Pill> : null}
+        </View>
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+        {back ? (
+          <View style={s.rowBetween}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))}
+              style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="back" />
+            </Pressable>
+            {right}
+          </View>
+        ) : null}
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+export const s = StyleSheet.create({
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  shadow: { boxShadow: '0 10px 24px -18px rgba(0,0,0,0.3)' },
+});
