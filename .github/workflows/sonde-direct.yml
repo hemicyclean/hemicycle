@@ -8,19 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: API eLiasse et résultats du jour
+      - name: Examens et scrutins du jour
         run: |
           mkdir -p sonde && cd sonde
-          curl -s https://eliasse.assemblee-nationale.fr/ -o front.html; grep -o 'src="[^"]*\.js"' front.html | head
-          for js in $(grep -o 'src="[^"]*\.js"' front.html | sed 's/src="//;s/"//'); do case $js in http*) u=$js;; /*) u=https://eliasse.assemblee-nationale.fr$js;; *) u=https://eliasse.assemblee-nationale.fr/$js;; esac; curl -s "$u" >> bundle.js; done
-          wc -c bundle.js; grep -oE '"[^"]{0,40}(amendements|examens|textes|derouleur|discussion|sort)[^"]{0,60}"|`[^`]{0,120}(amendements|examens)[^`]{0,80}`' bundle.js | sort -u | head -80
           A=https://eliasse.assemblee-nationale.fr/api-eliasse
-          E=$(curl -s "$A/prochainadiscuter" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.uidOrgane==="PO838901");console.log(p.uidTexte+" "+p.uidExamen+" "+p.uidAmendement)})')
-          set -- $E; echo "courant $E"
-          for c in "textes/$1/examens/$2/amendements" "examens/$2/amendements" "textes/$1/examens/$2/amendements?page=0&size=50" "textes/$1/examens/$2/amendements/$3/with_neighbors" "examens/$2/derouleur" "examens/$2/discussion" "textes/$1/examens/$2/amendements/discussion" "examens/$2"; do curl -s -o r.json -w "%{http_code} $c\n" "$A/$c"; head -c 700 r.json; echo; done
-          curl -s -o derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json
-          node -e 'const s=JSON.stringify(require("./derouleur.json")); for (const m of s.matchAll(/.{120}(adopt|rejet|Vote sur l.ensemble|sort).{160}/gi)) console.log(m[0]); ' | head -30
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html; grep -oE 'scrutins/[0-9]+' scr.html | head -5; grep -oE '(adopt|rejet)[^<]{0,40}' scr.html | head -10
+          curl -s "$A/examens" -o examens2.json
+          node -e 'const e=require("./examens2.json"); for (const x of e.filter(x=>x.organeRef==="PO838901")) console.log(x.statut, "|", x.texte.bibard, x.texte.libelle.slice(0,70), "|", Object.keys(x).join(","))'
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html
+          node -e 'const s=require("fs").readFileSync("scr.html","utf8"); const i=s.indexOf("scrutins/10396"); console.log(s.slice(i-1500,i+3500).replace(/\s+/g," "))'
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
