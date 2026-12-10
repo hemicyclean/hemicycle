@@ -8,17 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Résultats du soir
+      - name: Compte rendu du jour
         run: |
           mkdir -p sonde && cd sonde
-          curl -s -o derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json
-          node -e '
-            const d=require("./derouleur.json").racine; const L=(x)=>x==null?[]:Array.isArray(x)?x:[x];
-            for (const p of L(d.contenu.phase)) { const lignes=L(p.ligne); console.log("PHASE",p.phase_type,"|",(p.phase_libelle||"").slice(0,60),"|",lignes.length);
-              for (const l of lignes) if (!/ADT|ARTICLE/.test(l.ligne_type)) console.log("   ",l.ligne_type,"|",JSON.stringify(l).slice(0,260)); }
-          ' | head -150
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html
-          node -e 'const s=require("fs").readFileSync("scr.html","utf8"); for (const b of s.split(/data-id="VTANR5L17V/).slice(1,12)) { const t=b.slice(0,3000).replace(/<[^>]+>/g," ").replace(/\s+/g," "); console.log(t.slice(0,260)); }'
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance -o cr.html; wc -c cr.html
+          grep -oE 'href="[^"]*comptes-rendus/seance/[^"]*"' cr.html | sort -u | head -15
+          for u in $(grep -oE '/dyn/17/comptes-rendus/seance/[^"#]*' cr.html | sort -u | head -4); do echo "== $u"; curl -sL -A 'Mozilla/5.0' "https://www.assemblee-nationale.fr$u" -o p.html; grep -oE '<title>[^<]*' p.html | head -1; sed 's/<[^>]*>/ /g' p.html | tr -s ' ' | grep -oiE ".{0,140}(est adopt|sont adopt|n.est pas adopt|est rejet).{0,40}" | grep -iv amendement | head -12; done
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
