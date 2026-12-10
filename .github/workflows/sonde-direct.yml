@@ -8,21 +8,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Collaborateurs et questions XIV
+      - name: Retrait du texte forêt (eLiasse)
         run: |
           mkdir -p sonde && cd sonde
-          R=https://data.assemblee-nationale.fr/static/openData/repository
-          for u in 14/questions/questions_ecrites/Questions_ecrites_XIV.json.zip 17/questions/questions_ecrites/Questions_ecrites.json.zip; do echo "$(curl -sIL -o /dev/null -w '%{http_code}' $R/$u) $u"; done
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/deputes/PA793218 -o dep.html
+          E=https://eliasse.assemblee-nationale.fr/api-eliasse
+          curl -s "$E/examens" -o examens.json
           python3 - <<'PY'
-          import re
-          h=open('dep.html',encoding='utf-8').read()
-          i=h.find('Collaborateurs')
-          while i!=-1:
-              print('----', i); print(h[max(0,i-300):i+1500]); i=h.find('Collaborateurs', i+1)
-              if i>0 and i> 0 and h.count('Collaborateurs')>4: break
+          import json, urllib.request, collections
+          ex = json.load(open('examens.json'))
+          ex = ex if isinstance(ex, list) else ex.get('examens', ex)
+          print(type(ex), len(ex))
+          for e in ex:
+              lib = json.dumps(e, ensure_ascii=False)
+              if any(k in lib for k in ['forêt', 'censure constructive', 'ArcelorMittal', 'rénovation énergétique']):
+                  print('EXAMEN', json.dumps(e, ensure_ascii=False)[:600])
+                  try:
+                      d = json.load(urllib.request.urlopen(f"https://eliasse.assemblee-nationale.fr/api-eliasse/examens/{e['uid']}/derouleur"))
+                      am = [a for p in d.get('places', []) for a in p.get('amendements', [])]
+                      print('  sorts', collections.Counter(a.get('sort') for a in am))
+                      print('  cles derouleur', list(d.keys()), json.dumps({k: v for k, v in d.items() if k != 'places'}, ensure_ascii=False)[:800])
+                      print('  premier amdt', json.dumps(am[0], ensure_ascii=False)[:500] if am else None)
+                      print('  dernier place', json.dumps(d.get('places', [])[-1], ensure_ascii=False)[:600] if d.get('places') else None)
+                  except Exception as x: print('  erreur', x)
           PY
-          curl -s https://data.assemblee-nationale.fr/ | grep -oiE '.{0,100}collaborat.{0,100}' | head
+          curl -s https://www.assemblee-nationale.fr/local/derouleur/derouleur.json | head -c 3000; echo
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
