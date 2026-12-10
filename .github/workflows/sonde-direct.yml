@@ -8,12 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Jeux de données codes postaux et circonscriptions
+      - name: Table code postal -> circonscription
         run: |
           mkdir -p sonde && cd sonde
-          for q in "circonscriptions+legislatives+communes+cantons" "base+officielle+codes+postaux" "circonscriptions+législatives+correspondance"; do
-            curl -s "https://www.data.gouv.fr/api/1/datasets/?q=$q&page_size=4" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const d of JSON.parse(s).data){console.log("##",d.title,"|",d.organization?.name);for(const r of d.resources.slice(0,6))console.log("   ",r.format,r.title,"|",r.url)}})'
-          done
+          pip install -q openpyxl
+          curl -sfL -o cp.csv https://data.laposte.fr/data-fair/api/v1/datasets/laposte-hexasmal/raw; head -2 cp.csv
+          curl -sfL -o circo.xlsx "https://static.data.gouv.fr/resources/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/20170411-141128/Table_de_correspondance_circo_legislatives2017-1.xlsx"
+          python3 ../depot/collecte/outils/cp-circo.py cp.csv circo.xlsx cp-circo.json
+          rm -f cp.csv circo.xlsx; ls -la cp-circo.json; head -c 300 cp-circo.json
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
