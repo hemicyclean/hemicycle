@@ -100,6 +100,13 @@ export default function FicheTexte() {
             <Kicker color={q.certitude === 'confirme' ? c.acc : q.certitude === 'previsionnel' ? '#B9770E' : c.mut}>{{ confirme: 'Confirmé par l’ordre du jour', previsionnel: 'Prévisionnel', inconnu: 'Pas encore annoncé', acquis: 'Acquis' }[q.certitude]}</Kicker>
             {q.etape ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink2 }}>{`Étape en cours : ${q.etape}`}</Text> : null}
             <Text style={{ fontFamily: F.serifX, fontSize: 22, lineHeight: 26, color: c.ink }}>{q.titre}</Text>
+            {q.estimation && q.certitude !== 'confirme' || (q.estimation && q.estimation.date !== q.quand?.date) ? (
+              <View style={{ backgroundColor: c.soft, borderRadius: 12, padding: 10, gap: 2 }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.6, color: c.mut, textTransform: 'uppercase' }}>Estimation du vote en séance</Text>
+                <Text style={{ fontFamily: F.ui8, fontSize: 16, color: c.ink }}>{new Date(q.estimation!.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+                <T3>{q.estimation!.texte}</T3>
+              </View>
+            ) : null}
             <T2 style={{ color: c.ink }}>{q.detail}</T2>
             {q.nature || q.institution ? <T3>{[q.nature, q.institution].filter(Boolean).join(' · ')}</T3> : null}
             {q.reunion && !(q.calendrier && q.calendrier.length > 1) ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir la réunion →</Text> : null}
@@ -245,6 +252,7 @@ export default function FicheTexte() {
 
 function EtapeFrise({ e, derniere, onPress }: { e: Etape; derniere: boolean; onPress: () => void }) {
   const c = useTheme();
+  const { data } = useData();
   const couleur = e.etat === 'faite' ? c.ok : e.etat === 'actuelle' ? c.live : e.etat === 'confirmee' ? c.acc : c.mut;
   const plein = e.etat === 'faite' || e.etat === 'actuelle';
   return (
@@ -258,10 +266,11 @@ function EtapeFrise({ e, derniere, onPress }: { e: Etape; derniere: boolean; onP
       <View style={{ flex: 1, paddingBottom: 12, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {e.lieu ? <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: COULEUR_LIEU[e.lieu] + '22' }}><Text style={{ fontFamily: F.ui8, fontSize: 10, color: lisible(COULEUR_LIEU[e.lieu], c) }}>{{ AN: 'ASSEMBLÉE', SN: 'SÉNAT', CMP: 'CMP', CC: 'CONSEIL CONST.', JO: 'JOURNAL OFFICIEL', '': '' }[e.lieu]}</Text></View> : null}
-          {e.etat === 'actuelle' ? <Text style={{ fontFamily: F.ui8, fontSize: 11, color: c.live }}>EN COURS</Text> : null}
+          {e.etat === 'actuelle' ? <Text style={{ fontFamily: F.ui8, fontSize: 11, color: c.live }}>{e.sousEtat ? `EN COURS · ${e.sousEtat.toUpperCase()}` : 'EN COURS'}</Text> : null}
         </View>
         <Text style={{ fontFamily: e.etat === 'eventuelle' ? F.ui6 : F.ui8, fontSize: 15, color: e.etat === 'eventuelle' ? c.ink2 : c.ink }}>{e.titre}</Text>
-        <T3>{e.debut ? (e.fin && e.fin !== e.debut ? `du ${fr(e.debut)} au ${fr(e.fin)}` : (e.etat === 'confirmee' ? 'annoncée le ' : 'le ') + fr(e.debut)) : e.etat === 'eventuelle' ? 'si la procédure le prévoit' : ''}</T3>
+        <T3>{e.debut ? (e.fin && e.fin !== e.debut ? `du ${fr(e.debut)} au ${fr(e.fin)}` : (e.etat === 'confirmee' ? 'annoncée le ' : e.etat === 'actuelle' ? 'depuis le ' : 'le ') + fr(e.debut)) : e.etat === 'eventuelle' ? 'si la procédure le prévoit' : ''}</T3>
+        {e.etat === 'actuelle' && e.reunion ? <T3 color={c.acc}>{`Prochaine réunion : ${fr(e.reunion.date)} à ${e.reunion.heure} · ${e.reunion.organe === 'seance' ? 'séance publique' : data.organes[e.reunion.organe]?.court ?? 'commission'}`}</T3> : null}
       </View>
     </Pressable>
   );

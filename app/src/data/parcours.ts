@@ -12,6 +12,8 @@ export interface Etape {
   actes: { date: string; libelle: string; statut?: string }[];
   notion?: string; explication: string; ensuite?: string;
   reunion?: Reunion;
+  /** Pour l'étape en cours : où se trouve le texte (« En commission des finances », « En séance publique »). */
+  sousEtat?: string;
 }
 
 const LECTURES: Record<string, [string, Etape['lieu'], string, string]> = {
@@ -55,20 +57,31 @@ export function etapesDuTexte(t: Texte, data: Donnees): Etape[] {
   const aujourdhui = data.aujourdhui;
   const nn = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const titreN = nn(t.titre);
-  const prochaine = data.agenda.find((e) => e.date >= aujourdhui && e.etat !== 'annulee' && ((e.textes ?? [e.texte]).includes(t.id) || (titreN.length > 25 && [e.objet, ...(e.points ?? [])].some((p) => nn(p).includes(titreN)))));
+  const prochaine = data.agenda.find((e) => pasEncorePassee(e, aujourdhui) && e.etat !== 'annulee' && ((e.textes ?? [e.texte]).includes(t.id) || (titreN.length > 25 && [e.objet, ...(e.points ?? [])].some((p) => nn(p).includes(titreN)))));
   const dernier = ordre[ordre.length - 1];
+  const actuelle = etapes.find((e) => e.etat === 'actuelle');
+  if (actuelle && (actuelle.lieu === 'AN' || actuelle.lieu === 'SN')) {
+    const codes = chrono.filter((a) => prefixe(a.code) === actuelle.cle).map((a) => a.code);
+    const enSeance = codes.some((c) => /DEBATS-SEANCE/.test(c));
+    const org = prochaine && prochaine.organe !== 'seance' ? data.organes[prochaine.organe] : t.commission ? data.organes[t.commission] : undefined;
+    const comAN = org?.court ?? org?.nom;
+    actuelle.sousEtat = actuelle.lieu === 'SN' ? 'Au Sénat' : enSeance ? 'En séance publique' : codes.some((c) => /COM-FOND/.test(c)) ? `En commission${comAN ? ` (${comAN})` : ''}` : 'Déposé, en attente d’examen';
+    if (prochaine && actuelle.lieu === 'AN') actuelle.reunion = prochaine;
+  }
+  const prochaineSuite = actuelle?.reunion ? undefined : prochaine;
   const suite: [string, string, Etape['lieu'], string][] = [];
   if (adopte) { /* plus de lecture : restent le Conseil constitutionnel et la promulgation */ }
   else if (!dernier) suite.push(['Examen à l’Assemblée', 'Commission puis séance publique.', 'AN', 'lecture']);
   else if (dernier === 'AN1') suite.push(['Examen au Sénat', 'Si l’Assemblée adopte le texte, il est transmis au Sénat.', 'SN', 'navette']);
   else if (dernier === 'SN1' || dernier === 'AN2' || dernier === 'SN2') suite.push(['CMP ou nouvelle lecture', t.procedureAcceleree ? 'Procédure accélérée : une commission mixte paritaire peut être convoquée dès maintenant.' : 'Le texte continue la navette ou une CMP est convoquée.', 'CMP', 'cmp']);
   else if (dernier === 'CMP') suite.push(['Vote du texte de la CMP ou nouvelle lecture', 'Si la CMP a trouvé un accord, chaque assemblée vote son texte ; sinon, nouvelle lecture.', 'AN', 'cmp']);
-  else if (dernier === 'ANNLEC' || dernier === 'SNNLEC') suite.push(['Lecture définitive', 'Le Gouvernement peut demander à l’Assemblée de statuer définitivement.', 'AN', 'lecture']);
+  else if (dernier === 'ANNLEC') { suite.push(['Nouvelle lecture · Sénat', 'Le Sénat réexamine le texte voté par l’Assemblée en nouvelle lecture.', 'SN', 'lecture']); suite.push(['Lecture définitive · Assemblée', 'Le Gouvernement peut alors demander à l’Assemblée de statuer définitivement : c’est le vote qui adopte le texte.', 'AN', 'lecture']); }
+  else if (dernier === 'SNNLEC') suite.push(['Lecture définitive · Assemblée', 'Le Gouvernement peut demander à l’Assemblée de statuer définitivement.', 'AN', 'lecture']);
   if (!promulgue && dernier !== 'CC') suite.push(['Conseil constitutionnel (si saisi)', 'Saisine possible par 60 députés ou 60 sénateurs notamment.', 'CC', 'conseil-constitutionnel']);
   if (!promulgue) suite.push(['Promulgation', 'Dans les 15 jours suivant l’adoption définitive.', 'JO', 'promulgation']);
   suite.push(['Entrée en vigueur', 'Certaines mesures attendent des décrets d’application.', 'JO', 'promulgation']);
   suite.forEach(([titre, explication, lieu, notion], i) => {
-    etapes.push({ cle: 'suite' + i, titre, explication, lieu, notion, etat: i === 0 && prochaine && !promulgue ? 'confirmee' : 'eventuelle', actes: [], reunion: i === 0 ? prochaine : undefined, debut: i === 0 ? prochaine?.date : undefined });
+    etapes.push({ cle: 'suite' + i, titre, explication, lieu, notion, etat: i === 0 && prochaineSuite && !promulgue ? 'confirmee' : 'eventuelle', actes: [], reunion: i === 0 ? prochaineSuite : undefined, debut: i === 0 ? prochaineSuite?.date : undefined });
   });
   return etapes;
 }
@@ -79,6 +92,8 @@ export interface QuandVote {
   reunion?: Reunion;
   /** Étape de la procédure en cours, en clair (« nouvelle lecture après l'échec de la CMP »…). */
   etape?: string;
+  /** Estimation (à défaut de date officielle) du jour du vote en séance, et sur quoi elle repose. */
+  estimation?: { date: string; texte: string };
   /** Prochains rendez-vous connus du texte, dans l'ordre : commission, séance, avec leur caractère éventuel. */
   calendrier?: { date: string; heure: string; lieu: string; libelle: string; eventuel: boolean; reunion: Reunion }[];
 }
@@ -106,11 +121,25 @@ export function quandVote(t: Texte, data: Donnees, enDirect = false): QuandVote 
   const nn = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const titre = nn(t.titre);
   const pointDe = (e: Reunion) => [e.objet, ...(e.points ?? [])].find((p) => titre.length > 25 && nn(p).includes(titre)) ?? ((e.textes ?? [e.texte]).includes(t.id) ? e.objet : undefined);
-  const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && pointDe(e));
+  const futures = data.agenda.filter((e) => pasEncorePassee(e, aujourdhui) && e.etat !== 'annulee' && pointDe(e));
   // « Éventuellement », « sous réserve » : inscription conditionnelle, à ne pas présenter comme acquise.
-  const eventuel = (e: Reunion) => /[ée]ventuellement|sous r[ée]serve|soit sur le rapport|soit en nouvelle lecture/i.test(pointDe(e) ?? '');
+  const conditionnelBrut = (e: Reunion) => /[ée]ventuellement|sous r[ée]serve|soit sur le rapport|soit en nouvelle lecture/i.test(pointDe(e) ?? '');
+  // La « suite de la discussion » d'un examen lui-même éventuel reste éventuelle.
+  const premiereEventuelle = futures.find((e) => e.organe === 'seance' && conditionnelBrut(e));
+  const eventuel = (e: Reunion) => conditionnelBrut(e) || (!!premiereEventuelle && e.organe === 'seance' && /^suite/i.test(pointDe(e) ?? '') && `${e.date}${e.heure.padStart(5, '0')}` > `${premiereEventuelle.date}${premiereEventuelle.heure.padStart(5, '0')}`);
   const calendrier = futures.slice(0, 6).map((e) => ({ date: e.date, heure: e.heure, lieu: e.organe === 'seance' ? 'Séance publique' : data.organes[e.organe]?.court ?? data.organes[e.organe]?.nom ?? 'Commission', libelle: pointDe(e) ?? e.objet, eventuel: eventuel(e), reunion: e }));
-  const base = { etape, calendrier };
+  // Estimation du vote : l'ordre du jour inscrit la « suite de la discussion » jusqu'au jour prévu pour la fin
+  // de l'examen ; le vote sur l'ensemble intervient normalement à la dernière séance où le texte figure.
+  const seancesTexte = futures.filter((e) => e.organe === 'seance');
+  let estimation: QuandVote['estimation'];
+  if (seancesTexte.length) {
+    const premiere = seancesTexte[0].date;
+    const bloc = seancesTexte.filter((e) => e.date <= addJours(premiere, 7));
+    const derniere = bloc[bloc.length - 1];
+    const jours = [...new Set(bloc.map((e) => e.date))].length;
+    estimation = { date: derniere.date, texte: `Vote estimé le ${fr(derniere.date)}${jours > 1 ? `, dernière des ${jours} journées de séance où le texte est inscrit` : ', à la fin de la discussion'}${bloc.some(eventuel) ? ' (inscriptions encore « éventuelles »)' : ''}. Estimation Hémicycle : la date réelle dépend de la durée des débats${/finances|financement de la s[ée]curit[ée] sociale/i.test(t.titre) ? ' et d’un éventuel recours au 49.3' : ''}.` };
+  }
+  const base = { etape, calendrier, estimation };
   const solennel = futures.find((e) => e.organe === 'seance' && !eventuel(e) && (e.genres?.includes('vote-solennel') || (e.points ?? []).some((p) => /vote (solennel|par scrutin public sur l.ensemble)|explications de vote/i.test(p))));
   if (solennel) return { ...base, titre: `Vote solennel le ${fr(solennel.date)} à ${solennel.heure}`, detail: 'Vote de l’ensemble du texte par l’Assemblée, annoncé par l’ordre du jour officiel.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', quand: { date: solennel.date, heure: solennel.heure }, certitude: 'confirme', reunion: solennel };
   const seanceFerme = futures.find((e) => e.organe === 'seance' && !eventuel(e));
@@ -138,4 +167,12 @@ export function quandVote(t: Texte, data: Donnees, enDirect = false): QuandVote 
   return { titre: 'Aucune date de vote annoncée', detail: 'Le texte doit être inscrit à l’ordre du jour de l’Assemblée, fixé chaque semaine par la Conférence des présidents. Aucune inscription n’a été publiée à ce jour.', certitude: 'inconnu' };
 }
 
+/** Réunion à venir : un jour futur, ou aujourd'hui à une heure pas encore dépassée de plus de 3 heures. */
+function pasEncorePassee(e: Reunion, aujourdhui: string) {
+  if (e.date !== aujourdhui) return e.date > aujourdhui;
+  const p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number);
+  const [h, m] = e.heure.split('h').map((x) => Number(x || 0));
+  return h * 60 + m + 180 > p[0] * 60 + p[1];
+}
+const addJours = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const fr = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
