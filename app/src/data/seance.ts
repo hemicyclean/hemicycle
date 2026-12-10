@@ -41,16 +41,24 @@ const liste = <T,>(x: T | T[] | undefined): T[] => (x == null ? [] : Array.isArr
 const minutesDe = (h: string) => { const [a, b] = h.split('h'); return Number(a) * 60 + Number(b || 0); };
 const minuscule = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
-/** Lit la page des directs du portail vidéo : retransmissions en cours. */
+/**
+ * Lit la page des directs du portail vidéo. Pendant une retransmission, la page affiche le
+ * lecteur du direct principal (titre « mediaTitle » et lien « direct.<identifiant> ») ; les autres
+ * directs éventuels figurent dans le carrousel. Sans retransmission, ni lecteur ni lien.
+ */
 export function lireDirects(html: string): Retransmission[] {
   const out: Retransmission[] = [];
-  const re = /aria-label="Vidéo : ([^"]+)"[\s\S]{0,2000}?href="([^"]+)"/g;
+  const dec = (t: string) => t.replace(/&egrave;/g, 'è').replace(/&eacute;/g, 'é').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const ajouter = (titre: string, url: string) => {
+    const u = url.startsWith('http') ? url.replace(/^http:/, 'https:') : 'https://videos.assemblee-nationale.fr/' + url.replace(/^\//, '');
+    if (!out.some((x) => x.url === u)) out.push({ titre, url: u, seance: /s[ée]ance/i.test(titre) && !/commission/i.test(titre) });
+  };
+  const principal = html.match(/class="mediaTitle">([^<]+)</);
+  const lien = html.match(/href="((?:https?:\/\/videos\.assemblee-nationale\.fr\/)?direct\.\d+_[0-9a-f]+)"/);
+  if (principal && lien) ajouter(dec(principal[1]), lien[1]);
+  const re = /aria-label="(?:Vidéo|Direct) : ([^"]+)"[\s\S]{0,2000}?href="([^"]*(?:direct|video)\.\d+[^"]*)"/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(html))) {
-    const titre = m[1].replace(/&egrave;/g, 'è').replace(/&eacute;/g, 'é').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
-    const url = m[2].startsWith('http') ? m[2] : 'https://videos.assemblee-nationale.fr/' + m[2].replace(/^\//, '');
-    if (!out.some((x) => x.url === url)) out.push({ titre, url, seance: /s[ée]ance/i.test(titre) && !/commission/i.test(titre) });
-  }
+  while ((m = re.exec(html))) ajouter(dec(m[1]), m[2]);
   return out;
 }
 
@@ -89,7 +97,9 @@ export function statutSeance(x: Entrees): StatutSeance {
     const debut = new Date(d.jaune.jaune_date_time);
     const jourSeance = isNaN(debut.getTime()) ? '' : debut.toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
     const heureSeance = isNaN(debut.getTime()) ? '' : debut.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h').replace(/^0/, '');
-    const enCoursLigne = lignes.find((l) => l.ligne_video_highlighted === 'true' && l.phase.phase_type !== 'IS');
+    const surlignees = lignes.filter((l) => l.ligne_video_highlighted === 'true' && l.phase.phase_type !== 'IS');
+    const enCoursLigne = surlignees.filter((l) => l.ligne_type !== 'LIBRE').pop() ?? surlignees.pop();
+    const intertitre = surlignees.find((l) => l.ligne_type === 'LIBRE')?.ligne_libelle_1?.replace(/\s*:\s*$/, '');
     const programme = info.filter((l) => l.ligne_type === 'LIBRE').map((l) => l.ligne_libelle_1 ?? '').filter(Boolean);
 
     if (prochaineLignes.length) {
@@ -108,7 +118,7 @@ export function statutSeance(x: Entrees): StatutSeance {
     if (jourSeance && (jourSeance < x.maintenant.date || (jourSeance === x.maintenant.date && minutesDe(heureSeance) <= x.maintenant.minutes + 5))) {
       confirmations.push('dérouleur de séance');
       const phase = enCoursLigne?.phase ?? phases.find((p) => p.phase_type !== 'IS');
-      const enDiscussion = phase ? { texte: minuscule(phase.phase_libelle ?? ''), phase: PHASES[phase.phase_type ?? ''] ?? '', ligne: enCoursLigne?.ligne_libelle_1, bibard: enCoursLigne?.texte_bibard || undefined } : undefined;
+      const enDiscussion = phase ? { texte: minuscule(phase.phase_libelle ?? '').replace(/\s*\([^)]{2,8}\)$/, ''), phase: intertitre || PHASES[phase.phase_type ?? ''] || '', ligne: enCoursLigne?.ligne_libelle_1, bibard: enCoursLigne?.texte_bibard || undefined } : undefined;
       if (/suspendu/i.test(infoTexte)) return { ...base, etat: 'suspendue', titre: 'Séance suspendue', detail: reprise(infoTexte), enDiscussion, majDerouleur };
       if (x.eliasseEnCours) confirmations.push('eLiasse');
       return { ...base, etat: 'en-cours', titre: 'Séance en cours', detail: `Ouverte à ${heureSeance}`, enDiscussion, majDerouleur };
