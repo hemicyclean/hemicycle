@@ -98,12 +98,29 @@ export default function FicheTexte() {
         <Pressable disabled={!q.reunion} onPress={() => q.reunion?.uid && go(`/reunion/${q.reunion.uid}`)}>
           <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: q.certitude === 'confirme' ? c.acc : q.certitude === 'acquis' ? c.ok : q.certitude === 'previsionnel' ? '#E67E22' : c.line }}>
             <Kicker color={q.certitude === 'confirme' ? c.acc : q.certitude === 'previsionnel' ? '#B9770E' : c.mut}>{{ confirme: 'Confirmé par l’ordre du jour', previsionnel: 'Prévisionnel', inconnu: 'Pas encore annoncé', acquis: 'Acquis' }[q.certitude]}</Kicker>
+            {q.etape ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink2 }}>{`Étape en cours : ${q.etape}`}</Text> : null}
             <Text style={{ fontFamily: F.serifX, fontSize: 22, lineHeight: 26, color: c.ink }}>{q.titre}</Text>
             <T2 style={{ color: c.ink }}>{q.detail}</T2>
             {q.nature || q.institution ? <T3>{[q.nature, q.institution].filter(Boolean).join(' · ')}</T3> : null}
-            {q.reunion ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir la réunion →</Text> : null}
+            {q.reunion && !(q.calendrier && q.calendrier.length > 1) ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir la réunion →</Text> : null}
           </Card>
         </Pressable>
+        {q.calendrier && q.calendrier.length > 1 ? (
+          <Card>
+            {q.calendrier.map((r, i) => (
+              <Pressable key={r.reunion.uid ?? i} accessibilityRole="link" onPress={() => go(`/reunion/${r.reunion.uid}`)} style={{ flexDirection: 'row', gap: 12, padding: 13, borderTopWidth: i ? 1 : 0, borderTopColor: c.line2 }}>
+                <View style={{ width: 86 }}>
+                  <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.ink, textTransform: 'capitalize' }}>{new Date(r.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
+                  <T3>{r.heure}</T3>
+                </View>
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Text style={{ fontFamily: F.ui8, fontSize: 13, color: r.lieu === 'Séance publique' ? lisible('#C0392B', c) : c.acc }}>{`${r.lieu}${r.eventuel ? ' · éventuellement' : ''}`}</Text>
+                  <T2 numberOfLines={3}>{r.libelle}</T2>
+                </View>
+              </Pressable>
+            ))}
+          </Card>
+        ) : null}
         {estT && estT.etat !== 'fini' ? (
           <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: c.live }}>
             <Kicker color={c.live}>{estT.etat === 'encours' ? 'En discussion · estimation' : 'Aujourd’hui · estimation'}</Kicker>

@@ -77,6 +77,10 @@ export interface QuandVote {
   titre: string; detail: string; nature?: string; institution?: string;
   quand?: { date: string; heure: string }; certitude: 'confirme' | 'previsionnel' | 'inconnu' | 'acquis';
   reunion?: Reunion;
+  /** Étape de la procédure en cours, en clair (« nouvelle lecture après l'échec de la CMP »…). */
+  etape?: string;
+  /** Prochains rendez-vous connus du texte, dans l'ordre : commission, séance, avec leur caractère éventuel. */
+  calendrier?: { date: string; heure: string; lieu: string; libelle: string; eventuel: boolean; reunion: Reunion }[];
 }
 
 /** « Quand sera-t-il voté ? » : prochaine étape, date, nature du vote et institution, ou raison de l'absence de date. */
@@ -88,23 +92,49 @@ export function quandVote(t: Texte, data: Donnees, enDirect = false): QuandVote 
   if (adoptionDef) return { titre: 'Texte définitivement adopté', detail: `Adoption définitive le ${fr(adoptionDef)}. Prochaines étapes : éventuel Conseil constitutionnel, puis promulgation dans les 15 jours.`, certitude: 'acquis' };
   if (enDirect) return { titre: 'En cours d’examen en séance', detail: 'Le texte est examiné article par article en ce moment. La date du vote sur l’ensemble dépendra de l’avancement des débats.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', certitude: 'previsionnel' };
   const aujourdhui = data.aujourdhui;
+  // Où en est la procédure ? (dernier acte significatif de la chronologie officielle)
+  const decCmp = [...chrono].reverse().find((a) => a.code === 'CMP-DEC');
+  const cmpEchec = !!decCmp && /d[ée]saccord|[ée]chec/i.test(decCmp.statut ?? '');
+  const derniers = chrono.map((a) => a.code);
+  const nl = derniers.some((c) => /^ANNLEC/.test(c)) && !derniers.some((c) => /^SNNLEC|^ANLDEF/.test(c));
+  const etape = derniers.some((c) => /^ANLDEF/.test(c)) ? 'Lecture définitive : l’Assemblée a le dernier mot'
+    : derniers.some((c) => /^SNNLEC/.test(c)) ? 'Nouvelle lecture au Sénat, puis lecture définitive à l’Assemblée'
+    : nl || cmpEchec ? `Nouvelle lecture à l’Assemblée${decCmp ? `, après l’échec de la commission mixte paritaire le ${fr(decCmp.date)}` : ''}`
+    : decCmp ? `Accord en commission mixte paritaire le ${fr(decCmp.date)} : chaque assemblée vote le texte commun` : undefined;
   // Réunions liées au texte : par référence officielle, ou par son titre dans l'ordre du jour
   // (l'Assemblée inscrit parfois un texte avant que la référence ne soit publiée).
   const nn = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const titre = nn(t.titre);
-  const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && ((e.textes ?? [e.texte]).includes(t.id) || (titre.length > 25 && [e.objet, ...(e.points ?? [])].some((p) => nn(p).includes(titre)))));
-  const solennel = futures.find((e) => e.organe === 'seance' && (e.genres?.includes('vote-solennel') || (e.points ?? []).some((p) => /vote (solennel|par scrutin public sur l.ensemble)|explications de vote/i.test(p))));
-  if (solennel) return { titre: `Vote solennel le ${fr(solennel.date)} à ${solennel.heure}`, detail: 'Vote de l’ensemble du texte par l’Assemblée, annoncé par l’ordre du jour officiel.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', quand: { date: solennel.date, heure: solennel.heure }, certitude: 'confirme', reunion: solennel };
-  const seance = futures.find((e) => e.organe === 'seance');
+  const pointDe = (e: Reunion) => [e.objet, ...(e.points ?? [])].find((p) => titre.length > 25 && nn(p).includes(titre)) ?? ((e.textes ?? [e.texte]).includes(t.id) ? e.objet : undefined);
+  const futures = data.agenda.filter((e) => e.date >= aujourdhui && e.etat !== 'annulee' && pointDe(e));
+  // « Éventuellement », « sous réserve » : inscription conditionnelle, à ne pas présenter comme acquise.
+  const eventuel = (e: Reunion) => /[ée]ventuellement|sous r[ée]serve|soit sur le rapport|soit en nouvelle lecture/i.test(pointDe(e) ?? '');
+  const calendrier = futures.slice(0, 6).map((e) => ({ date: e.date, heure: e.heure, lieu: e.organe === 'seance' ? 'Séance publique' : data.organes[e.organe]?.court ?? data.organes[e.organe]?.nom ?? 'Commission', libelle: pointDe(e) ?? e.objet, eventuel: eventuel(e), reunion: e }));
+  const base = { etape, calendrier };
+  const solennel = futures.find((e) => e.organe === 'seance' && !eventuel(e) && (e.genres?.includes('vote-solennel') || (e.points ?? []).some((p) => /vote (solennel|par scrutin public sur l.ensemble)|explications de vote/i.test(p))));
+  if (solennel) return { ...base, titre: `Vote solennel le ${fr(solennel.date)} à ${solennel.heure}`, detail: 'Vote de l’ensemble du texte par l’Assemblée, annoncé par l’ordre du jour officiel.', nature: 'Vote sur l’ensemble du texte', institution: 'Assemblée nationale', quand: { date: solennel.date, heure: solennel.heure }, certitude: 'confirme', reunion: solennel };
+  const seanceFerme = futures.find((e) => e.organe === 'seance' && !eventuel(e));
+  const seancePossible = futures.find((e) => e.organe === 'seance' && eventuel(e));
+  const seance = seanceFerme ?? seancePossible;
   if (seance) {
-    const cmp = (seance.points ?? [seance.objet]).some((p) => /commission mixte paritaire/i.test(p));
-    return { titre: `En séance le ${fr(seance.date)} à ${seance.heure}`, detail: cmp ? 'Les députés examinent le texte issu de la commission mixte paritaire ; le vote intervient normalement à l’issue de cette discussion.' : 'Examen en séance publique. Le vote sur l’ensemble a lieu à la fin des débats : sa date exacte dépendra de leur avancement, sauf vote solennel annoncé.', nature: cmp ? 'Vote sur le texte de la CMP' : 'Vote sur l’ensemble du texte (date prévisionnelle)', institution: 'Assemblée nationale', quand: { date: seance.date, heure: seance.heure }, certitude: 'previsionnel', reunion: seance };
+    const cmpTexte = !cmpEchec && /commission mixte paritaire/i.test(pointDe(seance) ?? '') && !/nouvelle lecture/i.test(pointDe(seance) ?? '');
+    const quoi = cmpEchec || nl ? 'la nouvelle lecture' : cmpTexte ? 'le texte de la commission mixte paritaire' : 'le texte';
+    const conditionnel = !seanceFerme;
+    const finances = /finances|financement de la s[ée]curit[ée] sociale/i.test(t.titre);
+    const suiteNl = cmpEchec || nl ? ' Après ce vote, le Sénat procède à sa propre nouvelle lecture, puis l’Assemblée statue définitivement (lecture définitive) : c’est ce dernier vote qui adopte le texte.' : '';
+    return {
+      ...base,
+      titre: conditionnel ? `Possible en séance dès le ${fr(seance.date)} à ${seance.heure}` : `En séance le ${fr(seance.date)} à ${seance.heure}`,
+      detail: `${conditionnel ? `L’ordre du jour inscrit ${quoi} « éventuellement » : l’examen n’aura lieu que si les conditions sont réunies (transmission du texte, fin des débats précédents). ` : `Les députés examinent ${quoi}. `}Le vote sur l’ensemble a lieu à la fin des débats.${suiteNl}${finances ? ' Le Gouvernement peut aussi engager sa responsabilité (49.3) : le texte est alors considéré comme adopté sans vote, sauf adoption d’une motion de censure.' : ''}`,
+      nature: cmpTexte ? 'Vote sur le texte de la CMP' : cmpEchec || nl ? 'Vote en nouvelle lecture (pas encore définitif)' : 'Vote sur l’ensemble du texte (date prévisionnelle)',
+      institution: 'Assemblée nationale', quand: { date: seance.date, heure: seance.heure }, certitude: conditionnel ? 'previsionnel' : 'confirme', reunion: seance,
+    };
   }
   const com = futures.find((e) => e.organe !== 'seance');
-  if (com) return { titre: `En commission le ${fr(com.date)} à ${com.heure}`, detail: 'La commission examine et vote le texte et ses amendements. Ce n’est pas encore le vote de l’Assemblée : le texte devra ensuite être inscrit en séance publique.', nature: 'Vote en commission', institution: data.organes[com.organe]?.nom ?? 'Commission', quand: { date: com.date, heure: com.heure }, certitude: 'confirme', reunion: com };
+  if (com) return { ...base, titre: `En commission le ${fr(com.date)} à ${com.heure}`, detail: 'La commission examine et vote le texte et ses amendements. Ce n’est pas encore le vote de l’Assemblée : le texte devra ensuite être inscrit en séance publique.', nature: 'Vote en commission', institution: data.organes[com.organe]?.nom ?? 'Commission', quand: { date: com.date, heure: com.heure }, certitude: 'confirme', reunion: com };
   const dernier = chrono[chrono.length - 1]?.code ?? '';
   if (/^SN/.test(dernier)) return { titre: 'Au Sénat', detail: 'Le texte est en cours d’examen au Sénat. Hémicycle ne reprend pas encore l’agenda du Sénat : consultez senat.fr pour ses dates.', institution: 'Sénat', certitude: 'inconnu' };
-  if (/^CMP/.test(dernier)) return { titre: 'Après la commission mixte paritaire', detail: 'La suite du parcours dépendra du résultat de la commission mixte paritaire et de l’inscription de son texte à l’ordre du jour.', certitude: 'inconnu' };
+  if (/^CMP/.test(dernier)) return { ...base, titre: cmpEchec ? 'Nouvelle lecture à venir' : 'Après la commission mixte paritaire', detail: cmpEchec ? 'La CMP n’a pas trouvé d’accord : le texte repart en nouvelle lecture à l’Assemblée, puis au Sénat, avant une lecture définitive à l’Assemblée. Aucune date n’est encore publiée.' : 'La suite du parcours dépendra de l’inscription du texte de la CMP à l’ordre du jour.', certitude: 'inconnu' };
   return { titre: 'Aucune date de vote annoncée', detail: 'Le texte doit être inscrit à l’ordre du jour de l’Assemblée, fixé chaque semaine par la Conférence des présidents. Aucune inscription n’a été publiée à ce jour.', certitude: 'inconnu' };
 }
 
