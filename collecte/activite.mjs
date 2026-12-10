@@ -98,6 +98,7 @@ function natureDoc(type, sousType, formule, titreDossier) {
   return '';
 }
 
+export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee']);
 const joursAvant = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 
 export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [], titresDossiers = new Map() } = {}) {
@@ -219,7 +220,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       if (suite) return { etat: 'nonConfirme', raison: 'lecture-terminee-sans-sort', date: suite.date };
       const discussion = dans.filter((a) => /DEBATS-SEANCE/.test(a.code)).pop();
       const prevu = agendaFutur.find((e) => e.organe === 'seance' && (e.textes ?? [e.texte]).includes(dossier));
-      if (prevu) return { etat: 'aExaminer', raison: 'inscrit', date: prevu.date, heure: prevu.heure };
+      // Texte de nouveau inscrit après un premier passage manqué : l'amendement redevient d'actualité.
+      const dejaInscrit = (seancesInscrites.get(dossier) ?? []).some((x) => x >= date && x < aujourdhui) || date < joursAvant(aujourdhui, 14);
+      if (prevu) return { etat: 'aExaminer', raison: dejaInscrit ? 'reinscrit' : 'inscrit', date: prevu.date, heure: prevu.heure };
       if (discussion && discussion.date < aujourdhui) return { etat: 'nonExamine', raison: 'discussion-inachevee', date: discussion.date };
       // Inscrit à l'ordre du jour d'une séance passée, mais jamais discuté.
       const inscrit = (seancesInscrites.get(dossier) ?? []).filter((x) => x >= date && x < aujourdhui).pop();
@@ -263,8 +266,8 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     ];
     const objet = propre(a.corps?.contenuAuteur?.exposeSommaire, 320);
     const theme = themeDe(objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
-    if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ligne: [...ligne, objet], role: 'A', etat: sit.etat, dossier, date }); noteTheme(d, theme, 'amendements'); }
-    for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ligne: [...ligne, ''], role: 'C', etat: sit.etat, dossier, date });
+    if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ligne: [...ligne, objet], role: 'A', etat: sit.etat, raison: sit.raison, dossier, date }); noteTheme(d, theme, 'amendements'); }
+    for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ligne: [...ligne, ''], role: 'C', etat: sit.etat, raison: sit.raison, dossier, date });
   }
 
   // Questions écrites, orales sans débat, au Gouvernement.
@@ -302,7 +305,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
   fs.mkdirSync(path.join(out, 'amendements'), { recursive: true });
   fs.mkdirSync(path.join(out, 'documents'), { recursive: true });
   const resume = {};
-  const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length }; for (const k of ETATS) c[k] = x.filter((a) => a.etat === k).length; return c; };
+  // « En sommeil » : non examinés parce que le texte n'a pas (encore) été discuté. Comptés à part :
+  // ils ne disent rien du travail de l'auteur et reviennent « à examiner » si le texte est réinscrit.
+  const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length, sommeil: x.filter((a) => SOMMEIL.has(a.raison)).length }; for (const k of ETATS) c[k] = x.filter((a) => a.etat === k && !SOMMEIL.has(a.raison)).length; return c; };
   for (const [id, d] of parDep) {
     const vusAm = new Map();
     for (const a of d.amendements) { const k = `${a.role}|${a.dossier}|${a.ligne[COLONNES.indexOf('organeId')]}|${a.ligne[1]}`; const prec = vusAm.get(k); if (!prec || (/BTC/.test(a.ligne[0]) && !/BTC/.test(prec.ligne[0]))) vusAm.set(k, a); }

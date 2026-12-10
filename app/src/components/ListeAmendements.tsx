@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { ETATS_AMDT, raisonCourte, themeDe, THEMES_ACTIVITE, titreCourt, useAmendements, type EtatAmdt, type LigneAmdt } from '@/data/activite';
+import { enSommeil, ETATS_AMDT, raisonCourte, themeDe, THEMES_ACTIVITE, titreCourt, useAmendements, type EtatAmdt, type LigneAmdt } from '@/data/activite';
 import { normaliser, useData } from '@/data/store';
 import { F, lisible, useTheme } from '@/theme';
 import { go } from './items';
@@ -48,19 +48,21 @@ export function ListeAmendements({ id, initial }: { id: string; initial?: { role
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [ouverts, setOuverts] = useState<Set<string>>(new Set());
+  const [sommeil, setSommeil] = useState(false);
 
   const filtres = useMemo(() => {
     const mots = normaliser(q).split(/\s+/).filter(Boolean);
-    return lignes.filter((a) => (!role || a.role === role) && (!etats.length || etats.includes(a.etat)) && (!dossier || a.dossier === dossier)
+    return lignes.filter((a) => (sommeil ? enSommeil(a) : !enSommeil(a)) && (!role || a.role === role) && (!etats.length || etats.includes(a.etat)) && (!dossier || a.dossier === dossier)
       && (!annee || a.date.startsWith(annee)) && (!theme || (themeDe(a.objet) ?? themeDe(titres[a.dossier] ?? '')) === theme)
       && (!mots.length || mots.every((m) => normaliser(`${a.objet} ${a.article} ${titres[a.dossier] ?? ''} ${a.numero}`).includes(m))));
-  }, [lignes, role, etats, dossier, annee, theme, q, titres]);
+  }, [lignes, role, etats, dossier, annee, theme, q, titres, sommeil]);
   const groupes = useMemo(() => {
     const m = new Map<string, LigneAmdt[]>();
     for (const a of filtres) { const k = a.dossier || '?'; m.set(k, [...(m.get(k) ?? []), a]); }
     return [...m].sort((x, y) => (x[1][0].date < y[1][0].date ? 1 : -1));
   }, [filtres]);
-  const base = lignes.filter((a) => !role || a.role === role);
+  const base = lignes.filter((a) => (sommeil ? enSommeil(a) : !enSommeil(a)) && (!role || a.role === role));
+  const nbSommeil = lignes.filter((a) => enSommeil(a) && (!role || a.role === role)).length;
   const textesFrequents = useMemo(() => { const m = new Map<string, number>(); for (const a of base) m.set(a.dossier, (m.get(a.dossier) ?? 0) + 1); return [...m].filter(([k]) => k).sort((a, b) => b[1] - a[1]).slice(0, 12); }, [base]);
   const annees = [...new Set(base.map((a) => a.date.slice(0, 4)))].sort().reverse();
   const Ligne = ({ children }: { children: React.ReactNode }) => <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }}>{children}</ScrollView>;
@@ -95,6 +97,11 @@ export function ListeAmendements({ id, initial }: { id: string; initial?: { role
         {THEMES_ACTIVITE.filter(([t]) => base.some((a) => themeDe(a.objet) === t)).map(([t, nom]) => <Chip key={t} selected={theme === t} onPress={() => setTheme(theme === t ? null : t)}>{nom}</Chip>)}
       </Ligne>
       <T3>{`${filtres.length} amendement${filtres.length > 1 ? 's' : ''} sur ${groupes.length} texte${groupes.length > 1 ? 's' : ''}`}</T3>
+      {nbSommeil ? (
+        <Pressable accessibilityRole="button" onPress={() => { setSommeil(!sommeil); setEtats([]); setPage(1); }}>
+          <T3 color={c.acc}>{sommeil ? '← Revenir aux amendements suivis' : `${nbSommeil} amendement${nbSommeil > 1 ? 's' : ''} en sommeil masqué${nbSommeil > 1 ? 's' : ''} (texte jamais discuté ou non atteint). Ils réapparaîtront si le texte revient à l’ordre du jour. Voir →`}</T3>
+        </Pressable>
+      ) : null}
 
       {groupes.slice(0, page * GROUPES_PAGE).map(([k, l]) => {
         const titre = titres[k] || (k === '?' ? '' : '');

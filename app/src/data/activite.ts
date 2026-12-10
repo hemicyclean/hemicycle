@@ -58,6 +58,7 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
     case 'commission-terminee-sans-sort': return `Sort non confirmé : l’examen en commission est terminé${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
     case 'en-discussion': return 'En cours d’examen : cet amendement est en discussion en ce moment (présentation, avis de la commission et du Gouvernement, puis vote).';
     case 'inscrit-seance': return 'À examiner : l’amendement est inscrit dans la discussion du texte en séance et n’a pas encore été appelé.';
+    case 'reinscrit': return `À examiner : le texte revient à l’ordre du jour${date ? ` le ${fr(date)}` : ''}${heure ? ` à ${heure}` : ''}. Cet amendement, déposé lors d’un précédent passage, peut de nouveau être défendu (vérifiez qu’il porte sur la version du texte examinée).`;
     case 'inscrit': return `À examiner : le texte est inscrit à l’ordre du jour le ${fr(date)}${heure ? ` à ${heure}` : ''}.`;
     case 'non-programme': return 'Déposé récemment : le texte n’est pas encore inscrit à l’ordre du jour publié. L’examen du texte n’est pas encore inscrit à l’ordre du jour.';
     case 'dossier-inconnu': return 'Sort non confirmé : le texte de rattachement n’a pas pu être identifié dans les données officielles.';
@@ -70,6 +71,10 @@ export interface LigneAmdt { uid: string; numero: string; date: string; dossier:
 interface FichierAmdts {
   /** Auteur (premier député initiateur) et nature de chaque texte amendé. */
   textes?: Record<string, { auteur: string; nature: string }>; colonnes: string[]; titres: Record<string, string>; auteur: string[][]; cosigne: string[][]; genereLe: string }
+/** Non examinés parce que le texte n'a pas été discuté : mis de côté tant qu'il ne revient pas à l'ordre du jour. */
+export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee']);
+export const enSommeil = (a: { raison: string }) => SOMMEIL.has(a.raison);
+
 /** Une ligne courte, sous le statut, qui dit pourquoi (listes). */
 export function raisonCourte(a: { etat: EtatAmdt; raison: string; dateEtat?: string; heure?: string }): string {
   const d = a.dateEtat ? new Date(a.dateEtat + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -81,6 +86,7 @@ export function raisonCourte(a: { etat: EtatAmdt; raison: string; dateEtat?: str
     'motion-rejet': 'Motion de rejet adoptée : articles jamais examinés',
     'texte-rejete': `Texte rejeté${d ? ` le ${d}` : ''} avant l’examen de cet amendement`,
     'non-programme': 'Texte pas encore inscrit à l’ordre du jour',
+    reinscrit: `Texte de nouveau à l’ordre du jour${d ? ` le ${d}` : ''}${a.heure ? ` à ${a.heure}` : ''} : à défendre`,
     inscrit: `Examen prévu${d ? ` le ${d}` : ''}${a.heure ? ` à ${a.heure}` : ''}`,
     'lecture-votee-sans-sort': 'Texte voté, sort de l’amendement non publié',
     'lecture-terminee-sans-sort': 'Lecture terminée, sort non publié',
@@ -108,7 +114,7 @@ export function titreCourt(objet: string, max = 140) {
   const coupe = phrase.slice(0, max);
   return coupe.slice(0, coupe.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
 }
-export type CompteAmdt = Record<EtatAmdt, number> & { total: number };
+export type CompteAmdt = Record<EtatAmdt, number> & { total: number; /** Non examinés faute de discussion du texte, comptés à part. */ sommeil?: number };
 export interface Stats { amendements: { auteur: CompteAmdt; cosigne: CompteAmdt }; questionsEcrites: number; questionsEcritesRepondues: number; qosd: number; qag: number; propositions: number; ppr?: number; cosignees?: number; rapports?: number; rapportsBudget?: number }
 export interface Theme { theme: string; nom: string; n: number; amendements?: number; questions?: number; propositions?: number; score?: number }
 export interface Amendement { uid: string; numero: string; date: string; dossier: string; etat: EtatAmdt; article: string; seance: boolean; objet: string; role: 'A' | 'C' }

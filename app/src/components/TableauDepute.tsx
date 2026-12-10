@@ -112,7 +112,7 @@ export function TableauDepute({ id, onglet, entete }: { id: string; onglet?: boo
                 </Pressable>
               ))}
             </View>
-            <T3>Amendements dont il ou elle est l’auteur principal (cosignatures non comprises).</T3>
+            <T3>{`Amendements dont il ou elle est l’auteur principal (cosignatures non comprises)${a.sommeil ? `. ${a.sommeil} autre${a.sommeil > 1 ? 's' : ''} « en sommeil » (texte jamais discuté en séance) ne ${a.sommeil > 1 ? 'sont' : 'est'} pas compté${a.sommeil > 1 ? 's' : ''} : ${a.sommeil > 1 ? 'ils réapparaîtront' : 'il réapparaîtra'} si le texte revient à l’ordre du jour` : ''}.`}</T3>
           </Card>
         ) : null}
         <AmendementsADefendre id={d.id} ouvrir={ouvrir} />
