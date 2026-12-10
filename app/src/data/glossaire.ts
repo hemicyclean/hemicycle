@@ -264,7 +264,7 @@ export const NOTIONS: Notion[] = [
     cle: 'ordre-du-jour', titre: 'L’ordre du jour', motif: /ordre du jour|conf[ée]rence des pr[ée]sidents/i,
     express: 'La liste des textes et débats prévus en séance. Il est fixé chaque semaine par la Conférence des présidents et peut évoluer.',
     detail: [
-      'Il est partagé entre le Gouvernement (deux semaines sur quatre), le contrôle de l’action du Gouvernement et l’Assemblée elle-même ; un jour par mois est réservé aux groupes d’opposition et minoritaires.',
+      'Il est partagé entre le Gouvernement (deux semaines sur quatre), le contrôle de l’action du Gouvernement et l’Assemblée elle-même ; au moins un jour par mois est réservé aux groupes d’opposition et minoritaires (en pratique, une « niche » presque chaque jeudi).',
       'Le Gouvernement peut modifier l’ordre du jour des semaines qui lui sont réservées. Le programme des semaines à venir est publié dans la « feuille verte », et le déroulé précis de la séance dans le « dérouleur » (anciennement feuille jaune).',
     ],
     sources: [S.f40, S.derouleur],
