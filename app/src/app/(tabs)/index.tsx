@@ -52,6 +52,9 @@ export default function Accueil() {
     <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={() => { actualiserDonnees(); direct.actualiser(); }} />}>
       <Salutation />
 
+      {/* La séance en cours (ou la prochaine) d'abord, pour tous les profils. */}
+      <CarteSeance />
+
       {profilCharge && !profil ? (
         <Pressable accessibilityRole="button" onPress={() => go('/profil')}>
           <Card style={{ padding: 14, gap: 4, borderColor: c.acc, borderWidth: 2 }}>
@@ -63,7 +66,6 @@ export default function Accueil() {
 
       {profil?.type === 'depute' && mesDeputes[0] ? <EspaceDepute d={mesDeputes[0]} /> : profil?.type === 'collaborateur' ? <EspaceCollaborateur /> : profil ? <EspaceCitoyen /> : null}
 
-      <CarteSeance />
 
       <Section>
         <H2>À la une</H2>
