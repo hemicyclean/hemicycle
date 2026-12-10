@@ -8,35 +8,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Amendements du texte en séance
+      - name: API eLiasse et résultats du jour
         run: |
           mkdir -p sonde && cd sonde
+          curl -s https://eliasse.assemblee-nationale.fr/ -o front.html; grep -o 'src="[^"]*\.js"' front.html | head
+          for js in $(grep -o 'src="[^"]*\.js"' front.html | sed 's/src="//;s/"//'); do case $js in http*) u=$js;; /*) u=https://eliasse.assemblee-nationale.fr$js;; *) u=https://eliasse.assemblee-nationale.fr/$js;; esac; curl -s "$u" >> bundle.js; done
+          wc -c bundle.js; grep -oE '"[^"]{0,40}(amendements|examens|textes|derouleur|discussion|sort)[^"]{0,60}"|`[^`]{0,120}(amendements|examens)[^`]{0,80}`' bundle.js | sort -u | head -80
           A=https://eliasse.assemblee-nationale.fr/api-eliasse
-          curl -s "$A/prochainadiscuter" -o prochain.json; cat prochain.json | head -c 1500; echo
-          curl -s "$A/examens" -o examens.json
+          E=$(curl -s "$A/prochainadiscuter" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.uidOrgane==="PO838901");console.log(p.uidTexte+" "+p.uidExamen+" "+p.uidAmendement)})')
+          set -- $E; echo "courant $E"
+          for c in "textes/$1/examens/$2/amendements" "examens/$2/amendements" "textes/$1/examens/$2/amendements?page=0&size=50" "textes/$1/examens/$2/amendements/$3/with_neighbors" "examens/$2/derouleur" "examens/$2/discussion" "textes/$1/examens/$2/amendements/discussion" "examens/$2"; do curl -s -o r.json -w "%{http_code} $c\n" "$A/$c"; head -c 700 r.json; echo; done
           curl -s -o derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json
-          node -e '
-            const p=require("./prochain.json"); const ex=require("./examens.json");
-            const s=p.find(x=>x.uidOrgane==="PO838901")||p[0]; console.log("prochain",JSON.stringify(s));
-            const e=ex.filter(x=>x.uid===s.uidExamen); console.log("examen",JSON.stringify(e).slice(0,1500));
-            console.log(JSON.stringify({u:s.uidExamen,t:s.uidTexte}));
-            require("fs").writeFileSync("ids.txt", s.uidExamen+" "+s.uidTexte);
-          '
-          read E T < ids.txt || true
-          curl -s "$A/examens/$E/statistiques" -o stats.json; cat stats.json; echo
-          curl -s "$A/textes/$T/examens/$E/amendements" -o amdts.json; node -e 'const a=require("./amdts.json"); console.log("liste amendements", Array.isArray(a)?a.length:JSON.stringify(a).slice(0,500)); if(Array.isArray(a)) console.log(JSON.stringify(a.slice(0,2)).slice(0,1200))' || head -c 600 amdts.json
-          for x in discussion derouleur; do curl -s -o "$x-e.json" -w "$x %{http_code}\n" "$A/textes/$T/examens/$E/$x"; done
-          node -e '
-            const d=require("./derouleur.json"); const j=JSON.stringify(d); console.log("derouleur taille",j.length, Object.keys(d));
-            const t=(j.match(/"type":"[^"]+"/g)||[]).reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{}); console.log(t);
-            console.log(j.slice(0,2500));
-          '
-      - name: Agenda du jour
-        run: |
-          cd sonde
-          curl -sfL -o ag.zip https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip && unzip -q ag.zip -d ag && rm ag.zip
-          grep -l '"2026-12-1[01]' -r ag | xargs grep -l PO838901 | head -5 | while read f; do echo "== $f"; cat "$f"; echo; done > agenda-jour.txt; head -c 6000 agenda-jour.txt
-          rm -rf ag
+          node -e 'const s=JSON.stringify(require("./derouleur.json")); for (const m of s.matchAll(/.{120}(adopt|rejet|Vote sur l.ensemble|sort).{160}/gi)) console.log(m[0]); ' | head -30
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html; grep -oE 'scrutins/[0-9]+' scr.html | head -5; grep -oE '(adopt|rejet)[^<]{0,40}' scr.html | head -10
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
