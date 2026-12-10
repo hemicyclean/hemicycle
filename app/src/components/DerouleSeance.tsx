@@ -37,11 +37,32 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
   const courante = lignes.map((x) => x.l.ligne_video_highlighted === 'true').lastIndexOf(true);
   const n = maintenantParis();
   const enCours = courante >= 0 && n.date === jour;
+  // Plages de séance du jour, d'après l'agenda : matin jusqu'à 13 h, après-midi jusqu'à 20 h,
+  // soir jusqu'à minuit (fin de la séance ; une journée réservée s'arrête impérativement à minuit).
+  const seancesJour = data.agenda.filter((e) => e.organe === 'seance' && e.date === date && e.etat !== 'annulee');
+  const niche = seancesJour.some((e) => e.reserveA);
+  const plages = seancesJour.map((e) => { const [a, b] = e.heure.split('h').map((x) => Number(x || 0)); const debutP = a * 60 + b; return [debutP, debutP < 12 * 60 ? 13 * 60 : debutP < 18 * 60 ? 20 * 60 : 24 * 60] as [number, number]; })
+    .sort((x, y) => x[0] - y[0]);
+  if (!plages.length) plages.push([debutMin, 24 * 60]);
+  const FIN = Math.max(...plages.map((p) => p[1]));
+  /** Avance le temps de `d` minutes en sautant les suspensions entre séances ; Infinity au-delà de la dernière. */
+  const avancer = (t0: number, d: number) => {
+    let t = t0;
+    let reste = d;
+    for (;;) {
+      const p = plages.find(([a, b]) => t < b && b > a && t >= a) ?? plages.find(([a]) => a >= t);
+      if (!p) return Infinity;
+      if (t < p[0]) t = p[0];
+      const dispo = p[1] - t;
+      if (reste <= dispo) return t + reste;
+      reste -= dispo; t = p[1];
+    }
+  };
   // Heure estimée de début de chaque ligne.
   const depart = enCours ? n.minutes - duree(lignes[courante].l) / 2 : debutMin;
   const heures: number[] = [];
-  let t = depart;
-  lignes.forEach((x, k) => { if (enCours && k < courante) { heures.push(NaN); return; } heures.push(t); t += duree(x.l); });
+  let t = avancer(depart, 0);
+  lignes.forEach((x, k) => { if (enCours && k < courante) { heures.push(NaN); return; } heures.push(t); t = t === Infinity ? t : avancer(t, duree(x.l)); });
 
   // Regroupement par texte (une discussion générale et sa discussion des articles forment un texte).
   const textes: { titre: string; phases: number[]; types: Set<string>; amendements: number; scrutin: boolean }[] = [];
@@ -66,7 +87,7 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
           return (
             <View key={x.titre} style={{ flexDirection: 'row', gap: 12, padding: 14, borderBottomWidth: k === textes.length - 1 ? 0 : 1, borderBottomColor: c.line2, opacity: etat === 'fini' ? 0.55 : 1 }}>
               <View style={{ width: 62 }}>
-                <Text style={{ fontFamily: F.ui8, fontSize: 15, color: etat === 'encours' ? c.live : c.ink }}>{etat === 'fini' ? 'Fait' : etat === 'encours' ? 'En cours' : debutTexte ? `≈ ${hm(debutTexte)}` : ''}</Text>
+                <Text style={{ fontFamily: F.ui8, fontSize: 15, color: etat === 'encours' ? c.live : debutTexte === Infinity ? c.mut : c.ink }}>{etat === 'fini' ? 'Fait' : etat === 'encours' ? 'En cours' : debutTexte === Infinity ? `Après ${hm(FIN)}` : debutTexte ? `≈ ${hm(debutTexte)}` : ''}</Text>
               </View>
               <View style={{ flex: 1, gap: 5 }}>
                 <Text onPress={titreOfficiel ? () => go(`/texte/${titreOfficiel.id}`) : undefined} style={{ fontFamily: F.ui7, fontSize: 15, lineHeight: 20, color: titreOfficiel ? c.acc : c.ink }}>{titreOfficiel?.titre ?? x.titre.charAt(0) + x.titre.slice(1).toLowerCase()}</Text>
@@ -74,13 +95,14 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
                   {x.types.has('DG') ? <Pill tone="neutral">Discussion générale</Pill> : null}
                   {x.types.has('DA') ? <Pill tone="neutral">{`Articles · ${x.amendements} amendement${x.amendements > 1 ? 's' : ''}`}</Pill> : null}
                   {x.scrutin ? <Pill tone="com">Scrutin public annoncé</Pill> : null}
+                  {etat === 'avenir' && debutTexte === Infinity ? <Pill tone="live">{niche ? 'Probablement pas examiné : la séance s’arrête à minuit' : 'Au-delà de la dernière séance prévue'}</Pill> : null}
                 </View>
               </View>
             </View>
           );
         })}
       </Card>
-      <T3>{`Le dérouleur ne couvre que la séance en cours ou la prochaine : les autres textes inscrits passeront lors des séances suivantes si le temps le permet. Heures estimées par Hémicycle, ${enCours ? 'à partir du point où en est la séance' : `à partir de l’ouverture à ${h.replace(':', 'h')}`}, des temps de parole publiés et d’environ 2 minutes par amendement. Elles peuvent beaucoup varier (suspensions, débats plus longs). Source : dérouleur officiel, mis à jour à ${new Date(d.jaune.extract_date_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.`}</T3>
+      <T3>{`Le dérouleur ne couvre que la séance en cours ou la prochaine : les autres textes inscrits passeront lors des séances suivantes si le temps le permet. Heures estimées par Hémicycle, en tenant compte des suspensions entre séances et de la fin à ${hm(FIN)}${niche ? ' (impérative pour une journée réservée)' : ''}, ${enCours ? 'à partir du point où en est la séance' : `à partir de l’ouverture à ${h.replace(':', 'h')}`}, des temps de parole publiés et d’environ 2 minutes par amendement. Elles peuvent beaucoup varier (suspensions, débats plus longs). Source : dérouleur officiel, mis à jour à ${new Date(d.jaune.extract_date_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.`}</T3>
     </View>
   );
 }
