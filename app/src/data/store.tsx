@@ -1,6 +1,6 @@
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useRef, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEMO } from './demo';
 import type { Donnees } from './types';
 
@@ -24,6 +24,10 @@ export const fichierDonnees = (nom: string) => DATA_URL.replace(/hemicycle\.json
 const RAFRAICHIR = 5 * 60_000;
 const CLE = 'hemicycle.suivis.v1';
 const CLE_PROFIL = 'hemicycle.profil.v1';
+/** Profils enregistrés : chacun garde ses députés, ses suivis et ses alertes. */
+const CLE_PROFILS = 'hemicycle.profils.v2';
+interface Espace { deputes: string[]; suivis: Suivis; notifs: Record<string, PrefNotif> }
+interface Profils { actif: TypeProfil | null; espaces: Partial<Record<TypeProfil, Espace>> }
 
 /** Profil choisi par l'utilisateur. Aucune vérification : toutes ces données sont publiques. */
 export type TypeProfil = 'citoyen' | 'collaborateur' | 'depute';
@@ -47,6 +51,9 @@ interface Ctx {
   profil: Profil | null;
   profilCharge: boolean;
   enregistrerProfil: (p: Profil | null) => void;
+  /** Profils déjà enregistrés sur ce téléphone (pour passer de l'un à l'autre). */
+  profilsEnregistres: { type: TypeProfil; deputes: string[]; nbSuivis: number }[];
+  changerProfil: (t: TypeProfil) => void;
 }
 
 const DataContext = createContext<Ctx | null>(null);
@@ -58,11 +65,29 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [suivis, setSuivis] = useState<Suivis>(SUIVIS_DEFAUT);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [profilCharge, setProfilCharge] = useState(false);
+  const [profils, setProfils] = useState<Profils>({ actif: null, espaces: {} });
   const [vus, setVus] = useState<Record<string, string>>({});
   const [notifs, setNotifs] = useState<Record<string, PrefNotif>>({});
   const [chargeA, setChargeA] = useState<Date | null>(null);
   const [tick, setTick] = useState(0);
   const actualiserDonnees = useCallback(() => setTick((t) => t + 1), []);
+
+  const profilsRef = useRef<Profils>({ actif: null, espaces: {} });
+  const ecrire = (ps: Profils) => { profilsRef.current = ps; setProfils(ps); AsyncStorage.setItem(CLE_PROFILS, JSON.stringify(ps)).catch(() => {}); };
+  const appliquer = (ps: Profils) => {
+    profilsRef.current = ps;
+    setProfils(ps);
+    const e = ps.actif ? ps.espaces[ps.actif] : undefined;
+    setProfil(ps.actif ? { type: ps.actif, deputes: e?.deputes ?? [] } : null);
+    setSuivis({ ...SUIVIS_DEFAUT, ...(e?.suivis ?? {}) });
+    setNotifs(e?.notifs ?? {});
+  };
+  /** Modifie l'espace du profil actif (sans profil : espace « citoyen » provisoire) et l'enregistre. */
+  const modifierEspace = useCallback((f: (e: Espace) => Espace) => {
+    const ps = profilsRef.current;
+    const t = ps.actif ?? 'citoyen';
+    ecrire({ ...ps, espaces: { ...ps.espaces, [t]: f(ps.espaces[t] ?? { deputes: [], suivis: SUIVIS_DEFAUT, notifs: {} }) } });
+  }, []);
 
   // Les données officielles sont retéléchargées toutes les 5 minutes et au retour dans l'appli.
   useEffect(() => {
@@ -80,9 +105,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(CLE_VUS).then((v) => { if (v) setVus(JSON.parse(v)); }).catch(() => {});
-    AsyncStorage.getItem(CLE_NOTIFS).then((v) => { if (v) setNotifs(JSON.parse(v)); }).catch(() => {});
-    AsyncStorage.getItem(CLE_PROFIL).then((v) => { if (v) setProfil(JSON.parse(v)); }).catch(() => {}).finally(() => setProfilCharge(true));
-    AsyncStorage.getItem(CLE).then((v) => { if (v) setSuivis({ ...SUIVIS_DEFAUT, ...JSON.parse(v) }); }).catch(() => {});
+    // Profils par type. L'ancien format (un seul profil, suivis communs) est repris dans le profil actif.
+    (async () => {
+      try {
+        const v2 = await AsyncStorage.getItem(CLE_PROFILS);
+        let ps: Profils;
+        if (v2) ps = JSON.parse(v2);
+        else {
+          const [p, sv, nt] = await Promise.all([AsyncStorage.getItem(CLE_PROFIL), AsyncStorage.getItem(CLE), AsyncStorage.getItem(CLE_NOTIFS)]);
+          const ancien: Profil | null = p ? JSON.parse(p) : null;
+          ps = { actif: ancien?.type ?? null, espaces: {} };
+          if (ancien || sv) ps.espaces[ancien?.type ?? 'citoyen'] = { deputes: ancien?.deputes ?? [], suivis: { ...SUIVIS_DEFAUT, ...(sv ? JSON.parse(sv) : {}) }, notifs: nt ? JSON.parse(nt) : {} };
+          await AsyncStorage.setItem(CLE_PROFILS, JSON.stringify(ps));
+        }
+        appliquer(ps);
+      } catch { /* stockage indisponible : appli sans profil */ }
+      setProfilCharge(true);
+    })();
     if (!DATA_URL) return;
     fetch(DATA_URL)
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -96,37 +135,48 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setVus((v) => { const n = { ...v, [cle]: new Date().toISOString() }; AsyncStorage.setItem(CLE_VUS, JSON.stringify(n)).catch(() => {}); return n; });
   }, []);
   const reglerNotif = useCallback((cle: string, p: PrefNotif) => {
-    setNotifs((v) => { const n = { ...v, [cle]: p }; AsyncStorage.setItem(CLE_NOTIFS, JSON.stringify(n)).catch(() => {}); return n; });
-  }, []);
+    setNotifs((v) => ({ ...v, [cle]: p }));
+    modifierEspace((e) => ({ ...e, notifs: { ...e.notifs, [cle]: p } }));
+  }, [modifierEspace]);
   const basculer = useCallback((k: Listes, id: string) => {
-    setSuivis((s) => {
-      const cur = s[k] ?? [];
-      const l = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-      // Un nouvel élément suivi part de maintenant : ses « nouveautés » commencent à zéro.
-      if (!cur.includes(id)) marquerVu(`${k}:${id}`);
-      const n = { ...s, [k]: l };
-      AsyncStorage.setItem(CLE, JSON.stringify(n)).catch(() => {});
-      return n;
-    });
-  }, [marquerVu]);
+    const t = profilsRef.current.actif ?? 'citoyen';
+    const s = { ...SUIVIS_DEFAUT, ...(profilsRef.current.espaces[t]?.suivis ?? {}) };
+    const cur = s[k] ?? [];
+    const l = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    // Un nouvel élément suivi part de maintenant : ses « nouveautés » commencent à zéro.
+    if (!cur.includes(id)) marquerVu(`${k}:${id}`);
+    const n = { ...s, [k]: l };
+    setSuivis(n);
+    modifierEspace((e) => ({ ...e, suivis: n }));
+  }, [marquerVu, modifierEspace]);
 
-  // Choisir un profil collaborateur ou député fait suivre automatiquement les députés et leurs commissions.
+  // Chaque profil (citoyen, collaborateur, député) a ses propres suivis. Enregistrer un profil
+  // l'active ; un collaborateur ou un député suit automatiquement ses députés et leurs commissions.
   const enregistrerProfil = useCallback((p: Profil | null) => {
-    setProfil(p);
-    if (!p) { AsyncStorage.removeItem(CLE_PROFIL).catch(() => {}); return; }
-    AsyncStorage.setItem(CLE_PROFIL, JSON.stringify(p)).catch(() => {});
-    if (p.deputes.length) {
-      setSuivis((s) => {
+    {
+      const ps = profilsRef.current;
+      let n: Profils;
+      if (!p) {
+        const espaces = { ...ps.espaces }; if (ps.actif) delete espaces[ps.actif];
+        n = { actif: null, espaces };
+      } else {
+        const avant = ps.espaces[p.type] ?? { deputes: [], suivis: SUIVIS_DEFAUT, notifs: {} };
         const coms = p.deputes.map((id) => data.deputes.find((d) => d.id === id)?.commission).filter((x): x is string => !!x);
-        const n = { ...s, deputes: [...new Set([...s.deputes, ...p.deputes])], organes: [...new Set([...s.organes, ...coms])] };
-        AsyncStorage.setItem(CLE, JSON.stringify(n)).catch(() => {});
-        return n;
-      });
+        const suivisP = p.deputes.length ? { ...avant.suivis, deputes: [...new Set([...avant.suivis.deputes, ...p.deputes])], organes: [...new Set([...avant.suivis.organes, ...coms])] } : avant.suivis;
+        n = { actif: p.type, espaces: { ...ps.espaces, [p.type]: { ...avant, deputes: p.deputes, suivis: suivisP } } };
+      }
+      ecrire(n);
+      appliquer(n);
     }
   }, [data.deputes]);
+  const changerProfil = useCallback((t: TypeProfil) => {
+    const n = { ...profilsRef.current, actif: t }; ecrire(n); appliquer(n);
+  }, []);
+  const profilsEnregistres = useMemo(() => (Object.entries(profils.espaces) as [TypeProfil, Espace][])
+    .map(([type, e]) => ({ type, deputes: e.deputes, nbSuivis: Object.values(e.suivis).reduce((n, l) => n + l.length, 0) })), [profils]);
 
-  const value = useMemo(() => ({ data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees }),
-    [data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees]);
+  const value = useMemo(() => ({ data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees }),
+    [data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 

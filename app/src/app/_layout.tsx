@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DirectProvider } from '@/data/direct';
+import { Ouverture } from '@/components/Ouverture';
 import { DataProvider } from '@/data/store';
 import { useTheme } from '@/theme';
 
@@ -29,6 +30,7 @@ export default function RootLayout() {
         <DirectProvider>
           <StatusBar style="auto" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+          <Ouverture />
         </DirectProvider>
       </DataProvider>
     </SafeAreaProvider>
