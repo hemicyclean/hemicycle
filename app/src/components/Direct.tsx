@@ -7,6 +7,15 @@ import { F, useTheme } from '@/theme';
 import { BoutonVideo, go } from './items';
 import { Card, Dot, Grow, Icon, Kicker, Row, T1, T2, T3 } from './ui';
 
+/** Fiche de l'amendement en discussion : sort annoncé par eLiasse, sinon « en discussion ». */
+const SORTS_DIRECT: Record<string, string> = { adopté: 'adopte', rejeté: 'rejete', tombé: 'tombe', 'non soutenu': 'nonSoutenu', retiré: 'retire' };
+export function lienAmendementDirect(d: EnDirect) {
+  const a = d.amendement!;
+  const etat = SORTS_DIRECT[(a.sort ?? '').toLowerCase()];
+  const q = new URLSearchParams({ etat: etat ?? 'aExaminer', raison: etat ? '' : 'en-discussion', dossier: d.dossier ?? '', titre: d.texteLibelle });
+  return `/amendement/${a.uid}?${q.toString()}`;
+}
+
 export const regarderDirect = () => WebBrowser.openBrowserAsync(PAGE_DIRECTS);
 
 function Progression({ d, sombre }: { d: EnDirect; sombre?: boolean }) {
@@ -67,11 +76,14 @@ export function CarteSeance() {
       {st.detail ? <Text style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#C9D1E6' }}>{st.detail}</Text> : null}
 
       {amdt?.amendement ? (
-        <View style={{ backgroundColor: '#ffffff14', borderRadius: 14, padding: 12, gap: 3 }}>
-          <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Amendement appelé</Text>
+        <Pressable accessibilityRole="link" accessibilityLabel={`Ouvrir l’amendement n° ${amdt.amendement.numero}`} disabled={!amdt.amendement.uid} onPress={() => go(lienAmendementDirect(amdt))} style={{ backgroundColor: '#ffffff14', borderRadius: 14, padding: 12, gap: 3 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Amendement appelé</Text>
+            {amdt.amendement.uid ? <Text style={{ fontFamily: F.ui8, fontSize: 13, color: blanc }}>Le lire →</Text> : null}
+          </View>
           <Text style={{ fontFamily: F.ui7, fontSize: 16, color: blanc }}>{`${amdt.amendement.article ? amdt.amendement.article + ' · ' : ''}n° ${amdt.amendement.numero}`}</Text>
           <Text style={{ fontFamily: F.ui6, fontSize: 14, color: '#C9D1E6' }}>{`${amdt.amendement.auteur}${amdt.amendement.sort ? ' · ' + amdt.amendement.sort.toLowerCase() : ''}`}</Text>
-        </View>
+        </Pressable>
       ) : null}
       {amdt ? <Progression d={amdt} sombre /> : null}
 
@@ -136,7 +148,7 @@ export function CommissionsEnDirect() {
             <Grow gap={4}>
               <Kicker color={o?.couleur ?? c.mut}>{o?.court ?? o?.nom ?? 'Commission'}</Kicker>
               <T1>{d.texteLibelle}</T1>
-              {d.amendement ? <T2>{`${d.amendement.article ? d.amendement.article + ' · ' : ''}amendement ${d.amendement.numero}${d.amendement.sort ? ' · ' + d.amendement.sort.toLowerCase() : ''}`}</T2> : null}
+              {d.amendement ? <Pressable accessibilityRole="link" disabled={!d.amendement.uid} onPress={() => go(lienAmendementDirect(d))}><T2 style={{ color: c.acc }}>{`${d.amendement.article ? d.amendement.article + ' · ' : ''}amendement ${d.amendement.numero}${d.amendement.sort ? ' · ' + d.amendement.sort.toLowerCase() : ''} →`}</T2></Pressable> : null}
               <Progression d={d} />
               {(() => { const v = directPour(false, o?.nom ?? '', directs); return v ? <BoutonVideo etat="direct" url={v.url} /> : null; })()}
             </Grow>

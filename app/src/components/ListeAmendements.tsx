@@ -15,8 +15,9 @@ export function lienAmendement(a: LigneAmdt, titre = '') {
   return `/amendement/${a.uid}?${q.toString()}`;
 }
 
-export function PastilleEtat({ etat }: { etat: EtatAmdt }) {
-  const [, lib, col] = ETATS_AMDT[etat] ?? ETATS_AMDT.nonConfirme;
+export function PastilleEtat({ etat, libelle }: { etat: EtatAmdt; libelle?: string }) {
+  const [, l, col] = ETATS_AMDT[etat] ?? ETATS_AMDT.nonConfirme;
+  const lib = libelle ?? l;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, backgroundColor: col + '22' }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: col }} />

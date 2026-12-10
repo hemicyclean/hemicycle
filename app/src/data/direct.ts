@@ -24,7 +24,7 @@ export interface EnDirect {
   texteLibelle: string;
   texteNumero: string;
   dossier?: string;          // identifiant du dossier dans les données Hémicycle
-  amendement?: { numero: string; article: string; auteur: string; sort: string | null };
+  amendement?: { uid: string; numero: string; article: string; auteur: string; sort: string | null };
   examines: number; total: number;
 }
 
@@ -81,7 +81,7 @@ function useDirectSource(): Direct {
           texteLibelle: ex.texte.libelle,
           texteNumero: ex.texte.bibard,
           dossier: docs.current[ex.texte.uid],
-          amendement: a ? { numero: a.numero, article: a.division?.titre ?? '', auteur: a.auteur?.libelle ?? '', sort: a.sort } : undefined,
+          amendement: a ? { uid: a.uid, numero: a.numero, article: a.division?.titre ?? '', auteur: a.auteur?.libelle ?? '', sort: a.sort } : undefined,
           examines: stat?.nombreAmendementsExamines ?? 0,
           total: stat?.nombreAmendementsTotal ?? 0,
         };

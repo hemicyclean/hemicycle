@@ -89,7 +89,7 @@ export default function FicheAmendement() {
       <Section gap={8}>
         <Kicker>{`Amendement n° ${o?.numero ?? '…'} · ${seance ? 'séance publique' : 'commission'}${o?.parent ? ' · sous-amendement' : ''}`}</Kicker>
         <Title size={24}>{o ? titreCourt(o.expose, 160) || `Amendement n° ${o.numero}` : 'Chargement…'}</Title>
-        <PastilleEtat etat={etat} />
+        <PastilleEtat etat={etat} libelle={raison === 'en-discussion' ? 'En cours d’examen' : undefined} />
       </Section>
 
       <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: ETATS_AMDT[etat][2] }}>
