@@ -4,17 +4,20 @@ circonscriptions du ministère de l'Intérieur (découpage de 2010, inchangé de
 import csv, io, json, sys, collections, openpyxl
 cp_csv, xlsx, sortie = sys.argv[1:4]
 wb = openpyxl.load_workbook(xlsx, read_only=True)
-ws = wb.worksheets[0]
+for w in wb.worksheets:
+    print('FEUILLE', w.title, file=sys.stderr)
+    for r in list(w.iter_rows(values_only=True, max_row=6)): print('   ', r, file=sys.stderr)
+ws = max(wb.worksheets, key=lambda w: w.max_row or 0)
 lignes = list(ws.iter_rows(values_only=True))
 # Repère l'en-tête (colonnes département, commune, circonscription).
-entete_i = next(i for i, r in enumerate(lignes[:15]) if r and any(isinstance(x, str) and 'circonscription' in x.lower() for x in r))
+entete_i = next(i for i, r in enumerate(lignes[:15]) if r and any(isinstance(x, str) and 'circ' in x.lower() for x in r))
 entete = [str(x or '').lower() for x in lignes[entete_i]]
 print('entete', entete, file=sys.stderr)
 def col(*mots):
     return next(i for i, h in enumerate(entete) if all(m in h for m in mots))
 i_dep = col('département') if any('département' in h for h in entete) else col('dep')
 i_com = next(i for i, h in enumerate(entete) if 'commune' in h and ('code' in h or 'insee' in h))
-i_circ = next(i for i, h in enumerate(entete) if 'circonscription' in h and 'nom' not in h)
+i_circ = next(i for i, h in enumerate(entete) if 'circ' in h and 'nom' not in h and 'lib' not in h)
 circos = collections.defaultdict(set)
 for r in lignes[entete_i + 1:]:
     if not r or r[i_dep] is None or r[i_com] is None or r[i_circ] is None: continue
