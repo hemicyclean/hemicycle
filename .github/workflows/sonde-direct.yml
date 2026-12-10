@@ -6,14 +6,13 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Direct pendant la séance
+      - name: Séance du jour dans l'agenda brut
         run: |
           mkdir -p sonde && cd sonde
-          curl -sL -A 'Mozilla/5.0' -o derouleur.json "https://www.assemblee-nationale.fr/local/derouleur/derouleur.json?t=$(date +%s)"
-          curl -sL -A 'Mozilla/5.0' -o direct.html https://videos.assemblee-nationale.fr/direct.php
-          curl -sL -o examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
-          curl -sL -o prochain.json https://eliasse.assemblee-nationale.fr/api-eliasse/prochainadiscuter
-          date -u > heure.txt; ls -la
+          curl -sfL -o a.zip https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip && unzip -q a.zip -d a
+          grep -rl '2026-12-10T09:00' a | head -3 | while read f; do grep -q 'PO838901' "$f" && cp "$f" seance-10-12.json; done
+          grep -rl '2026-12-04T09:00\|2026-11-27T09:00' a | head -5 | while read f; do grep -q 'PO838901' "$f" && cp "$f" seance-autre-$(basename $f); done
+          rm -rf a a.zip; ls
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
