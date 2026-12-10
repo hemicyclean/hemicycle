@@ -8,10 +8,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Liens des documents
+      - name: Amendements du texte en séance
         run: |
           mkdir -p sonde && cd sonde
-          for u in https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L17B0468-tII-v2.html https://www.assemblee-nationale.fr/dyn/opendata/PNREANR5L17B0006.html https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L17B0468.html https://www.assemblee-nationale.fr/dyn/docs/PNREANR5L17B0006.raw https://www.assemblee-nationale.fr/dyn/17/textes/l17b0006_proposition-resolution https://www.assemblee-nationale.fr/dyn/17/rapports/cion_fin/l17b0468-tii-vol2_rapport-fond https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N50195; do curl -sL -A 'Mozilla/5.0' -o /tmp/p -w "%{http_code} %{content_type} %{size_download} %{url_effective} <- $u\n" "$u"; grep -o '<title>[^<]*' /tmp/p | head -1; done > liens.txt; cat liens.txt
+          A=https://eliasse.assemblee-nationale.fr/api-eliasse
+          curl -s "$A/prochainadiscuter" -o prochain.json; cat prochain.json | head -c 1500; echo
+          curl -s "$A/examens" -o examens.json
+          curl -s -o derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json
+          node -e '
+            const p=require("./prochain.json"); const ex=require("./examens.json");
+            const s=p.find(x=>x.uidOrgane==="PO838901")||p[0]; console.log("prochain",JSON.stringify(s));
+            const e=ex.filter(x=>x.uid===s.uidExamen); console.log("examen",JSON.stringify(e).slice(0,1500));
+            console.log(JSON.stringify({u:s.uidExamen,t:s.uidTexte}));
+            require("fs").writeFileSync("ids.txt", s.uidExamen+" "+s.uidTexte);
+          '
+          read E T < ids.txt
+          curl -s "$A/examens/$E/statistiques" -o stats.json; cat stats.json; echo
+          curl -s "$A/textes/$T/examens/$E/amendements" -o amdts.json; node -e 'const a=require("./amdts.json"); console.log("liste amendements", Array.isArray(a)?a.length:JSON.stringify(a).slice(0,500)); if(Array.isArray(a)) console.log(JSON.stringify(a.slice(0,2)).slice(0,1200))' || head -c 600 amdts.json
+          for x in discussion derouleur; do curl -s -o "$x-e.json" -w "$x %{http_code}\n" "$A/textes/$T/examens/$E/$x"; done
+          node -e '
+            const d=require("./derouleur.json"); const j=JSON.stringify(d); console.log("derouleur taille",j.length, Object.keys(d));
+            const t=(j.match(/"type":"[^"]+"/g)||[]).reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{}); console.log(t);
+            console.log(j.slice(0,2500));
+          '
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
