@@ -8,12 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Types de documents
+      - name: Liens des documents
         run: |
           mkdir -p sonde && cd sonde
-          curl -sfL -o d.zip https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q d.zip -d dos && rm d.zip
-          node ../depot/collecte/outils/sonde-documents.mjs dos > docs.txt; cat docs.txt | head -80
-          rm -rf dos
+          for u in https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L17B0468-tII-v2.html https://www.assemblee-nationale.fr/dyn/opendata/PNREANR5L17B0006.html https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L17B0468.html https://www.assemblee-nationale.fr/dyn/docs/PNREANR5L17B0006.raw https://www.assemblee-nationale.fr/dyn/17/textes/l17b0006_proposition-resolution https://www.assemblee-nationale.fr/dyn/17/rapports/cion_fin/l17b0468-tii-vol2_rapport-fond https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N50195; do curl -sL -A 'Mozilla/5.0' -o /tmp/p -w "%{http_code} %{content_type} %{size_download} %{url_effective} <- $u\n" "$u"; grep -o '<title>[^<]*' /tmp/p | head -1; done > liens.txt; cat liens.txt
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
