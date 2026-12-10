@@ -64,6 +64,8 @@ export interface Reunion {
   videoUrl?: string; videoTitre?: string;
   /** Captation prévue mais vidéo pas encore en ligne. */
   videoStatut?: 'attente';
+  /** Groupe bénéficiant d'une journée réservée (séance publique). */
+  reserveA?: string;
 }
 
 export interface Scrutin {

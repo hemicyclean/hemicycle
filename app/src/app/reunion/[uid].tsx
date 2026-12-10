@@ -2,6 +2,9 @@ import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { AjouterAgenda, EnClair } from '@/components/comprendre';
+import { DerouleSeance } from '@/components/DerouleSeance';
+import { useDirect } from '@/data/direct';
+import { notionsReunion } from '@/data/glossaire';
 import { TexteExplique } from '@/components/Terme';
 import { F } from '@/theme';
 import { BoutonVideo, Empty, go, TexteRow, useVideoReunion } from '@/components/items';
@@ -16,6 +19,7 @@ export default function FicheReunion() {
   const c = useTheme();
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const { data, suit, basculer } = useData();
+  const { directs } = useDirect();
   const e = data.agenda.find((x) => x.uid === uid);
   const video = useVideoReunion(e ?? ({} as never));
   if (!e) return <Screen back><Empty>Cette réunion n’est plus dans l’agenda (réunions des 14 derniers jours et des 45 prochains).</Empty></Screen>;
@@ -38,12 +42,15 @@ export default function FicheReunion() {
         </View>
       </Section>
 
-      <EnClair texte={[e.objet, ...(e.points ?? []), org?.nom ?? ''].join(' ')} ia={`reunion:${e.uid}`} />
+      <EnClair texte={e.objet} ia={`reunion:${e.uid}`} notions={notionsReunion(e, seance ? directs?.find((x) => x.seance)?.titre : undefined)} />
+      {e.reserveA || /journ[ée]e r[ée]serv/i.test(`${e.videoTitre ?? ''} ${seance ? directs?.find((x) => x.seance)?.titre ?? '' : ''}`) ? <T2>{`Journée réservée${e.reserveA ? ` au groupe ${e.reserveA}` : ` (${(`${e.videoTitre ?? ''} ${directs?.find((x) => x.seance)?.titre ?? ''}`.match(/r[ée]serv[ée]e du groupe (\S+)/i) ?? [])[1] ?? 'à un groupe'})`} : ce groupe a choisi les textes examinés aujourd’hui.`}</T2> : null}
 
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         {video ? <BoutonVideo {...video} /> : <T3>Pas de retransmission annoncée pour cette réunion.</T3>}
         {e.etat !== 'annulee' ? <AjouterAgenda e={e} /> : null}
       </View>
+
+      {seance ? <DerouleSeance date={e.date} heure={e.heure} /> : null}
 
       <Section>
         <H2>Ordre du jour</H2>

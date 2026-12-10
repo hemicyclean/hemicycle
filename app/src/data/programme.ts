@@ -7,7 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { maintenantParis } from './direct';
-import { notionsDans } from './glossaire';
+import { notionsReunion } from './glossaire';
 import { useData } from './store';
 import type { Reunion } from './types';
 
@@ -36,12 +36,12 @@ export function useProgramme() {
     for (const e of data.agenda.filter((x) => x.date === jour && x.etat !== 'annulee')) {
       const p = pourquoi(e); if (!p) continue;
       const org = e.organe === 'seance' ? { nom: 'Séance publique', court: 'Séance publique', couleur: '#C0392B' } : data.organes[e.organe];
-      const notion = notionsDans([e.objet, ...(e.points ?? []), org?.nom ?? ''].join(' '), 1)[0];
+      const notion = notionsReunion(e)[0];
       liste.push({ cle: e.uid ?? String(e.id), heure: e.heure, titre: org?.court ?? org?.nom ?? 'Réunion', organe: org?.nom ?? '', couleur: org?.couleur ?? '#5D6D7E', objet: e.points?.length ? e.points.slice(0, 3).join(' · ') : e.objet, explication: notion?.express, notion: notion?.cle, lien: `/reunion/${e.uid}`, pourquoi: p });
     }
     // Citoyen sans suivi : la séance publique du jour et ses temps forts.
     if (!liste.length) for (const e of data.agenda.filter((x) => x.date === jour && x.organe === 'seance' && x.etat !== 'annulee')) {
-      const notion = notionsDans([e.objet, ...(e.points ?? [])].join(' '), 1)[0];
+      const notion = notionsReunion(e)[0];
       liste.push({ cle: e.uid ?? String(e.id), heure: e.heure, titre: 'Séance publique', organe: 'Séance publique', couleur: '#C0392B', objet: e.points?.length ? e.points.slice(0, 3).join(' · ') : e.objet, explication: notion?.express, notion: notion?.cle, lien: `/reunion/${e.uid}`, pourquoi: 'Au programme de l’hémicycle' });
     }
     return liste.sort((a, b) => (a.heure.padStart(5, '0') < b.heure.padStart(5, '0') ? -1 : 1)).slice(0, 10);

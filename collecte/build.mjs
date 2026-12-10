@@ -230,6 +230,8 @@ for (const r of reunionsBrutes) {
     texte: refs.find((x) => idsTextes.has(x)), deputes: [], etat, etatOfficiel: etatBrut || undefined,
     textes: [...new Set(refs.filter((x) => idsTextes.has(x)))],
     // Ordre du jour complet de la séance publique (plusieurs textes peuvent s'y succéder).
+    // Journée réservée à un groupe (« niche ») : repérée dans la réunion officielle si elle le mentionne.
+    reserveA: estSeance ? (JSON.stringify(r).match(/(?:journ[ée]e|ordre du jour) r[ée]serv[ée]e? (?:au|du) groupe ([^"\\]{2,60}?)(?:\s*\(|"|\\)/i)?.[1]?.trim() || undefined) : undefined,
     points: estSeance ? [...new Set([...resume, ...points.map((p) => txt(p.objet))].map((x) => majuscule(couper(propre(x || ''), 160))).filter((x) => x.length > 3))].slice(0, 8) : undefined, video: r.captationVideo === true || r.captationVideo === 'true',
   });
 }
@@ -243,8 +245,11 @@ for (const e of agenda) {
     g.push('seance');
     if (/questions au gouvernement/i.test(tout)) g.push('qag');
     if (/vote solennel|explications de vote et vote par scrutin public|vote par scrutin public sur l.ensemble/i.test(tout)) g.push('vote-solennel');
-    if (/motion de censure/i.test(tout)) g.push('censure');
-    if (/déclaration du gouvernement|article 50-1/i.test(tout)) g.push('declaration');
+    // Procédure en tête de chaque point, sans le titre des textes (« motion de censure constructive »
+    // dans le titre d'une proposition de loi n'est pas une motion de censure).
+    const tetes = [e.objet, ...(e.points ?? [])].map((p) => p.split(/\s(?:de la|du|des|d’une|d'une)\s(?:proposition|projet)/i)[0]).join(' ');
+    if (/motions? de censure/i.test(tetes)) g.push('censure');
+    if (/déclaration du gouvernement|article 50-1/i.test(tetes)) g.push('declaration');
   } else if (organesSortie[e.organe]?.court === 'CMP') g.push('cmp');
   else if (comper.some((o) => txt(o.uid) === e.organe)) g.push('commission');
   else g.push('autre');

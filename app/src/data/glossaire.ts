@@ -287,3 +287,28 @@ export function notionsDans(texte: string, max = 3): Notion[] {
   const generales = new Set(['seance-publique', 'commission', 'projet-proposition', 'amendement', 'discussion-articles']);
   return [...trouvees.filter((n) => !generales.has(n.cle)), ...trouvees.filter((n) => generales.has(n.cle))].slice(0, max);
 }
+
+/**
+ * Notions qui expliquent une réunion : d'abord sa nature (journée réservée, questions au
+ * Gouvernement, vote solennel, CMP…), puis la procédure annoncée en tête de chaque point de
+ * l'ordre du jour (« Discussion », « Explications de vote »…). Les titres des textes eux-mêmes
+ * sont ignorés : « motion de censure constructive » dans un titre n'est pas une motion de censure.
+ */
+export function notionsReunion(e: { organe: string; objet: string; points?: string[]; genres?: string[]; reserveA?: string; videoTitre?: string }, titreDirect?: string): Notion[] {
+  const cles: string[] = [];
+  const tout = [e.objet, e.videoTitre ?? '', titreDirect ?? ''].join(' ');
+  if (e.reserveA || /journ[ée]e r[ée]serv/i.test(tout)) cles.push('journee-reservee');
+  const g = e.genres ?? [];
+  if (g.includes('qag')) cles.push('qag');
+  if (g.includes('vote-solennel')) cles.push('vote-solennel');
+  if (g.includes('censure')) cles.push('motion-censure');
+  if (g.includes('declaration')) cles.push('declaration-gouvernement');
+  if (g.includes('cmp')) cles.push(/bureau/i.test(e.objet) ? 'bureau-cmp' : 'cmp');
+  // Procédure en tête de chaque point, avant le titre du texte.
+  const tetes = (e.points?.length ? e.points : [e.objet]).map((p) => p.split(/\s(?:de la|du|des|d’une|d'une|sur la|sur le)\s(?:proposition|projet|rapport)/i)[0]);
+  for (const n of notionsDans(tetes.join(' '), 4)) cles.push(n.cle);
+  if (/commission mixte paritaire/i.test(tout + (e.points ?? []).join(' '))) cles.push('cmp');
+  if (/nouvelle lecture|lecture d[ée]finitive/i.test((e.points ?? []).join(' ') + e.objet)) cles.push('lecture');
+  cles.push(e.organe === 'seance' ? 'seance-publique' : 'commission');
+  return [...new Set(cles)].map((k) => notion(k)).filter((n): n is Notion => !!n).slice(0, 3);
+}

@@ -1,0 +1,86 @@
+import { View, Text } from 'react-native';
+import { maintenantParis, useDirect } from '@/data/direct';
+import type { Ligne, Phase } from '@/data/seance';
+import { useData } from '@/data/store';
+import { F, useTheme } from '@/theme';
+import { go } from './items';
+import { Card, H2, Pill, T3 } from './ui';
+
+const liste = <T,>(x: T | T[] | undefined): T[] => (x == null ? [] : Array.isArray(x) ? x : [x]);
+/** Durée prévue d'une ligne du dérouleur, en minutes (temps de parole publiés ; valeurs indicatives sinon). */
+const duree = (l: Ligne) => (l.ligne_duree ? Number(l.ligne_duree) : l.ligne_type === 'ADT' ? 2 : l.ligne_type === 'ARTICLE' ? 1 : l.ligne_type === 'INTERVGVT' ? 10 : l.ligne_type === 'LIBRE' ? 0 : 3);
+const hm = (min: number) => `${Math.floor(min / 60) % 24}h${String(Math.round(min % 60)).padStart(2, '0')}`;
+const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Déroulé de la séance du jour d'après le dérouleur officiel : chaque texte, son état
+ * (terminé, en cours, à venir) et une heure de passage ESTIMÉE à partir des temps de parole
+ * prévus et du nombre d'amendements. L'estimation est signalée comme telle.
+ */
+export function DerouleSeance({ date, heure }: { date: string; heure: string }) {
+  const c = useTheme();
+  const { data } = useData();
+  const { derouleur } = useDirect();
+  const d = derouleur?.racine;
+  if (!d) return null;
+  const debut = new Date(d.jaune.jaune_date_time);
+  const jour = debut.toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const h = debut.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  const [hh, mm] = h.split(':').map(Number);
+  const debutMin = hh * 60 + mm;
+  const [eh, em] = heure.split('h').map((x) => Number(x || 0));
+  // Le dérouleur ne couvre qu'une séance : celle qui commence à cette heure-là ce jour-là.
+  if (jour !== date || Math.abs(debutMin - (eh * 60 + em)) > 20) return null;
+
+  const phases = liste<Phase>(d.contenu.phase).filter((p) => p.phase_type !== 'IS');
+  const lignes = phases.flatMap((p, i) => liste<Ligne>(p.ligne).map((l) => ({ l, i })));
+  const courante = lignes.map((x) => x.l.ligne_video_highlighted === 'true').lastIndexOf(true);
+  const n = maintenantParis();
+  const enCours = courante >= 0 && n.date === jour;
+  // Heure estimée de début de chaque ligne.
+  const depart = enCours ? n.minutes - duree(lignes[courante].l) / 2 : debutMin;
+  const heures: number[] = [];
+  let t = depart;
+  lignes.forEach((x, k) => { if (enCours && k < courante) { heures.push(NaN); return; } heures.push(t); t += duree(x.l); });
+
+  // Regroupement par texte (une discussion générale et sa discussion des articles forment un texte).
+  const textes: { titre: string; phases: number[]; types: Set<string>; amendements: number; scrutin: boolean }[] = [];
+  phases.forEach((p, i) => {
+    const titre = p.phase_libelle ?? '';
+    let x = textes.find((y) => y.titre === titre);
+    if (!x) { x = { titre, phases: [], types: new Set(), amendements: 0, scrutin: false }; textes.push(x); }
+    x.phases.push(i); x.types.add(p.phase_type ?? '');
+    x.amendements += liste<Ligne>(p.ligne).filter((l) => l.ligne_type === 'ADT').length;
+    if (/scrutin public/i.test(JSON.stringify((p as { p?: unknown }).p ?? ''))) x.scrutin = true;
+  });
+
+  return (
+    <View style={{ gap: 8 }}>
+      <H2>Déroulé et horaires estimés</H2>
+      <Card>
+        {textes.map((x, k) => {
+          const idx = lignes.map((y, j) => (x.phases.includes(y.i) ? j : -1)).filter((j) => j >= 0);
+          const etat = !enCours ? 'avenir' : idx[idx.length - 1] < courante ? 'fini' : idx[0] <= courante ? 'encours' : 'avenir';
+          const debutTexte = heures[idx.find((j) => !isNaN(heures[j])) ?? -1];
+          const titreOfficiel = data.textes.find((tt) => { const a = norm(tt.titre), b = norm(x.titre.replace(/\s*\([^)]{2,8}\)$/, '')); return b.length > 10 && (a.includes(b) || b.includes(a)); });
+          return (
+            <View key={x.titre} style={{ flexDirection: 'row', gap: 12, padding: 14, borderBottomWidth: k === textes.length - 1 ? 0 : 1, borderBottomColor: c.line2, opacity: etat === 'fini' ? 0.55 : 1 }}>
+              <View style={{ width: 62 }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 15, color: etat === 'encours' ? c.live : c.ink }}>{etat === 'fini' ? 'Fait' : etat === 'encours' ? 'En cours' : debutTexte ? `≈ ${hm(debutTexte)}` : ''}</Text>
+              </View>
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text onPress={titreOfficiel ? () => go(`/texte/${titreOfficiel.id}`) : undefined} style={{ fontFamily: F.ui7, fontSize: 15, lineHeight: 20, color: titreOfficiel ? c.acc : c.ink }}>{titreOfficiel?.titre ?? x.titre.charAt(0) + x.titre.slice(1).toLowerCase()}</Text>
+                <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                  {x.types.has('DG') ? <Pill tone="neutral">Discussion générale</Pill> : null}
+                  {x.types.has('DA') ? <Pill tone="neutral">{`Articles · ${x.amendements} amendement${x.amendements > 1 ? 's' : ''}`}</Pill> : null}
+                  {x.scrutin ? <Pill tone="com">Scrutin public annoncé</Pill> : null}
+                </View>
+              </View>
+            </View>
+          );
+        })}
+      </Card>
+      <T3>{`Le dérouleur ne couvre que la séance en cours ou la prochaine : les autres textes inscrits passeront lors des séances suivantes si le temps le permet. Heures estimées par Hémicycle, ${enCours ? 'à partir du point où en est la séance' : `à partir de l’ouverture à ${h.replace(':', 'h')}`}, des temps de parole publiés et d’environ 2 minutes par amendement. Elles peuvent beaucoup varier (suspensions, débats plus longs). Source : dérouleur officiel, mis à jour à ${new Date(d.jaune.extract_date_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.`}</T3>
+    </View>
+  );
+}

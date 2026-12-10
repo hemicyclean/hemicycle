@@ -27,10 +27,10 @@ export function BoutonEnClair({ cle, ia, libelle = 'En clair' }: { cle?: string;
  * Encadré « En clair » : l'explication propre à l'élément (IA, si disponible),
  * sinon l'explication de la procédure repérée dans l'intitulé officiel.
  */
-export function EnClair({ texte, ia, titre = 'En clair' }: { texte: string; ia?: string; titre?: string }) {
+export function EnClair({ texte, ia, titre = 'En clair', notions: imposees }: { texte: string; ia?: string; titre?: string; notions?: Notion[] }) {
   const c = useTheme();
   const { explication } = useExplication(ia ?? null);
-  const notions = notionsDans(texte);
+  const notions = imposees ?? notionsDans(texte);
   if (!explication && !notions.length) return null;
   return (
     <Card style={{ padding: 16, gap: 10, borderColor: c.acc + '55' }}>

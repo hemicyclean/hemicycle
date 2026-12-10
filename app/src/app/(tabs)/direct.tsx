@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { CarteSeance, CommissionsEnDirect, SourceDirect } from '@/components/Direct';
+import { DerouleSeance } from '@/components/DerouleSeance';
 import { Empty, FlashItem, ReunionItem } from '@/components/items';
 import { Card, Chip, Dot, H2, Kicker, Screen, Section, SourceLine, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
@@ -17,6 +18,7 @@ export default function Direct() {
   const [mesSuivis, setMesSuivis] = useState(false);
   const [commission, setCommission] = useState<string | null>(null);
   const aujourdhui = maintenantParis().date;
+  const seanceDuJour = [...data.agenda].reverse().find((e) => e.organe === 'seance' && e.date === aujourdhui && e.etat !== 'annulee' && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) <= maintenantParis().minutes + 60);
 
   const mine = (f: Flash) => (f.texte && suit('textes', f.texte)) || (f.organe && suit('organes', f.organe));
   const source = vue === 'seance' ? data.fil : (data.filCommissions ?? []);
@@ -42,7 +44,7 @@ export default function Direct() {
         ))}
       </View>
 
-      {vue === 'seance' ? <CarteSeance /> : (
+      {vue === 'seance' ? <><CarteSeance />{seanceDuJour ? <DerouleSeance date={seanceDuJour.date} heure={seanceDuJour.heure} /> : null}</> : (
         <Section>
           <H2>En cours dans les commissions</H2>
           <CommissionsEnDirect />
