@@ -8,21 +8,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Niche LFI de novembre 2025
+      - name: Résultats du soir
         run: |
           mkdir -p sonde && cd sonde
-          B=https://data.assemblee-nationale.fr/static/openData/repository/17
-          curl -sfL -o ag.zip $B/vp/reunions/Agenda.json.zip && unzip -q ag.zip -d ag && rm ag.zip
-          curl -sfL -o d.zip $B/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q d.zip -d dos && rm d.zip
+          curl -s -o derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json
           node -e '
-            const fs=require("fs"),path=require("path");
-            const walk=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
-            for (const f of walk("ag")) { const s=fs.readFileSync(f,"utf8"); if(!/"timeStampDebut":"2025-11-2[6-8]/.test(s)||!/PO838901/.test(s)) continue; const r=JSON.parse(s).reunion; const pts=[].concat(r.ODJ?.pointsODJ?.pointODJ??[]); console.log("==",r.timeStampDebut,r.cycleDeVie?.etat); for(const p of pts) console.log("  ",JSON.stringify(p.dossiersLegislatifsRefs??null),"|",(p.objet||"").slice(0,110)); }
-            for (const f of walk("dos")) { const s=fs.readFileSync(f,"utf8"); if(!/DLR5L17N5297[23]|DLR5L17N52966/.test(s)) continue; const j=JSON.parse(s); const d=j.dossierParlementaire; if(!d) continue; if(!/DLR5L17N5297[23]|DLR5L17N52966/.test(d.uid)) continue;
-              console.log("##",d.uid,d.titreDossier?.titre?.slice(0,60),"| initiateur",JSON.stringify(d.initiateur).slice(0,200));
-              const pr=(a,n)=>{for(const x of [].concat(a??[])){console.log("    ".repeat(n)+x.codeActe,String(x.dateActe||"").slice(0,10),x.statutConclusion?.libelle??"");pr(x.actesLegislatifs?.acteLegislatif,n+1);}}; pr(d.actesLegislatifs?.acteLegislatif,1); }
-          ' | head -120
-          rm -rf ag dos
+            const d=require("./derouleur.json").racine; const L=(x)=>x==null?[]:Array.isArray(x)?x:[x];
+            for (const p of L(d.contenu.phase)) { const lignes=L(p.ligne); console.log("PHASE",p.phase_type,"|",(p.phase_libelle||"").slice(0,60),"|",lignes.length);
+              for (const l of lignes) if (!/ADT|ARTICLE/.test(l.ligne_type)) console.log("   ",l.ligne_type,"|",JSON.stringify(l).slice(0,260)); }
+          ' | head -150
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html
+          node -e 'const s=require("fs").readFileSync("scr.html","utf8"); for (const b of s.split(/data-id="VTANR5L17V/).slice(1,12)) { const t=b.slice(0,3000).replace(/<[^>]+>/g," ").replace(/\s+/g," "); console.log(t.slice(0,260)); }'
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
