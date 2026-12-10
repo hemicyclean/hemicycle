@@ -456,15 +456,26 @@ const journees = [];
       if (dec && /rejet/i.test(dec.statut)) return { ...base, resultat: { statut: 'rejete', date: jour, detail: 'vote', ...vote } };
       if (dec && /adopt/i.test(dec.statut)) return { ...base, resultat: { statut: 'adopte', date: jour, detail: /consid[ée]r/i.test(dec.statut) ? '49-3' : 'vote', definitif: definitif(dec.statut), ...vote } };
       if (sc) return { ...base, resultat: { statut: sc.resultat === 'Adopté' ? 'adopte' : 'rejete', date: jour, detail: 'scrutin', definitif: sc.resultat === 'Adopté' && definitif(''), ...vote } };
+      const retrait = duJour.find((a) => /RTRINI/i.test(a.code) || /retrait de l.initiative|retir[ée]e? de l.ordre du jour/i.test(a.libelle ?? ''));
+      if (retrait) return { ...base, resultat: { statut: 'retire', date: jour, detail: 'officiel' } };
       const dgvt = duJour.find((a) => /DGVT/.test(a.code));
       if (dgvt) return { ...base, resultat: { statut: 'interrompu', date: jour, detail: '49-3' } };
       // Les actes officiels sont publiés avec un jour de décalage environ : pas de conclusion avant.
       if (jour >= addDays(TODAY, -1)) return base;
       const report = agenda.find((e) => e.organe === 'seance' && e.date > jour && e.etat !== 'annulee' && (e._refs ?? []).includes(id));
-      if (seanceAct) return { ...base, resultat: { statut: report ? 'reporte' : 'interrompu', date: jour, suite: report?.date } };
+      if (seanceAct) return { ...base, _debattu: true, resultat: { statut: report ? 'reporte' : 'interrompu', date: jour, suite: report?.date } };
       if (report) return { ...base, resultat: { statut: 'reporte', date: jour, suite: report.date } };
       return { ...base, resultat: { statut: 'nonExamine', date: jour } };
     });
+    // Débattu sans décision, alors qu'un texte inscrit après lui a aussi été débattu le même jour :
+    // la séance est passée à la suite avant la fin de l'examen, le texte a donc été retiré
+    // (en journée réservée, par le groupe). Déduction signalée comme telle.
+    textesJ.forEach((t, i) => {
+      if (t._debattu && textesJ.slice(i + 1).some((x) => x._debattu || (x.resultat && ['adopte', 'rejete'].includes(x.resultat.statut) && x.resultat.date === jour))) {
+        t.resultat = { statut: 'retire', date: jour, detail: 'deduit', suite: t.resultat?.suite };
+      }
+    });
+    for (const t of textesJ) delete t._debattu;
     const r = seances.find((e) => e.reserveA);
     journees.push({ date: jour, reserveA: r?.reserveA, reserveDeduite: r?.reserveDeduite, seances: seances.map((e) => ({ uid: e.uid, heure: e.heure })), textes: textesJ });
   }

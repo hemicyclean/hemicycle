@@ -101,8 +101,8 @@ export interface Source { jeu: string; actualise: string }
 
 export type TypeOrgane = 'seance' | 'permanente' | 'speciale' | 'cmp' | 'enquete' | 'amitie' | 'etudes' | 'delegation' | 'mission' | 'office' | 'conference' | 'autre';
 export interface ResultatTexte {
-  statut: 'adopte' | 'rejete' | 'interrompu' | 'nonExamine' | 'reporte';
-  date: string; detail?: 'vote' | 'scrutin' | 'motion-rejet' | '49-3'; libelle?: string;
+  statut: 'adopte' | 'rejete' | 'interrompu' | 'nonExamine' | 'reporte' | 'retire';
+  date: string; detail?: 'vote' | 'scrutin' | 'motion-rejet' | '49-3' | 'officiel' | 'deduit'; libelle?: string;
   definitif?: boolean; scrutin?: number; decompte?: [number, number, number]; suite?: string;
 }
 export interface Journee {

@@ -40,10 +40,11 @@ w('agenda/json/reunion/RU3.json', { reunion: { uid: 'RU3', '@xsi:type': 'seance_
 // Journée passée : un texte adopté, un texte jamais appelé.
 w('dossiers/json/jour.json', { export: { dossiersLegislatifs: { dossier: [
   { dossierParlementaire: { uid: 'DLR5', titreDossier: { titre: 'texte adopté ce jour-là' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, actesLegislatifs: { acteLegislatif: { codeActe: 'AN1', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-03T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS-DEC', dateActe: '2026-12-03T00:00:00+01:00', statutConclusion: { libelle: 'adoptée' } }] } }] } } } } },
+  { dossierParlementaire: { uid: 'DLR7', titreDossier: { titre: 'texte retiré par son groupe' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, actesLegislatifs: { acteLegislatif: { codeActe: 'AN1', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-03T00:00:00+01:00' }] } }] } } } } },
   { dossierParlementaire: { uid: 'DLR6', titreDossier: { titre: 'texte jamais appelé' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }] } } },
 ] } } });
 w('agenda/json/reunion/RU4.json', { reunion: { uid: 'RU4', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-03T09:00:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' },
-  ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion 5', dossiersLegislatifsRefs: { dossierRef: 'DLR5' } }, { objet: 'Discussion 6', dossiersLegislatifsRefs: { dossierRef: 'DLR6' } }] } } } });
+  ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion 7', dossiersLegislatifsRefs: { dossierRef: 'DLR7' } }, { objet: 'Discussion 5', dossiersLegislatifsRefs: { dossierRef: 'DLR5' } }, { objet: 'Discussion 6', dossiersLegislatifsRefs: { dossierRef: 'DLR6' } }] } } } });
 fs.writeFileSync(path.join(dir, 'scrutins-direct.html'), `<div data-id="VTANR5L17V10396 / Bloc de style 'scrutin'"><p>Scrutin public n°10396 sur l&#039;ensemble de la proposition de loi relative à l&#039;encadrement des loyers (première lecture).</p><p>Première séance du mercredi 9 décembre 2026</p><p>Pour l'adoption : 56</p><p>Contre : 40</p><p>Abstention : 3</p><p>L&#039;Assemblée nationale a adopté</p></div>`);
 fs.mkdirSync(path.join(dir, 'scrutins-direct'), { recursive: true });
 fs.writeFileSync(path.join(dir, 'scrutins-direct', '10396.html'), `<p>Nombre de votants : 99</p><ul id="groupeEX" class="x"><li data-organe-id="PO2"><span>(3 membres)</span><ul><li><div><span class="h6 _colored-grey">Pour</span> <span>: 2</span></div><ul><li data-acteur-id="PA1 - PM1">A</li><li data-acteur-id="PA9 - PM9">B</li></ul></li><li><div><span class="h6 _colored-grey">Abstention</span> <span>: 1</span></div><ul><li data-acteur-id="PA8 - PM8">C</li></ul></li></ul></li></ul>`);
@@ -64,7 +65,8 @@ assert.equal(d.deputes[0].circonscription, 'Gironde, 3e circ.');
 assert.deepEqual(d.deputes[0].collaborateurs, ['Paul Aide']);
 assert.equal(d.deputes[0].groupe, 'PO2');
 const j3 = d.journees.find((j) => j.date === '2026-12-03');
-assert.deepEqual(j3.textes.map((t) => [t.id, t.resultat?.statut]), [['DLR5', 'adopte'], ['DLR6', 'nonExamine']], 'résultat des textes d\'une journée passée');
+assert.deepEqual(j3.textes.map((t) => [t.id, t.resultat?.statut]), [['DLR7', 'retire'], ['DLR5', 'adopte'], ['DLR6', 'nonExamine']], 'résultat des textes d\'une journée passée');
+assert.equal(j3.textes[0].resultat.detail, 'deduit', 'retrait déduit : débattu sans décision puis texte suivant examiné');
 assert.equal(j3.textes[0].lecture, 'première lecture');
 assert.deepEqual(d.scrutinsDirect.map((x) => [x.numero, x.date, x.resultat, x.pour, x.contre, x.abstention]), [[10396, '2026-12-09', 'Adopté', 56, 40, 3]]);
 const j9 = d.journees.find((j) => j.date === '2026-12-09');

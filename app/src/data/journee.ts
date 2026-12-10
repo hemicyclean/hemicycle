@@ -10,13 +10,14 @@ import { maintenantParis, useDirect, useStatutSeance, type Examen } from './dire
 import { normaliser, useData } from './store';
 import type { Journee, ResultatTexte } from './types';
 
-export type StatutTexte = 'adopte' | 'rejete' | 'enCours' | 'interrompu' | 'nonExamine' | 'reporte' | 'nonConfirme' | 'aVenir';
+export type StatutTexte = 'adopte' | 'rejete' | 'enCours' | 'interrompu' | 'retire' | 'nonExamine' | 'reporte' | 'nonConfirme' | 'aVenir';
 /** Libellé, couleur et pictogramme de chaque statut, identiques dans toute l'appli. */
 export const STATUTS_TEXTE: Record<StatutTexte, { libelle: string; couleur: string; picto: string }> = {
   adopte: { libelle: 'Adopté', couleur: '#1E8449', picto: '✓' },
   rejete: { libelle: 'Rejeté', couleur: '#C0392B', picto: '✕' },
   enCours: { libelle: 'En cours d’examen', couleur: '#E74C3C', picto: '●' },
   interrompu: { libelle: 'Examen interrompu', couleur: '#E67E22', picto: '❚❚' },
+  retire: { libelle: 'Retiré de l’ordre du jour', couleur: '#6C7A89', picto: '⤺' },
   nonExamine: { libelle: 'Non examiné faute de temps', couleur: '#8E44AD', picto: '⌛' },
   reporte: { libelle: 'Reporté', couleur: '#2E86C1', picto: '↷' },
   nonConfirme: { libelle: 'Résultat non encore confirmé', couleur: '#B7950B', picto: '?' },
@@ -27,7 +28,7 @@ export const STATUTS_TEXTE: Record<StatutTexte, { libelle: string; couleur: stri
 export function libelleCompte(k: StatutTexte, v: number) {
   const pl = v > 1;
   const L: Record<StatutTexte, string> = {
-    adopte: pl ? 'adoptés' : 'adopté', rejete: pl ? 'rejetés' : 'rejeté', enCours: 'en cours d’examen', interrompu: pl ? 'examens interrompus' : 'examen interrompu',
+    adopte: pl ? 'adoptés' : 'adopté', rejete: pl ? 'rejetés' : 'rejeté', enCours: 'en cours d’examen', interrompu: pl ? 'examens interrompus' : 'examen interrompu', retire: pl ? 'retirés' : 'retiré',
     nonExamine: pl ? 'non examinés faute de temps' : 'non examiné faute de temps', reporte: pl ? 'reportés' : 'reporté', nonConfirme: pl ? 'résultats non encore confirmés' : 'résultat non encore confirmé', aVenir: 'à venir',
   };
   return `${v} ${L[k]}`;
@@ -38,15 +39,41 @@ export interface TexteDuJour {
   ordre: number; statut: StatutTexte; libelle: string; resultat?: ResultatTexte;
   /** Examen eLiasse correspondant (pour la synthèse des amendements). */
   examen?: Examen; resume?: string; enDirect: boolean;
+  /** Groupe bénéficiaire de la journée réservée, le cas échéant. */
+  niche?: string;
+  /** Amendements restés sans sort quand la séance est passée au texte suivant (retrait déduit). */
+  restants?: number;
 }
 
 const fr = (iso?: string) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+
+/** Nombre d'amendements encore sans sort dans le dérouleur officiel de chaque examen (eLiasse). */
+function useRestants(uids: string[]) {
+  const [restants, setRestants] = useState<Record<string, number>>({});
+  const cle = uids.join('|');
+  useEffect(() => {
+    if (!uids.length) return;
+    let vivant = true;
+    const charger = () => Promise.all(uids.map((uid) => fetch(`https://eliasse.assemblee-nationale.fr/api-eliasse/examens/${encodeURIComponent(uid)}/derouleur`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d: { places?: Place[] } | null) => [uid, d ? (d.places ?? []).flatMap((p) => p.amendements).filter((a) => !a.sort).length : -1] as const)))
+      .then((l) => { if (vivant) setRestants(Object.fromEntries(l.filter(([, n]) => n >= 0))); });
+    charger();
+    const id = setInterval(charger, 120_000);
+    return () => { vivant = false; clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cle]);
+  return restants;
+}
 
 export function useJournee(date: string) {
   const { data } = useData();
   const direct = useDirect();
   const statutSeance = useStatutSeance();
   const n = maintenantParis();
+  const jour = data.journees?.find((x) => x.date === date);
+  const uidsPasses = date === n.date && jour ? direct.examensSeance.filter((e) => (data.journees ?? []).some((x) => x.date === date && x.textes.some((t) => data.documents?.[e.texte.uid] === t.id || normaliser(t.titre).includes(normaliser(e.texte.libelle).slice(0, 40))))).map((e) => e.uid).sort() : [];
+  const restants = useRestants(uidsPasses);
   return useMemo(() => {
     const j: Journee | undefined = data.journees?.find((x) => x.date === date);
     if (!j) return null;
@@ -54,23 +81,31 @@ export function useJournee(date: string) {
     const examenDe = (id: string, titre: string) => direct.examensSeance.find((e) => data.documents?.[e.texte.uid] === id)
       ?? direct.examensSeance.find((e) => { const a = normaliser(e.texte.libelle), b = normaliser(titre); return a.length > 15 && (b.includes(a) || a.includes(b)); });
     const courant = aujourdhui && direct.seance ? j.textes.findIndex((t) => t.id === direct.seance!.dossier || normaliser(t.titre).includes(normaliser(direct.seance!.texteLibelle).slice(0, 40))) : -1;
+    const examens = aujourdhui ? j.textes.map((t) => examenDe(t.id, t.titre)) : [];
     const seanceFinie = aujourdhui && statutSeance.etat === 'terminee' && !data.agenda.some((e) => e.organe === 'seance' && e.date === date && e.etat !== 'annulee' && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) > n.minutes);
     const textes: TexteDuJour[] = j.textes.map((t, i) => {
-      const examen = aujourdhui ? examenDe(t.id, t.titre) : undefined;
+      const examen = examens[i];
       const resume = data.textes.find((x) => x.id === t.id)?.resume;
       let statut: StatutTexte;
       if (t.resultat) statut = t.resultat.statut;
       else if (!aujourdhui) statut = date > n.date ? 'aVenir' : 'nonConfirme';
       else if (i === courant) statut = 'enCours';
-      else if (examen?.statut === 'Terminé' || (courant >= 0 && i < courant)) statut = 'nonConfirme';
+      else if (examen?.statut === 'Terminé' || (courant >= 0 && i < courant)) {
+        // La séance est passée à un texte suivant alors que des amendements restaient sans sort :
+        // le texte a été retiré de l'ordre du jour (en journée réservée, par le groupe).
+        const suivantCommence = (courant > i) || examens.slice(i + 1).some((e) => e?.statut === 'Terminé' || e?.statut === 'En cours');
+        statut = suivantCommence && examen?.uid && (restants[examen.uid] ?? 0) > 0 ? 'retire' : 'nonConfirme';
+      }
       else if (seanceFinie) statut = 'nonExamine';
       else statut = 'aVenir';
       const termineMainLevee = statut === 'nonConfirme' && aujourdhui;
-      const libelle = termineMainLevee ? 'Examen terminé · résultat publié plus tard' : statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : STATUTS_TEXTE[statut].libelle;
-      return { ...t, ordre: i + 1, statut, libelle, examen, resume, enDirect: i === courant };
+      const libelle = termineMainLevee ? 'Examen terminé · résultat publié plus tard' : statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : statut === 'retire' && j.reserveA ? 'Retiré par le groupe' : STATUTS_TEXTE[statut].libelle;
+      const restantsT = examen?.uid ? restants[examen.uid] : undefined;
+      const libelleR = statut === 'retire' ? (j.reserveA ? 'Retiré par le groupe' : 'Retiré de l’ordre du jour') : libelle;
+      return { ...t, ordre: i + 1, statut, libelle: libelleR, examen, resume, enDirect: i === courant, restants: restantsT, niche: j.reserveA };
     });
     return { ...j, textes, aujourdhui, enDirect: courant >= 0 };
-  }, [data, date, direct.examensSeance, direct.seance, statutSeance.etat, n.date, n.minutes]);
+  }, [data, date, direct.examensSeance, direct.seance, statutSeance.etat, n.date, n.minutes, restants]);
 }
 
 /** Ce qui s'est passé, pourquoi, et la suite du parcours du texte. */
@@ -102,6 +137,16 @@ export function expliquerTexte(t: TexteDuJour, date: string): { quoi: string; po
       pourquoi: 'La séance s’est arrêtée avant la fin de la discussion (fin de la journée réservée à minuit, ou ordre du jour chargé).',
       suite: r?.suite ? `L’examen doit reprendre ${fr(r.suite)}.` : 'La discussion reprendra si le texte est de nouveau inscrit à l’ordre du jour.',
     };
+    case 'retire': {
+      const groupe = t.niche ? `le groupe ${t.niche.replace(/^groupe /i, '')}` : undefined;
+      const officiel = r?.detail === 'officiel';
+      return {
+        quoi: officiel ? `Le texte a été retiré de l’ordre du jour${r?.date ? `, ${fr(r.date)}` : ''}.`
+          : `L’examen a commencé, puis la séance est passée au texte suivant${t.restants ? ` alors que ${t.restants} amendement${t.restants > 1 ? 's restaient' : ' restait'} à examiner` : ' sans vote sur l’ensemble'} : le texte a été retiré${groupe ? ` par ${groupe}` : ''}.`,
+        pourquoi: `${groupe ? `Lors d’une journée réservée, c’est ${groupe} qui fixe l’ordre du jour : il peut retirer un de ses textes en cours d’examen.` : 'Un texte peut être retiré de l’ordre du jour en cours de séance.'}${officiel ? '' : ' L’Assemblée ne publie pas ce retrait en direct : Hémicycle le déduit du déroulement de la séance (amendements restés sans sort, passage au texte suivant).'}`,
+        suite: 'Le texte n’est ni adopté ni rejeté : il reste déposé et peut être inscrit de nouveau plus tard.',
+      };
+    }
     case 'reporte': return { quoi: 'L’examen du texte a été reporté.', pourquoi: 'Il n’a pas été examiné à la date prévue.', suite: r?.suite ? `Il est de nouveau inscrit ${fr(r.suite)}.` : 'Une nouvelle date doit être fixée par la Conférence des présidents.' };
     case 'nonExamine': return {
       quoi: 'Le texte n’a pas été appelé en séance ce jour-là.',
