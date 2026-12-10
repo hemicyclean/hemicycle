@@ -13,21 +13,19 @@ lignes = list(ws.iter_rows(values_only=True))
 entete_i = next(i for i, r in enumerate(lignes[:15]) if r and any(isinstance(x, str) and 'circ' in x.lower() for x in r))
 entete = [str(x or '').lower() for x in lignes[entete_i]]
 print('entete', entete, file=sys.stderr)
-def col(*mots):
-    return next(i for i, h in enumerate(entete) if all(m in h for m in mots))
-i_dep = col('département') if any('département' in h for h in entete) else col('dep')
-i_com = next(i for i, h in enumerate(entete) if 'commune' in h and ('code' in h or 'insee' in h))
-i_circ = next(i for i, h in enumerate(entete) if 'circ' in h and 'nom' not in h and 'lib' not in h)
+i_dep = entete.index('code dpt'); i_com = entete.index('code commune'); i_circ = entete.index('code circ legislative')
+OUTREMER = {'ZA': '971', 'ZB': '972', 'ZC': '973', 'ZD': '974', 'ZS': '975', 'ZM': '976', 'ZX': '977', 'ZW': '986', 'ZP': '987', 'ZN': '988'}
 circos = collections.defaultdict(set)
 for r in lignes[entete_i + 1:]:
     if not r or r[i_dep] is None or r[i_com] is None or r[i_circ] is None: continue
-    dep = str(r[i_dep]).strip().zfill(2) if str(r[i_dep]).strip().isdigit() else str(r[i_dep]).strip()
+    d = str(r[i_dep]).strip()
+    dep = OUTREMER.get(d, d.zfill(2) if d.isdigit() else d)
     com = str(r[i_com]).strip()
-    com = com.zfill(3) if com.isdigit() else com
-    insee = (dep[:2] + com[-3:]) if len(dep) <= 2 else (dep + com[-2:])
+    insee = dep + com.zfill(3) if len(dep) == 2 else dep + com.zfill(3)[-2:]
     try: n = int(float(str(r[i_circ]).strip()))
     except ValueError: continue
     circos[insee].add(f"{dep.lstrip('0') or '0'}-{n}")
+for w in wb.worksheets[:0]: pass
 print('communes', len(circos), file=sys.stderr)
 # Arrondissements de Paris, Lyon, Marseille : la table les donne au niveau de la commune.
 VILLES = {'751': '75056', '6938': '69123', '132': '13055'}
