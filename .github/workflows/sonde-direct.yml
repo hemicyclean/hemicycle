@@ -8,14 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Actes des dossiers sans sort
+      - name: Types de documents
         run: |
           mkdir -p sonde && cd sonde
-          B=https://data.assemblee-nationale.fr/static/openData/repository/17
-          curl -sfL -o d.zip $B/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q d.zip -d dos && rm d.zip
-          curl -sfL -o am.zip $B/loi/amendements_div_legis/Amendements.json.zip && unzip -q am.zip -d am && rm am.zip
-          node ../depot/collecte/outils/sonde-dossiers.mjs dos am DLR5L17N54629 DLR5L17N52984 DLR5L17N50198 DLR5L17N52428 DLR5L17N50819 DLR5L17N54951 DLR5L17N52655 DLR5L16N47697 > actes.txt; head -c 3000 actes.txt
-          rm -rf dos am
+          curl -sfL -o d.zip https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q d.zip -d dos && rm d.zip
+          node ../depot/collecte/outils/sonde-documents.mjs dos > docs.txt; cat docs.txt | head -80
+          rm -rf dos
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
