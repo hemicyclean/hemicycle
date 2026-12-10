@@ -65,7 +65,8 @@ export function useJournee(date: string) {
       else if (examen?.statut === 'Terminé' || (courant >= 0 && i < courant)) statut = 'nonConfirme';
       else if (seanceFinie) statut = 'nonExamine';
       else statut = 'aVenir';
-      const libelle = statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : STATUTS_TEXTE[statut].libelle;
+      const termineMainLevee = statut === 'nonConfirme' && aujourdhui;
+      const libelle = termineMainLevee ? 'Examen terminé · résultat publié plus tard' : statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : STATUTS_TEXTE[statut].libelle;
       return { ...t, ordre: i + 1, statut, libelle, examen, resume, enDirect: i === courant };
     });
     return { ...j, textes, aujourdhui, enDirect: courant >= 0 };
@@ -109,7 +110,7 @@ export function expliquerTexte(t: TexteDuJour, date: string): { quoi: string; po
     };
     case 'nonConfirme': return {
       quoi: t.examen?.statut === 'Terminé' ? 'L’examen du texte est terminé dans l’hémicycle.' : date < maintenantParis().date ? 'Aucun résultat officiel n’est encore publié pour ce texte.' : 'La séance est passée à la suite de l’ordre du jour.',
-      pourquoi: 'Le vote sur l’ensemble a souvent lieu à main levée : son résultat n’est publié officiellement qu’avec le compte rendu, quelques heures plus tard. Hémicycle n’affiche un résultat qu’une fois publié.',
+      pourquoi: 'Aucun scrutin public n’a eu lieu sur l’ensemble du texte : le vote s’est fait à main levée. Son résultat n’est publié par l’Assemblée qu’avec la mise à jour du dossier, en général le lendemain ; aucune source officielle ne le donne en direct. Hémicycle ne l’affiche qu’une fois publié.',
       suite: 'Le statut sera mis à jour automatiquement dès la publication officielle.',
     };
     default: return { quoi: `Le texte est inscrit ${fr(date)}.`, pourquoi: 'Les textes sont examinés dans l’ordre de l’ordre du jour.', suite: 'Son statut s’actualisera pendant la séance.' };

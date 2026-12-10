@@ -67,8 +67,11 @@ export default function Programme() {
     const duJour = data.agenda.filter((e) => e.date === n.date);
     const horaires = duJour.filter((e) => e.etat !== 'annulee' && (e.organe === 'seance' || coms.has(e.organe) || suivis.organes.includes(e.organe)))
       .sort((a, b) => minutes(a.heure) - minutes(b.heure));
-    const changements = data.agenda.filter((e) => e.date >= n.date && e.date <= versDateIso(n.date, 7) && (e.etat === 'annulee' || e.etat === 'reportee') && (coms.has(e.organe) || e.organe === 'seance'));
-    const votes = data.agenda.filter((e) => e.date >= n.date && e.date <= versDateIso(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'cmp'].includes(g)));
+    // Changements : réunions de mes commissions ou séances annulées/reportées, regroupées par jour.
+    const changesBruts = data.agenda.filter((e) => e.date >= n.date && e.date <= versDateIso(n.date, 7) && (e.etat === 'annulee' || e.etat === 'reportee') && (coms.has(e.organe) || e.organe === 'seance'));
+    const changements = [...new Map(changesBruts.map((e) => [`${e.date}|${e.organe}`, changesBruts.filter((x) => x.date === e.date && x.organe === e.organe)])).values()];
+    const aVenir = (e: { date: string; heure: string }) => e.date > n.date || (e.date === n.date && minutes(e.heure) > n.minutes);
+    const votes = data.agenda.filter((e) => e.organe === 'seance' && aVenir(e) && e.date <= versDateIso(n.date, 7) && e.etat !== 'annulee' && ((e.genres ?? []).some((g) => ['vote-solennel', 'censure'].includes(g)) || (e.points ?? []).some((p) => /^vote|explications de vote/i.test(p))));
     const qui = (organe: string) => { const d = coms.get(organe); return d && mesDeputes.length > 1 ? d : undefined; };
 
     // 1. Les horaires importants (et le choix du député pour un collaborateur)
@@ -89,7 +92,7 @@ export default function Programme() {
         <Gros taille={28}>{horaires.length ? `${horaires.length} rendez-vous à l’ordre du jour` : 'Rien d’annoncé aujourd’hui'}</Gros>
         <View style={{ gap: 9 }}>
           {horaires.slice(0, 7).map((e) => { const d = qui(e.organe); const t = typeReunion(e.organe, data.organes); return (
-            <Pressable key={e.id} accessibilityRole="link" onPress={() => go(e.organe === 'seance' ? `/journee/${n.date}` : `/reunion/${e.uid}`)} hitSlop={3} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <View key={e.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
               <Text style={{ fontFamily: F.ui8, fontSize: 16, color: blanc, width: 50 }}>{e.heure}</Text>
               <Icon name={t.icone} size={16} color={doux} width={2.2} />
               <View style={{ flex: 1, gap: 1 }}>
@@ -97,11 +100,12 @@ export default function Programme() {
                 <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: blanc }}>{e.objet}</Text>
               </View>
               {d?.photo ? <Image source={{ uri: d.photo }} style={{ width: 26, height: 26, borderRadius: 13 }} /> : null}
-            </Pressable>
+            </View>
           ); })}
           {horaires.length > 7 ? <Petit>{`et ${horaires.length - 7} autres`}</Petit> : null}
         </View>
-        {changements.length ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFB74D' }}>{`⚠ ${changements.length} changement${changements.length > 1 ? 's' : ''} d’ordre du jour cette semaine (annulation ou report) : voir plus loin.`}</Text> : null}
+        {changements.length ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFB74D' }}>{`⚠ Ordre du jour modifié cette semaine (${changements.length} jour${changements.length > 1 ? 's' : ''} concerné${changements.length > 1 ? 's' : ''}) : voir plus loin.`}</Text> : null}
+        <Bouton onPress={() => go('/agenda')}>Agenda du jour →</Bouton>
         <Petit>L’agenda officiel ne dit pas qui doit être présent : ces réunions concernent votre commission ou vos suivis.</Petit>
       </>
     ) });
@@ -112,12 +116,13 @@ export default function Programme() {
         <Sur>{journee?.reserveA ? `Séance · niche ${journee.reserveA.replace(/^groupe /i, '')}` : 'En séance aujourd’hui'}</Sur>
         <View style={{ gap: 8 }}>
           {textes.map((t) => (
-            <Pressable key={t.id} accessibilityRole="link" onPress={() => go(`/journee/${n.date}`)} hitSlop={2} style={{ gap: 4 }}>
+            <View key={t.id} style={{ gap: 4 }}>
               <Text numberOfLines={2} style={{ fontFamily: F.ui7, fontSize: 14, lineHeight: 19, color: blanc }}>{`${t.ordre}. ${t.titre}`}</Text>
               <BadgeStatut statut={t.statut} libelle={t.libelle} sombre />
-            </Pressable>
+            </View>
           ))}
         </View>
+        <Bouton plein onPress={() => go(`/journee/${n.date}`)}>Détail des textes →</Bouton>
       </>
     ) });
 
@@ -126,26 +131,29 @@ export default function Programme() {
       <>
         <Sur>Amendements à défendre</Sur>
         {actifs.map((d) => <LigneAmdtPro key={d.id} d={d} photo={mesDeputes.length > 1} />)}
+        <Bouton onPress={() => go(actifs.length === 1 ? `/depute/${actifs[0].id}/activite?vue=amendements&role=A&groupe=avenir` : '/mesdeputes')}>Voir les amendements →</Bouton>
       </>
     ) });
 
     // 4. Votes à venir et changements d'ordre du jour
     if (votes.length || changements.length) l.push({ cle: 'pro-votes', contenu: (
       <>
-        {votes.length ? <Sur>Votes à venir</Sur> : null}
+        {votes.length ? <Sur>Votes à venir en séance</Sur> : null}
         {votes.slice(0, 4).map((e) => (
-          <Pressable key={e.id} accessibilityRole="link" onPress={() => go(`/reunion/${e.uid}`)} hitSlop={3} style={{ gap: 2 }}>
+          <View key={e.id} style={{ gap: 2 }}>
             <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux, textTransform: 'capitalize' }}>{`${formatJour(e.date, n.date)} · ${e.heure}`}</Text>
             <Text numberOfLines={2} style={{ fontFamily: F.ui7, fontSize: 15, lineHeight: 20, color: blanc }}>{e.objet}</Text>
-          </Pressable>
+          </View>
         ))}
         {changements.length ? <Sur couleur="#FF8A80">Changements d’ordre du jour</Sur> : null}
-        {changements.slice(0, 4).map((e) => (
-          <Pressable key={e.id} accessibilityRole="link" onPress={() => go(`/reunion/${e.uid}`)} hitSlop={3} style={{ gap: 2 }}>
-            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: '#FF8A80' }}>{`${e.etat === 'annulee' ? 'Annulée' : 'Reportée'} · ${formatJour(e.date, n.date)} ${e.heure}`}</Text>
-            <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: blanc }}>{`${data.organes[e.organe]?.court ?? 'Séance'} — ${e.objet}`}</Text>
-          </Pressable>
-        ))}
+        {changements.slice(0, 4).map((l) => { const e = l[0]; return (
+          <View key={e.id} style={{ gap: 2 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: '#FF8A80' }}>{`${formatJour(e.date, n.date)} · ${l.length > 1 ? `${l.length} ${e.organe === 'seance' ? 'séances' : 'réunions'} ${e.etat === 'annulee' ? 'annulées' : 'reportées'}` : `${e.organe === 'seance' ? 'séance' : 'réunion'} de ${e.heure} ${e.etat === 'annulee' ? 'annulée' : 'reportée'}`}`}</Text>
+            <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: blanc }}>{`${e.organe === 'seance' ? 'Prévu' : data.organes[e.organe]?.court ?? 'Commission'} : ${e.objet.replace(/^suite de la discussion,?\s*/i, '')}`}</Text>
+          </View>
+        ); })}
+        {changements.length ? <Petit>L’ordre du jour a été modifié : ces réunions n’auront pas lieu à la date prévue. Elles restent signalées pour éviter toute confusion avec une version antérieure de l’agenda.</Petit> : null}
+        <Bouton onPress={() => go('/agenda')}>Agenda →</Bouton>
       </>
     ) });
     return l;
@@ -232,9 +240,9 @@ export default function Programme() {
             <View key={type} style={{ gap: 4 }}>
               <TypeBadge organe={liste[0].organe} />
               {liste.slice(0, 3).map((e) => (
-                <Pressable key={e.id} accessibilityRole="link" onPress={() => go(`/reunion/${e.uid}`)} hitSlop={4}>
+                <View key={e.id}>
                   <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`${e.heure} · ${data.organes[e.organe]?.court ?? data.organes[e.organe]?.nom ?? ''} — ${e.objet}`}</Text>
-                </Pressable>
+                </View>
               ))}
               {liste.length > 3 ? <Petit>{`et ${liste.length - 3} autre${liste.length - 3 > 1 ? 's' : ''}`}</Petit> : null}
             </View>
@@ -272,11 +280,12 @@ export default function Programme() {
     if (uniques.length) l.push({ cle: 'echeances', contenu: (
       <>
         <Sur>Prochaines échéances</Sur>
+        <Bouton onPress={() => go('/agenda')}>Agenda →</Bouton>
         {uniques.map((e) => (
-          <Pressable key={e.id} accessibilityRole="link" onPress={() => go(e.reserveA ? `/journee/${e.date}` : `/reunion/${e.uid}`)} style={{ gap: 3 }} hitSlop={4}>
+          <View key={e.id} style={{ gap: 3 }} hitSlop={4}>
             <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux, textTransform: 'capitalize' }}>{`${formatJour(e.date, n.date)} · ${e.heure}`}</Text>
             <Text numberOfLines={2} style={{ fontFamily: F.serif, fontSize: 18, lineHeight: 23, color: blanc }}>{e.reserveA ? `Niche du groupe ${e.reserveA.replace(/^groupe /i, '')}` : e.objet}</Text>
-          </Pressable>
+          </View>
         ))}
       </>
     ) });
@@ -391,13 +400,13 @@ function LigneAmdtPro({ d, photo }: { d: Depute; photo: boolean }) {
   const aujourdhui = avenir.filter((a) => a.dateEtat === n.date).length;
   const p = avenir[0];
   return (
-    <Pressable accessibilityRole="link" onPress={() => go(`/depute/${d.id}/activite?vue=amendements&role=A&groupe=avenir`)} hitSlop={3} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
       {photo && d.photo ? <Image source={{ uri: d.photo }} style={{ width: 34, height: 34, borderRadius: 17 }} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         {photo ? <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux }}>{d.nom}</Text> : null}
         <Text style={{ fontFamily: F.serif, fontSize: 22, color: blanc }}>{chargement ? '…' : avenir.length ? `${avenir.length} à examiner${aujourdhui ? `, dont ${aujourdhui} aujourd’hui` : ''}` : 'Aucun en attente'}</Text>
         {p ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#E3E7F2' }}>{`Prochain : ${formatJour(p.dateEtat, n.date).toLowerCase()}${p.heure ? ` à ${p.heure}` : ''} · n° ${p.numero}`}</Text> : null}
       </View>
-    </Pressable>
+    </View>
   );
 }

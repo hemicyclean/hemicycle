@@ -45,7 +45,10 @@ export default function Agenda() {
 
   // Commissions des députés suivis : l'agenda officiel ne liste pas les députés présents.
   const commissionsDeputes = useMemo(() => new Set(suivis.deputes.map((id) => data.deputes.find((d) => d.id === id)?.commission).filter(Boolean) as string[]), [suivis.deputes, data.deputes]);
+  // Les réunions annulées sont masquées par défaut (signalées par un compteur, affichables).
+  const [voirAnnulees, setVoirAnnulees] = useState(false);
   const passe = (e: Reunion) => {
+    if (e.etat === 'annulee' && !voirAnnulees) return false;
     if (!filtres.length) return true;
     return filtres.some((f) => {
       if (f.startsWith('org:')) return e.organe === f.slice(4);
@@ -117,6 +120,11 @@ export default function Agenda() {
         filtres.includes('mes-commissions') ? (mesCommissions.size ? [...mesCommissions].map((o) => data.organes[o]?.court ?? data.organes[o]?.nom).join(', ') : 'commission de mon député (non renseignée)') : '',
         ...comsChoisies.map((o) => data.organes[o]?.court ?? data.organes[o]?.nom),
       ].filter(Boolean).join(' + ')}. Votre choix est enregistré pour ce profil.`}</T3> : null}
+      {(() => { const nb = data.agenda.filter((e) => e.etat === 'annulee' && e.date >= aujourdhui && e.date.slice(0, 7) === aujourdhui.slice(0, 7)).length; return nb ? (
+        <Pressable accessibilityRole="button" onPress={() => setVoirAnnulees(!voirAnnulees)}>
+          <T3 color={c.acc}>{voirAnnulees ? 'Masquer les réunions annulées' : `${nb} réunion${nb > 1 ? 's' : ''} annulée${nb > 1 ? 's' : ''} ce mois-ci, masquée${nb > 1 ? 's' : ''} (l’ordre du jour a changé). Afficher →`}</T3>
+        </Pressable>
+      ) : null; })()}
 
       {recherche ? (
         <>
