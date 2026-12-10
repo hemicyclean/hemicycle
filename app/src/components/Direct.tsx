@@ -18,7 +18,8 @@ function Progression({ d, sombre }: { d: EnDirect; sombre?: boolean }) {
       <View style={{ height: 8, borderRadius: 4, backgroundColor: sombre ? '#ffffff26' : c.soft, overflow: 'hidden' }}>
         <View style={{ width: `${pct}%`, height: 8, backgroundColor: '#E67E22' }} />
       </View>
-      <Text style={{ fontFamily: F.ui7, fontSize: 13, color: sombre ? '#C9D1E6' : c.ink2 }}>{`${d.examines} amendements examinés sur ${d.total} · ${d.total - d.examines} restants`}</Text>
+      <Text style={{ fontFamily: F.ui7, fontSize: 13, color: sombre ? '#C9D1E6' : c.ink2 }}>{`${d.examines} amendement${d.examines > 1 ? 's' : ''} examiné${d.examines > 1 ? 's' : ''} sur ${d.total} · ${d.total - d.examines} restant${d.total - d.examines > 1 ? 's' : ''}`}</Text>
+      <Text style={{ fontFamily: F.ui6, fontSize: 12, color: sombre ? '#9AA6C4' : c.mut }}>Amendements déposés pour la séance et encore en discussion (hors irrecevables et retirés, hors amendements de commission), selon eLiasse.</Text>
     </View>
   );
 }

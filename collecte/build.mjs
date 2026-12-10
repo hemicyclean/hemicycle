@@ -153,10 +153,19 @@ const LIMITE = addDays(TODAY, -90);
 const dossiers = [];
 const voteVersDossier = new Map();
 const titres = new Map(); // titre de tous les dossiers, pour l'historique des scrutins
+// Porteurs de chaque texte à l'Assemblée (auteurs députés, rapporteurs) : sert à repérer
+// les journées réservées à un groupe quand l'ordre du jour officiel ne le précise pas.
+const porteurs = new Map();
 for (const d of stock.dossierParlementaire) {
   const uid = txt(d.uid);
   if (!uid) continue;
   const procedure = d.procedureParlementaire?.libelle ?? '';
+  {
+    const ids = arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).slice(0, 1);
+    const pile = [...arr(d.actesLegislatifs?.acteLegislatif)];
+    while (pile.length) { const a = pile.pop(); if (!a || typeof a !== 'object') continue; if (/^AN.*-COM-FOND-NOMIN$/.test(a.codeActe ?? '')) ids.push(...arr(a.rapporteurs?.rapporteur).map((r) => txt(r.acteurRef))); pile.push(...arr(a.actesLegislatifs?.acteLegislatif)); }
+    porteurs.set(uid, { projet: /projet de loi|finances|financement/i.test(procedure) || /^projet/i.test(d.titreDossier?.titre ?? ''), ids: ids.filter(Boolean) });
+  }
   if (!/loi/i.test(procedure)) continue; // on garde les projets et propositions de loi
   titres.set(uid, majuscule(d.titreDossier?.titre ?? ''));
   const liste = actes(d.actesLegislatifs?.acteLegislatif).filter((a) => a.date);
@@ -228,7 +237,7 @@ for (const r of reunionsBrutes) {
   agenda.push({
     id: agenda.length, uid: txt(r.uid), date, heure: heureParis(debut), organe, objet: majuscule(objet),
     texte: refs.find((x) => idsTextes.has(x)), deputes: [], etat, etatOfficiel: etatBrut || undefined,
-    textes: [...new Set(refs.filter((x) => idsTextes.has(x)))],
+    textes: [...new Set(refs.filter((x) => idsTextes.has(x)))], _refs: refs,
     // Ordre du jour complet de la séance publique (plusieurs textes peuvent s'y succéder).
     // Journée réservée à un groupe (« niche ») : repérée dans la réunion officielle si elle le mentionne.
     reserveA: estSeance ? (JSON.stringify(r).match(/(?:journ[ée]e|ordre du jour) r[ée]serv[ée]e? (?:au|du) groupe ([^"\\]{2,60}?)(?:\s*\(|"|\\)/i)?.[1]?.trim() || undefined) : undefined,
@@ -237,6 +246,25 @@ for (const r of reunionsBrutes) {
 }
 agenda.sort((a, b) => (a.date + a.heure.padStart(5, '0') < b.date + b.heure.padStart(5, '0') ? -1 : 1));
 agenda.forEach((e, i) => (e.id = i));
+// Journée réservée (« niche ») déduite : tous les textes du jour sont des propositions de loi et
+// la plupart sont portés (auteur ou rapporteur) par des députés d'un même groupe.
+{
+  const groupeDe = new Map(deputes.map((d) => [d.id, d.groupe]));
+  const parJour = new Map();
+  for (const e of agenda) if (e.organe === 'seance' && e.etat !== 'annulee') { const l = parJour.get(e.date) ?? []; l.push(e); parJour.set(e.date, l); }
+  for (const [, seances] of parJour) {
+    if (seances.some((e) => e.reserveA)) { const g = seances.find((e) => e.reserveA).reserveA; for (const e of seances) e.reserveA ??= g; continue; }
+    const refs = [...new Set(seances.flatMap((e) => e._refs ?? []))].filter((r) => porteurs.has(r));
+    if (refs.length < 2 || refs.some((r) => porteurs.get(r).projet)) continue;
+    const votes = new Map();
+    for (const r of refs) for (const g of new Set(porteurs.get(r).ids.map((id) => groupeDe.get(id)).filter(Boolean))) votes.set(g, (votes.get(g) ?? 0) + 1);
+    const [g, n] = [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
+    if (!g || n < 2 || n / refs.length < 0.6) continue;
+    const nom = groupes.find((x) => x.id === g)?.nom; if (!nom) continue;
+    for (const e of seances) { e.reserveA = nom; e.reserveDeduite = true; e.textesJour = refs.map((r) => ({ id: r, titre: titres.get(r) ?? "" })); }
+  }
+  for (const e of agenda) delete e._refs;
+}
 // Catégories pour les filtres de l'agenda.
 for (const e of agenda) {
   const tout = [e.objet, ...(e.points ?? [])].join(' ');

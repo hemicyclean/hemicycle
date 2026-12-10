@@ -66,6 +66,10 @@ export interface Reunion {
   videoStatut?: 'attente';
   /** Groupe bénéficiant d'une journée réservée (séance publique). */
   reserveA?: string;
+  /** Groupe déduit des auteurs et rapporteurs des textes du jour (non indiqué par l'ordre du jour officiel). */
+  reserveDeduite?: boolean;
+  /** Tous les textes inscrits ce jour-là en séance (journée réservée). */
+  textesJour?: { id: string; titre: string }[];
 }
 
 export interface Scrutin {

@@ -32,6 +32,11 @@ w('dossiers/json/document/DOC1.json', { document: { uid: 'DOC1', dossierRef: 'DL
 w('agenda/json/reunion/RU1.json', { reunion: { uid: 'RU1', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-09T21:30:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' }, captationVideo: 'true',
   ODJ: { resumeODJ: { item: 'suite de la discussion sur les loyers' }, pointsODJ: { pointODJ: { objet: 'Loyers', dossiersLegislatifsRefs: { dossierRef: 'DLR1' } } } } } });
 w('agenda/json/reunion/RU2.json', { reunion: { uid: 'RU2', timeStampDebut: '2026-12-10T09:30:00.000+01:00', organeReuniRef: 'PO3', cycleDeVie: { etat: 'Annulé' } } });
+// Journée réservée non mentionnée : deux propositions de loi portées par le même groupe le même jour.
+w('dossiers/json/niche.json', { export: { dossiersLegislatifs: { dossier: [3, 4].map((n) => ({ dossierParlementaire: { uid: `DLR${n}`, titreDossier: { titre: `texte de niche ${n}` }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, initiateur: { acteurs: { acteur: { acteurRef: 'PA1' } } },
+  actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }] } } })) } } });
+w('agenda/json/reunion/RU3.json', { reunion: { uid: 'RU3', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-10T09:00:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' },
+  ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion de la proposition de loi 3', dossiersLegislatifsRefs: { dossierRef: 'DLR3' } }, { objet: 'Discussion de la proposition de loi 4', dossiersLegislatifsRefs: { dossierRef: 'DLR4' } }] } } } });
 // Scrutin
 w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { libelle: 'amendement' },
   syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour', decompteNominatif: { pours: { votant: { acteurRef: 'PA1' } }, contres: null } } } } } } } });
@@ -48,6 +53,11 @@ assert.equal(d.deputes[0].nom, 'Anne Exemple');
 assert.equal(d.deputes[0].circonscription, 'Gironde, 3e circ.');
 assert.deepEqual(d.deputes[0].collaborateurs, ['Paul Aide']);
 assert.equal(d.deputes[0].groupe, 'PO2');
+const niche = d.agenda.find((e) => e.uid === 'RU3');
+assert.equal(niche.reserveA, 'Groupe Exemple', 'journée réservée déduite des auteurs des textes');
+assert.deepEqual(niche.textesJour.map((x) => x.id).sort(), ['DLR3', 'DLR4']);
+assert.equal(d.agenda.find((e) => e.uid === 'RU1').reserveA, undefined, 'séance ordinaire non marquée');
+d.textes = d.textes.filter((x) => x.id === 'DLR1' || x.id === 'DLR2');
 assert.equal(d.textes.length, 2);
 const t2 = d.textes.find((x) => x.id === 'DLR2');
 assert.equal(t2.etape, 0, 'une séance programmée dans le futur ne fait pas avancer le texte');
@@ -59,6 +69,7 @@ assert.equal(d.textes[0].statut, 'En séance');
 assert.equal(d.textes[0].commission, 'PO3');
 assert.deepEqual(d.textes[0].dates, ['14 oct.', '20 nov.', '8 déc.']);
 assert.deepEqual(d.textes[0].positions.PO2[0], 'Pour');
+d.agenda = d.agenda.filter((e) => e.uid !== 'RU3');
 assert.equal(d.agenda.length, 2, 'la réunion annulée est conservée');
 assert.equal(d.agenda.filter((e) => e.etat === 'annulee').length, 1, 'et signalée comme annulée');
 assert.ok(d.agenda.find((e) => e.etat !== 'annulee').genres.includes('seance'), 'catégorie séance');

@@ -39,6 +39,8 @@ export default function Accueil() {
     .sort((a, b) => importance(b) - importance(a) || (a.date < b.date ? 1 : -1));
   const vusTextes = new Set<string>();
   const une = tries.filter((f) => { if (!f.texte) return true; if (vusTextes.has(f.texte)) return false; vusTextes.add(f.texte); return true; }).slice(0, 3);
+  // Journée réservée (« niche ») du jour, sinon la prochaine dans la semaine.
+  const niche = data.agenda.find((e) => e.organe === 'seance' && e.reserveA && e.etat !== 'annulee' && e.date >= n.date && e.date <= ajouterJours(n.date, 7));
   // Les temps forts à venir : votes solennels, motions, déclarations, CMP.
   const aVenir = data.agenda.filter((e) => (e.date > n.date || (e.date === n.date && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) > n.minutes)) && e.date <= ajouterJours(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g))).slice(0, 4);
 
@@ -62,6 +64,27 @@ export default function Accueil() {
 
       <Section>
         <H2>À la une</H2>
+        {niche ? (() => {
+          const g = data.groupes.find((x) => x.nom === niche.reserveA);
+          const nb = niche.textesJour?.length ?? niche.textes?.length ?? 0;
+          const enCours = niche.date === n.date && direct.seance ? direct.seance.texteLibelle : '';
+          return (
+            <Pressable accessibilityRole="button" onPress={() => go(`/niche/${niche.date}`)}>
+              <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: g?.couleur ?? c.acc }}>
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  {niche.date === n.date ? <Pill tone="live">Aujourd’hui</Pill> : null}
+                  <Kicker color={g?.couleur}>{niche.date === n.date ? 'Journée réservée' : `Journée réservée · ${formatJour(niche.date, n.date)}`}</Kicker>
+                </View>
+                <Text style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: c.ink }}>{`Niche du groupe ${String(niche.reserveA).replace(/^groupe /i, '')}`}</Text>
+                <T2>{`${nb} texte${nb > 1 ? 's' : ''} choisi${nb > 1 ? 's' : ''} par le groupe à l’ordre du jour${enCours ? ` · en ce moment : ${enCours.charAt(0).toLowerCase() + enCours.slice(1)}` : ''}`}</T2>
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir les textes de la niche →</Text>
+                  <BoutonEnClair cle="journee-reservee" libelle="journée réservée" />
+                </View>
+              </Card>
+            </Pressable>
+          );
+        })() : null}
         {une.length ? une.map((f) => {
           const notion = notionsDans(f.titre, 1)[0];
           const t = f.texte ? data.textes.find((x) => x.id === f.texte) : undefined;

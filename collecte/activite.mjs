@@ -120,7 +120,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     const titre = String(d.titreDossier?.titre ?? '');
     if (titre) titresDossiers.set(uid, titre.charAt(0).toUpperCase() + titre.slice(1));
     const actes = [];
-    const pile = arr(d.actesLegislatifs?.acteLegislatif);
+    const pile = [...arr(d.actesLegislatifs?.acteLegislatif)];
     while (pile.length) {
       const a = pile.pop(); if (!a) continue;
       for (const k of ['texteAssocie', 'texteAdopte']) if (txt(a[k]) && !docVersDossier.has(txt(a[k]))) docVersDossier.set(txt(a[k]), uid);
