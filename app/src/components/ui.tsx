@@ -96,7 +96,7 @@ export function Section({ children, gap = 12 }: { children: ReactNode; gap?: num
 
 const TONES = (c: ReturnType<typeof useTheme>): Record<string, [string, string]> => ({
   live: [c.liveBg, c.live], com: [c.accBg, c.acc], senat: [c.soft, c.ink], done: [c.okBg, c.ok], pour: [c.okBg, c.ok],
-  contre: [c.liveBg, c.live], part: [c.warnBg, c.warn], neutral: [c.soft, c.ink2],
+  contre: [c.liveBg, c.live], part: [c.warnBg, c.warn], neutral: [c.soft, c.ink2], rejet: [c.liveBg, c.live],
 });
 export const toneDe = (txt: string) => ({ Pour: 'pour', Contre: 'contre', 'Partagé': 'part', Abstention: 'part', 'Adopté': 'done', 'Rejeté': 'contre', 'En cours': 'com', 'Adopté avec modifications': 'done', Ouvert: 'done', Clos: 'neutral' } as Record<string, string>)[txt] ?? 'neutral';
 export function Pill({ children, tone }: { children: string; tone?: string }) {

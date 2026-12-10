@@ -11,6 +11,7 @@
  * présentée comme exhaustive, et la période couverte est toujours indiquée.
  * Ce fichier n'importe que des modules sans dépendance à React Native (il est testé hors appli).
  */
+import CP_CIRCO from './cpCirco.json';
 import { NOTIONS, type Notion } from './glossaire';
 import type { Depute, Donnees, Texte } from './types';
 
@@ -58,7 +59,7 @@ const OUTILS = new Set(('vote votes votee votees voter votant ont-vote adopte ad
 /** Sujets reconnus : chaque mot de la demande ouvre une famille d'expressions officielles. */
 export const SUJETS: { cle: string; libelle: string; mots: RegExp; motif: RegExp }[] = [
   { cle: 'agriculture', libelle: 'l’agriculture', mots: /^(agri|agricult|agricole|paysan|eleveur|elevage|ferme|pac)/, motif: /agricult|agricole|paysan|[ée]levage|[ée]leveur|exploitations? agricoles?|foncier agricole|viticult|semences|phytosanitaire|pesticide|alimentation|agroalimentaire|p[êe]che maritime/i },
-  { cle: 'islamisme', libelle: 'l’islamisme et le séparatisme', mots: /^(islamis|separatis|radicalis|jihad|djihad|entrisme|freres)/, motif: /islamis|s[ée]paratism|radicalisation|principes de la R[ée]publique|entrisme|fr[èe]res musulmans|djihad|jihad|terroris/i },
+  { cle: 'islamisme', libelle: 'l’islamisme et le séparatisme', mots: /^(islamis|separatis|radicalis|jihad|djihad|entrisme|freres)/, motif: /islamis|s[ée]paratism|radicalisation|principes de la R[ée]publique|entrisme|fr[èe]res musulmans|djihad|jihad/i },
   { cle: 'immigration', libelle: 'l’immigration', mots: /^(immigr|migra|migrant|etranger|asile|sans-papier|clandestin|oqtf|regularisation)/, motif: /immigr|migra|[ée]trangers?\b|asile|nationalit|titre de s[ée]jour|r[ée]gularisation|r[ée]tention administrative|\bOQTF\b/i },
   { cle: 'retraites', libelle: 'les retraites', mots: /^(retraite|pension)/, motif: /retraite|pension de (?:retraite|vieillesse|r[ée]version)|minimum vieillesse|[âa]ge l[ée]gal/i },
   { cle: 'pouvoir-achat', libelle: 'le pouvoir d’achat', mots: /^(pouvoir d achat|achat|prix|salaire|smic|inflation|carburant|vie chere)/, motif: /pouvoir d.achat|\bprix\b|salaires?|\bsmic\b|carburant|inflation|vie ch[èe]re|revenus?|consommat|indexation/i },
@@ -263,10 +264,13 @@ export function commissionDans(data: Donnees, q: string, strict = false): string
 /** Commune nommée dans la demande (« député de Salon-de-Provence »), via la table officielle. */
 export function lieuDans(q: string, communes: Record<string, string[]> | null | undefined): { lieu: string; circos: string[] } | undefined {
   const cp = q.match(/\b(\d{5})\b/);
-  if (cp && communes?.[`#${cp[1]}`]) return { lieu: cp[1], circos: communes[`#${cp[1]}`] };
+  const parCp = (CP_CIRCO as Record<string, string[]>)[cp?.[1] ?? ''];
+  if (cp && parCp) return { lieu: cp[1], circos: parCp };
   if (!communes) return undefined;
-  const m = q.match(/deputes? (?:de |d |du |des |a |pour |sur )(?:la |le |l |les )?(.+?)(?:\?|$| \d)/);
+  const m = q.match(/deputes? (?:de |d |du |des |a |pour |sur )(?:la |le |l |les )?(.+?)(?:\?|$)/);
   const cand = m ? [m[1].trim()] : [q.trim()];
+  // « Paris 11e », « Marseille 3e » : arrondissement.
+  for (const c of [...cand]) { const a = c.match(/^(paris|marseille|lyon) (\d{1,2})(e|er|eme)?\b/); if (a) cand.unshift(`${a[1]} ${a[2].padStart(2, '0')}`); }
   for (const c of cand) {
     const k = c.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').replace(/^(saint|sainte) /, (x) => x).trim();
     if (communes[k]) return { lieu: c, circos: communes[k] };
@@ -299,7 +303,7 @@ const NOTIONS_PAR_MOTS: [RegExp, string][] = [
   [/amendements? (qui )?tomb|tombe|tombent|tombes/, 'amendement-tombe'],
   [/sieg\w* (dans|en) (les |une )?commission|choisi\w* .*commission|composition des commissions|membres? d.une commission|repartition .*commission/, 'composition-commissions'],
   [/texte (est |a ete )?rejete|rejet d.un texte|quand un texte est rejete/, 'texte-rejete'],
-  [/ordre du jour|qui decide .*(debat|examin)|conference des presidents/, 'ordre-du-jour'],
+  [/ordres? du jour|qui decide .*(debat|examin)|conference des presidents/, 'ordre-du-jour'],
   [/projet .*proposition|proposition .*projet/, 'projet-proposition'],
   [/49-3|49 3|quarante-neuf/, '49-3'],
   [/commission mixte|\bcmp\b/, 'cmp'],

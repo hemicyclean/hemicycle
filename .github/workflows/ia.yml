@@ -1,0 +1,59 @@
+name: Serveur IA
+# Déploie le serveur qui rédige les réponses de l'IA (dossier ia/) sur Cloudflare Workers,
+# puis publie son adresse dans config/ia.json pour que l'appli la trouve.
+# Nécessite trois secrets GitHub : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY.
+# Sans eux, le workflow s'arrête proprement et l'appli indique que l'IA n'est pas activée.
+on:
+  push:
+    branches: [main]
+    paths: ['ia/**', 'app/src/data/moteur.ts', 'app/src/data/glossaire.ts', 'app/src/data/parcours.ts', '.github/workflows/ia.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ia
+  cancel-in-progress: false
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la configuration
+        id: conf
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::IA non déployée : il manque un ou plusieurs secrets (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY)."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Déployer
+        if: steps.conf.outputs.pret == 'oui'
+        working-directory: ia
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 deploy 2>&1 | tee deploiement.log
+          printf '%s' "$ANTHROPIC_API_KEY" | npx --yes wrangler@4 secret put ANTHROPIC_API_KEY
+          URL=$(grep -oE 'https://hemicycle-ia\.[a-z0-9-]+\.workers\.dev' deploiement.log | head -1)
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          test -n "$URL"
+      - name: Vérifier que le serveur répond
+        if: steps.conf.outputs.pret == 'oui'
+        run: |
+          sleep 10
+          curl -fsS "$URL/etat"
+      - name: Publier l'adresse pour l'appli
+        if: steps.conf.outputs.pret == 'oui'
+        run: |
+          printf '{"url":"%s"}\n' "$URL" > config/ia.json
+          if ! git diff --quiet config/ia.json; then
+            git config user.name "hemicycle-ia"; git config user.email "hemicycle-ia@users.noreply.github.com"
+            git add config/ia.json && git commit -m "Adresse du serveur IA [skip ci]" && git push
+          fi

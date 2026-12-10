@@ -1,0 +1,10 @@
+# Serveur IA d'Hémicycle (Cloudflare Workers, offre gratuite suffisante).
+# Déployé automatiquement par .github/workflows/ia.yml.
+name = "hemicycle-ia"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+MODELE = "claude-sonnet-5-5"
+LIMITE_HEURE = "30"

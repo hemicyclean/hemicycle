@@ -37,7 +37,7 @@ noms = collections.defaultdict(set)
 texte = open(cp_csv, encoding='utf-8', errors='replace').read()
 sep = ';' if texte.count(';') > texte.count(',') else ','
 for r in csv.DictReader(io.StringIO(texte), delimiter=sep):
-    k = {x.lower().strip('﻿#'): v for x, v in r.items() if x}
+    k = {cle(x.strip('﻿#')).replace(' ', '_'): v for x, v in r.items() if x}
     insee = (k.get('code_commune_insee') or '').strip(); cp = (k.get('code_postal') or '').strip()
     if not insee or not cp: continue
     c = circos.get(insee)
@@ -47,7 +47,7 @@ for r in csv.DictReader(io.StringIO(texte), delimiter=sep):
     if c:
         res[cp.zfill(5)] |= c
         for n in (k.get('nom_de_la_commune'), k.get('libelle_d_acheminement')):
-            if n and not re.search(r'\d', n): noms[cle(n)] |= c
+            if n: noms[cle(n)] |= c
 json.dump({cp: sorted(v) for cp, v in sorted(res.items())}, open(sortie, 'w'), separators=(',', ':'))
 print('codes postaux', len(res), 'ambigus', sum(1 for v in res.values() if len(v) > 1), file=sys.stderr)
 if sortie_communes:
