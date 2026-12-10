@@ -31,7 +31,7 @@ jobs:
           node-version: 22
 
       - name: Tester la transformation
-        run: node collecte/test/test.mjs
+        run: node collecte/test/test.mjs && node collecte/test/test-activite.mjs
 
       - name: Télécharger l'open data
         run: |
@@ -80,7 +80,7 @@ jobs:
             rm -rf raw/amendements raw/questions_ecrites raw/qosd raw/qag
           else
             git fetch -q --depth 1 origin donnees
-            for x in activite questions activite-resume.json; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C out || true; done; echo "Activité reprise de la dernière publication ($(ls out/activite | wc -l) députés)"
+            for x in activite questions amendements activite-resume.json; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C out || true; done; echo "Activité reprise de la dernière publication ($(ls out/activite | wc -l) députés)"
           fi
 
       - name: Décryptages par l'IA (si la clé ANTHROPIC_API_KEY est configurée)

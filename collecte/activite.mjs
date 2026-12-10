@@ -15,6 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const RAW = process.argv[2] ?? 'raw';
+export const ETATS = ['adopte', 'rejete', 'retire', 'tombe', 'nonSoutenu', 'irrecevable', 'nonExamine', 'aExaminer', 'depose', 'nonConfirme'];
+export const COLONNES = ['uid', 'numero', 'date', 'dossier', 'texte', 'article', 'organe', 'etat', 'raison', 'dateEtat', 'heure', 'detail', 'organeId', 'objet'];
 const OUT = process.argv[3] ?? 'out';
 const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const nul = (x) => x == null || (typeof x === 'object' && x['@xsi:nil'] === 'true');
@@ -61,17 +63,29 @@ export const THEMES = [
 ];
 const themeDe = (s) => { const t = String(s ?? '').toLowerCase(); for (const [id, , re] of THEMES) if (re.test(t)) return id; return null; };
 
+// Sort officiel d'un amendement. Aucun statut par défaut : un amendement sans sort officiel
+// est ensuite classé selon l'avancement réel de la lecture (voir situer()).
 const SORTS = { 'Adopté': 'adopte', 'Rejeté': 'rejete', 'Retiré': 'retire', 'Tombé': 'tombe', 'Non soutenu': 'nonSoutenu' };
-function etatAmendement(cy) {
+// Motifs officiels d'irrecevabilité (sous-état publié par l'Assemblée) → code de raison.
+const IRRECEVABILITES = [
+  [/^charge/i, 'irr-charge'], [/gage/i, 'irr-gage'], [/cr[ée]dits/i, 'irr-credits'], [/cavalier social/i, 'irr-cavalier-social'], [/cavalier budg/i, 'irr-cavalier-budgetaire'],
+  [/cavalier/i, 'irr-cavalier'], [/entonnoir/i, 'irr-entonnoir'], [/sous-amendement/i, 'irr-sous-amendement'], [/doublon/i, 'irr-doublon'], [/satisfait|inop[ée]rant/i, 'irr-satisfait'],
+  [/hors champ/i, 'irr-hors-champ'], [/hors-d[ée]lai/i, 'irr-delai'], [/injonction/i, 'irr-injonction'], [/ordre du jour/i, 'irr-odj'], [/r[ée]glementaire/i, 'irr-reglementaire'],
+  [/loi organique/i, 'irr-organique'], [/domaine de la loi/i, 'irr-domaine'], [/habilitation/i, 'irr-habilitation'], [/trait[ée]/i, 'irr-traite'],
+  [/premi[eè]re partie|seconde partie|lolf/i, 'irr-lolf'],
+];
+function sortOfficiel(cy) {
   const sort = txt(cy?.sort);
-  if (SORTS[sort]) return SORTS[sort];
   const etat = txt(cy?.etatDesTraitements?.etat?.libelle);
-  if (/irrecevable/i.test(etat)) return 'irrecevable';
-  if (/retir/i.test(etat)) return 'retire';
-  return 'aExaminer';
+  const sous = txt(cy?.etatDesTraitements?.sousEtat?.libelle);
+  if (SORTS[sort]) return { etat: SORTS[sort], raison: sort === 'Retiré' ? 'retire-auteur' : sort === 'Non soutenu' ? 'non-soutenu' : sort === 'Tombé' ? 'tombe' : '', dateSort: String(cy?.dateSort ?? '').slice(0, 10) };
+  if (/^retir/i.test(etat)) return { etat: 'retire', raison: /avant publication/i.test(sous) ? 'retire-avant-publication' : 'retire-auteur' };
+  if (/irrecevable/i.test(etat)) { const r = IRRECEVABILITES.find(([re]) => re.test(sous)); return { etat: 'irrecevable', raison: r ? r[1] : /40/.test(etat) ? 'irr-40' : 'irr-autre', detail: sous }; }
+  if (/effac/i.test(etat)) return { etat: 'retire', raison: 'efface' };
+  return null; // pas de sort officiel : à situer selon l'avancement de la lecture
 }
 
-export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossiers = new Map() } = {}) {
+export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [], titresDossiers = new Map() } = {}) {
   const ids = new Set(deputes ?? []);
   const parDep = new Map();
   const dep = (id) => {
@@ -80,15 +94,27 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
   };
   const noteTheme = (d, theme, type) => { if (!theme) return; const t = d.themes.get(theme) ?? { n: 0, amendements: 0, questions: 0, propositions: 0 }; t.n++; t[type]++; d.themes.set(theme, t); };
 
-  // Dossiers : titres et propositions de loi déposées par chaque député.
+  // Dossiers : titres, actes datés (pour situer chaque lecture), documents et propositions de loi.
   const docVersDossier = new Map();
+  const actesParDossier = new Map();
   for (const p of fichiers(path.join(raw, 'dossiers'))) {
-    const j = lire(p); const d = j?.dossierParlementaire; if (!d) continue;
+    const j = lire(p);
+    // Fichiers « document » : lien officiel document → dossier (le plus fiable).
+    if (j?.document) { const doc = j.document; const dr = txt(doc.dossierRef); if (dr) docVersDossier.set(txt(doc.uid), dr); continue; }
+    const d = j?.dossierParlementaire; if (!d) continue;
     const uid = txt(d.uid);
     const titre = String(d.titreDossier?.titre ?? '');
     if (titre) titresDossiers.set(uid, titre.charAt(0).toUpperCase() + titre.slice(1));
+    const actes = [];
     const pile = arr(d.actesLegislatifs?.acteLegislatif);
-    while (pile.length) { const a = pile.pop(); if (a?.texteAssocie) docVersDossier.set(txt(a.texteAssocie), uid); pile.push(...arr(a?.actesLegislatifs?.acteLegislatif)); }
+    while (pile.length) {
+      const a = pile.pop(); if (!a) continue;
+      for (const k of ['texteAssocie', 'texteAdopte']) if (txt(a[k]) && !docVersDossier.has(txt(a[k]))) docVersDossier.set(txt(a[k]), uid);
+      const code = txt(a.codeActe);
+      if (code) actes.push({ code, prefixe: code.split('-')[0], date: String(a.dateActe ?? '').slice(0, 10), docs: [txt(a.texteAssocie), txt(a.texteAdopte)].filter(Boolean), statut: String(a.statutConclusion?.libelle ?? a.decision?.libelle ?? '') });
+      pile.push(...arr(a?.actesLegislatifs?.acteLegislatif));
+    }
+    actesParDossier.set(uid, actes.sort((x, y) => (x.date < y.date ? -1 : 1)));
     const proc = String(d.procedureParlementaire?.libelle ?? '');
     if (!/proposition de loi/i.test(proc) && !/^proposition de loi/i.test(titre)) continue;
     const auteurs = arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).filter(Boolean);
@@ -101,6 +127,55 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
     }
   }
 
+  // Séances passées où chaque texte était inscrit (agenda complet de la législature).
+  const seancesInscrites = new Map();
+  for (const p of fichiers(path.join(raw, 'agenda'))) {
+    const r = lire(p)?.reunion; if (!r) continue;
+    const brut = JSON.stringify(r);
+    if (!/PO838901/.test(brut) && !/seance/i.test(String(r['@xsi:type'] ?? ''))) continue;
+    if (/annul/i.test(String(r.cycleDeVie?.etat ?? ''))) continue;
+    const date = String(r.timeStampDebut ?? '').slice(0, 10);
+    for (const dl of new Set(brut.match(/DLR5L17N\d+/g) ?? [])) { const l = seancesInscrites.get(dl) ?? []; l.push(date); seancesInscrites.set(dl, l); }
+  }
+
+  // Situe un amendement sans sort officiel d'après l'avancement réel de la lecture du texte.
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const agendaFutur = (agenda ?? []).filter((e) => e.date >= aujourdhui && e.etat !== 'annulee');
+  function situer({ dossier, doc, seance, organe, date }) {
+    const actes = actesParDossier.get(dossier) ?? [];
+    if (!actes.length) return { etat: 'nonConfirme', raison: 'dossier-inconnu' };
+    // Lecture concernée : celle de l'acte qui cite le document amendé, sinon la dernière lecture
+    // de l'Assemblée ouverte à la date de dépôt.
+    const cite = actes.find((a) => a.docs.includes(doc));
+    const avant = actes.filter((a) => a.date && a.date <= date && /^AN|^CMP/.test(a.prefixe));
+    const lecture = cite?.prefixe ?? avant[avant.length - 1]?.prefixe;
+    const apres = actes.filter((a) => a.date >= date);
+    const dans = apres.filter((a) => a.prefixe === lecture);
+    const suite = apres.find((a) => a.prefixe !== lecture && a.date > date);
+    if (seance) {
+      const dgvt = dans.find((a) => /DGVT/.test(a.code));
+      if (dgvt) return { etat: 'nonExamine', raison: '49-3', date: dgvt.date };
+      const motion = dans.find((a) => /MOTION/.test(a.code) && /adopt/i.test(a.statut));
+      if (motion) return { etat: 'nonExamine', raison: 'motion-rejet', date: motion.date };
+      const vote = dans.find((a) => /DEBATS-DEC/.test(a.code));
+      if (vote) return { etat: 'nonConfirme', raison: 'lecture-votee-sans-sort', date: vote.date };
+      if (suite) return { etat: 'nonConfirme', raison: 'lecture-terminee-sans-sort', date: suite.date };
+      const discussion = dans.filter((a) => /DEBATS-SEANCE/.test(a.code)).pop();
+      const prevu = agendaFutur.find((e) => e.organe === 'seance' && (e.textes ?? [e.texte]).includes(dossier));
+      if (prevu) return { etat: 'aExaminer', raison: 'inscrit', date: prevu.date, heure: prevu.heure };
+      if (discussion && discussion.date < aujourdhui) return { etat: 'nonExamine', raison: 'discussion-inachevee', date: discussion.date };
+      // Inscrit à l'ordre du jour d'une séance passée, mais jamais discuté.
+      const inscrit = (seancesInscrites.get(dossier) ?? []).filter((x) => x >= date && x < aujourdhui).pop();
+      if (inscrit) return { etat: 'nonExamine', raison: 'non-atteint', date: inscrit };
+      return { etat: 'depose', raison: 'non-programme' };
+    }
+    const fin = dans.find((a) => /COM-FOND-RAPPORT|COM-FOND-REUNION|DEBATS-SEANCE|DEBATS-DEC/.test(a.code) && a.date >= date);
+    if (fin || suite) return { etat: 'nonConfirme', raison: 'commission-terminee-sans-sort', date: (fin ?? suite).date };
+    const prevu = agendaFutur.find((e) => e.organe === organe && (e.textes ?? [e.texte]).includes(dossier));
+    if (prevu) return { etat: 'aExaminer', raison: 'inscrit', date: prevu.date, heure: prevu.heure };
+    return { etat: 'depose', raison: 'non-programme' };
+  }
+
   // Amendements.
   let nAm = 0;
   for (const p of fichiers(path.join(raw, 'amendements'))) {
@@ -109,19 +184,25 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
     const auteur = txt(a.signataires?.auteur?.acteurRef);
     const cos = arr(a.signataires?.cosignataires?.acteurRef).map(txt).filter(Boolean);
     const cy = a.cycleDeVie ?? {};
-    const etat = etatAmendement(cy);
     const doc = txt(a.texteLegislatifRef);
-    const dossier = docVersDossier.get(doc) ?? (p.match(/(DLR\w+)/)?.[1] ?? '');
+    // Rattachement : document officiel → dossier ; à défaut, dossier du répertoire de l'open data
+    // (sauf le répertoire « incorrect_data », signalé incohérent par l'Assemblée elle-même).
+    const dossier = docVersDossier.get(doc) ?? (/incorrect_data/.test(p) ? '' : (p.match(/(DLR\w+)/)?.[1] ?? ''));
     const div = a.pointeurFragmentTexte?.division ?? {};
-    const organe = String(a.uid).match(/PO(\d+)/)?.[0] ?? '';
-    const base = {
-      uid: txt(a.uid), numero: txt(a.identification?.numeroLong), date: String(cy.dateDepot ?? '').slice(0, 10), dossier, etat,
-      article: txt(div.articleDesignationCourte) || txt(div.titre), seance: organe === 'PO838901',
-      objet: propre(a.corps?.contenuAuteur?.exposeSommaire, 160),
-    };
-    const theme = themeDe(base.objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
-    if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ...base, role: 'A' }); noteTheme(d, theme, 'amendements'); }
-    for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ...base, role: 'C' });
+    const organe = String(a.uid).match(/PO\d+/)?.[0] ?? '';
+    const seance = organe === 'PO838901';
+    const date = String(cy.dateDepot ?? '').slice(0, 10);
+    const off = sortOfficiel(cy);
+    const sit = off ?? (dossier ? situer({ dossier, doc, seance, organe, date }) : { etat: 'nonConfirme', raison: 'dossier-inconnu' });
+    const numDoc = (doc.match(/B(TC)?(\d+)/) ?? []);
+    const ligne = [
+      txt(a.uid), txt(a.identification?.numeroLong), date, dossier, numDoc[2] ? `${numDoc[1] ? 'texte de commission ' : ''}n° ${numDoc[2]}` : '',
+      txt(div.articleDesignationCourte) || txt(div.titre), seance ? 'S' : 'C', sit.etat, sit.raison ?? '', sit.date ?? sit.dateSort ?? '', sit.heure ?? '', sit.detail ?? '', organe,
+    ];
+    const objet = propre(a.corps?.contenuAuteur?.exposeSommaire, 320);
+    const theme = themeDe(objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
+    if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ligne: [...ligne, objet], role: 'A', etat: sit.etat, dossier, date }); noteTheme(d, theme, 'amendements'); }
+    for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ligne: [...ligne, ''], role: 'C', etat: sit.etat, dossier, date });
   }
 
   // Questions écrites, orales sans débat, au Gouvernement.
@@ -156,8 +237,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
 
   // Écriture : un fichier par député, plus un résumé chiffré pour toutes les fiches.
   fs.mkdirSync(path.join(out, 'activite'), { recursive: true });
+  fs.mkdirSync(path.join(out, 'amendements'), { recursive: true });
   const resume = {};
-  const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length }; for (const k of ['adopte', 'rejete', 'retire', 'tombe', 'nonSoutenu', 'irrecevable', 'aExaminer']) c[k] = x.filter((a) => a.etat === k).length; return c; };
+  const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length }; for (const k of ETATS) c[k] = x.filter((a) => a.etat === k).length; return c; };
   for (const [id, d] of parDep) {
     d.amendements.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.questions.sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -175,10 +257,14 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
     resume[id] = { ...stats, themes: themes.slice(0, 6).map((t) => ({ theme: t.theme, nom: t.nom, n: t.n, score: t.score })) };
     fs.writeFileSync(path.join(out, 'activite', `${id}.json`), JSON.stringify({
       id, genereLe: new Date().toISOString(), stats, themes,
-      // Amendements : les 400 plus récents en tant qu'auteur principal et les 200 plus récents cosignés.
-      amendements: [...d.amendements.filter((a) => a.role === 'A').slice(0, 300), ...d.amendements.filter((a) => a.role === 'C').slice(0, 100)],
       propositions: d.propositions,
-      titres: Object.fromEntries([...new Set(d.amendements.slice(0, 600).map((a) => a.dossier).concat(d.propositions.map((p) => p.dossier)))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])),
+    }));
+    // Tous les amendements, sans limite : fichier séparé chargé à la demande.
+    fs.writeFileSync(path.join(out, 'amendements', `${id}.json`), JSON.stringify({
+      id, genereLe: new Date().toISOString(), colonnes: COLONNES,
+      titres: Object.fromEntries([...new Set(d.amendements.map((a) => a.dossier))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])),
+      auteur: d.amendements.filter((a) => a.role === 'A').map((a) => a.ligne),
+      cosigne: d.amendements.filter((a) => a.role === 'C').map((a) => a.ligne),
     }));
   }
   fs.mkdirSync(path.join(out, 'questions'), { recursive: true });
@@ -190,5 +276,5 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, titresDossie
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const h = lire(path.join(OUT, 'hemicycle.json'));
-  construireActivite({ deputes: h?.deputes?.map((d) => d.id) });
+  construireActivite({ deputes: h?.deputes?.map((d) => d.id), agenda: h?.agenda ?? [] });
 }

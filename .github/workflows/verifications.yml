@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - name: Test de la collecte
-        run: node collecte/test/test.mjs
+        run: node collecte/test/test.mjs && node collecte/test/test-activite.mjs
       - name: Installer l'appli
         working-directory: app
         run: npm ci
