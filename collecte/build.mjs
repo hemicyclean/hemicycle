@@ -252,8 +252,10 @@ agenda.forEach((e, i) => (e.id = i));
   const groupeDe = new Map(deputes.map((d) => [d.id, d.groupe]));
   const parJour = new Map();
   for (const e of agenda) if (e.organe === 'seance' && e.etat !== 'annulee') { const l = parJour.get(e.date) ?? []; l.push(e); parJour.set(e.date, l); }
-  for (const [, seances] of parJour) {
+  for (const [jour, seances] of parJour) {
     if (seances.some((e) => e.reserveA)) { const g = seances.find((e) => e.reserveA).reserveA; for (const e of seances) e.reserveA ??= g; continue; }
+    // Les journées réservées ont lieu le jeudi : les autres jours ne sont pas déduits.
+    if (new Date(jour + 'T12:00:00Z').getUTCDay() !== 4) continue;
     const refs = [...new Set(seances.flatMap((e) => e._refs ?? []))].filter((r) => porteurs.has(r));
     if (refs.length < 2 || refs.some((r) => porteurs.get(r).projet)) continue;
     const votes = new Map();
