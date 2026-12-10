@@ -26,7 +26,7 @@ const CLE = 'hemicycle.suivis.v1';
 const CLE_PROFIL = 'hemicycle.profil.v1';
 /** Profils enregistrés : chacun garde ses députés, ses suivis et ses alertes. */
 const CLE_PROFILS = 'hemicycle.profils.v2';
-interface Espace { deputes: string[]; suivis: Suivis; notifs: Record<string, PrefNotif> }
+interface Espace { deputes: string[]; suivis: Suivis; notifs: Record<string, PrefNotif>; prefs?: Record<string, unknown> }
 interface Profils { actif: TypeProfil | null; espaces: Partial<Record<TypeProfil, Espace>> }
 
 /** Profil choisi par l'utilisateur. Aucune vérification : toutes ces données sont publiques. */
@@ -54,6 +54,9 @@ interface Ctx {
   /** Profils déjà enregistrés sur ce téléphone (pour passer de l'un à l'autre). */
   profilsEnregistres: { type: TypeProfil; deputes: string[]; nbSuivis: number }[];
   changerProfil: (t: TypeProfil) => void;
+  /** Réglages d'affichage propres au profil actif (filtres de l'agenda…). */
+  prefs: Record<string, unknown>;
+  reglerPref: (cle: string, v: unknown) => void;
 }
 
 const DataContext = createContext<Ctx | null>(null);
@@ -66,6 +69,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [profil, setProfil] = useState<Profil | null>(null);
   const [profilCharge, setProfilCharge] = useState(false);
   const [profils, setProfils] = useState<Profils>({ actif: null, espaces: {} });
+  const prefs = useMemo(() => profils.espaces[profils.actif ?? 'citoyen']?.prefs ?? {}, [profils]);
   const [vus, setVus] = useState<Record<string, string>>({});
   const [notifs, setNotifs] = useState<Record<string, PrefNotif>>({});
   const [chargeA, setChargeA] = useState<Date | null>(null);
@@ -172,11 +176,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const changerProfil = useCallback((t: TypeProfil) => {
     const n = { ...profilsRef.current, actif: t }; ecrire(n); appliquer(n);
   }, []);
+  const reglerPref = useCallback((cle: string, v: unknown) => modifierEspace((e) => ({ ...e, prefs: { ...(e.prefs ?? {}), [cle]: v } })), [modifierEspace]);
   const profilsEnregistres = useMemo(() => (Object.entries(profils.espaces) as [TypeProfil, Espace][])
     .map(([type, e]) => ({ type, deputes: e.deputes, nbSuivis: Object.values(e.suivis).reduce((n, l) => n + l.length, 0) })), [profils]);
 
-  const value = useMemo(() => ({ data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees }),
-    [data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees]);
+  const value = useMemo(() => ({ data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, prefs, reglerPref, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees }),
+    [data, chargement, erreur, suivis, suit, basculer, profil, profilCharge, enregistrerProfil, profilsEnregistres, changerProfil, prefs, reglerPref, vus, marquerVu, notifs, reglerNotif, chargeA, actualiserDonnees]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 

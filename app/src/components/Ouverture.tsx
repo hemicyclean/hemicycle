@@ -22,7 +22,7 @@ export function Ouverture() {
 
   useEffect(() => {
     Animated.timing(monte, { toValue: 0, duration: 500, useNativeDriver: true }).start();
-    const t = setTimeout(() => setDelai(true), 1600);
+    const t = setTimeout(() => setDelai(true), 2600);
     return () => clearTimeout(t);
   }, [monte]);
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { AbonnementFlux } from '@/components/comprendre';
 import { ChampRecherche } from '@/components/deputes';
@@ -10,30 +10,46 @@ import type { Reunion } from '@/data/types';
 import { F, useTheme } from '@/theme';
 
 type Mode = 'jour' | 'semaine' | 'mois';
+// Les filtres s'additionnent : « Séances publiques » + « Commission des affaires étrangères »
+// montre les deux. Une commission précise est notée « org:PO… ».
 const FILTRES: { k: string; l: string }[] = [
   { k: 'seance', l: 'Séances publiques' }, { k: 'qag', l: 'Questions au Gouvernement' }, { k: 'vote-solennel', l: 'Votes solennels' },
-  { k: 'commission', l: 'Commissions' }, { k: 'cmp', l: 'CMP' },
+  { k: 'commission', l: 'Toutes les commissions' }, { k: 'cmp', l: 'CMP' },
   { k: 'textes-suivis', l: 'Textes suivis' }, { k: 'commissions-suivies', l: 'Commissions suivies' }, { k: 'deputes-suivis', l: 'Députés suivis' },
 ];
+/** « Mon agenda » : la séance, les commissions de mes députés, ce que je suis. */
+const MON_AGENDA = ['seance', 'mes-commissions', 'commissions-suivies', 'textes-suivis'];
+const memes = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 const JOURS_COURTS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 export default function Agenda() {
   const c = useTheme();
-  const { data, suit, suivis } = useData();
+  const { data, suit, suivis, profil, prefs, reglerPref } = useData();
   const aujourdhui = maintenantParis().date;
-  const [mode, setMode] = useState<Mode>('semaine');
+  const aMonAgenda = !!profil?.deputes.length || suivis.organes.length > 0 || suivis.textes.length > 0;
+  // Filtres et vue mémorisés pour chaque profil ; un député ou collaborateur démarre sur « Mon agenda ».
+  const filtresDefaut = Array.isArray(prefs.agendaFiltres) ? (prefs.agendaFiltres as string[]) : profil?.deputes.length ? MON_AGENDA : [];
+  const [filtres, setFiltresLocal] = useState<string[]>(filtresDefaut);
+  const [mode, setModeLocal] = useState<Mode>((prefs.agendaVue as Mode) ?? 'semaine');
+  useEffect(() => { setFiltresLocal(filtresDefaut); setModeLocal((prefs.agendaVue as Mode) ?? 'semaine'); }, [profil?.type]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setFiltres = (f: string[] | ((l: string[]) => string[])) => { const n = typeof f === 'function' ? f(filtres) : f; setFiltresLocal(n); reglerPref('agendaFiltres', n); };
+  const setMode = (m: Mode) => { setModeLocal(m); reglerPref('agendaVue', m); };
   const [jour, setJour] = useState(aujourdhui);
-  const [filtres, setFiltres] = useState<string[]>([]);
+  // L'appli peut rester ouverte plusieurs jours : on revient sur aujourd'hui quand la date change.
+  useEffect(() => { setJour(aujourdhui); }, [aujourdhui]);
   const [q, setQ] = useState('');
-  const [commission, setCommission] = useState<string | null>(null);
   const [choixCom, setChoixCom] = useState(false);
+  const mesCommissions = useMemo(() => new Set((profil?.deputes ?? []).map((id) => data.deputes.find((d) => d.id === id)?.commission).filter(Boolean) as string[]), [profil, data.deputes]);
+  const comsChoisies = filtres.filter((f) => f.startsWith('org:')).map((f) => f.slice(4));
+  const basculerFiltre = (k: string) => setFiltres((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
 
   // Commissions des députés suivis : l'agenda officiel ne liste pas les députés présents.
   const commissionsDeputes = useMemo(() => new Set(suivis.deputes.map((id) => data.deputes.find((d) => d.id === id)?.commission).filter(Boolean) as string[]), [suivis.deputes, data.deputes]);
   const passe = (e: Reunion) => {
-    if (commission && e.organe !== commission) return false;
     if (!filtres.length) return true;
     return filtres.some((f) => {
+      if (f.startsWith('org:')) return e.organe === f.slice(4);
+      if (f === 'mes-commissions') return mesCommissions.has(e.organe);
       if (f === 'textes-suivis') return (e.textes ?? [e.texte]).some((t) => t && suit('textes', t));
       if (f === 'commissions-suivies') return suit('organes', e.organe);
       if (f === 'deputes-suivis') return commissionsDeputes.has(e.organe);
@@ -89,10 +105,18 @@ export default function Agenda() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
-        <Chip selected={!filtres.length && !commission} onPress={() => { setFiltres([]); setCommission(null); }}>Tout</Chip>
-        <Chip selected={!!commission} onPress={() => setChoixCom(true)}>{commission ? `${commission === 'seance' ? 'Séance' : data.organes[commission]?.court ?? data.organes[commission]?.nom ?? 'Commission'} ▾` : 'Une commission ▾'}</Chip>
-        {FILTRES.map((f) => <Chip key={f.k} selected={filtres.includes(f.k)} onPress={() => setFiltres((l) => (l.includes(f.k) ? l.filter((x) => x !== f.k) : [...l, f.k]))}>{f.l}</Chip>)}
+        {aMonAgenda ? <Chip selected={memes(filtres, MON_AGENDA)} onPress={() => setFiltres(MON_AGENDA)}>{profil?.type === 'depute' ? '★ Mon agenda' : profil?.type === 'collaborateur' ? '★ Agenda de mes députés' : '★ Mon agenda'}</Chip> : null}
+        <Chip selected={!filtres.length} onPress={() => setFiltres([])}>Tout</Chip>
+        <Chip selected={filtres.includes('seance')} onPress={() => basculerFiltre('seance')}>Séances publiques</Chip>
+        <Chip selected={comsChoisies.length > 0} onPress={() => setChoixCom(true)}>{comsChoisies.length === 1 ? `${data.organes[comsChoisies[0]]?.court ?? data.organes[comsChoisies[0]]?.nom ?? 'Commission'} ▾` : comsChoisies.length ? `${comsChoisies.length} commissions ▾` : 'Commissions ▾'}</Chip>
+        {FILTRES.filter((f) => f.k !== 'seance').map((f) => <Chip key={f.k} selected={filtres.includes(f.k)} onPress={() => basculerFiltre(f.k)}>{f.l}</Chip>)}
       </ScrollView>
+
+      {filtres.length ? <T3>{`Affiché : ${[
+        ...filtres.filter((f) => f !== 'mes-commissions' && !f.startsWith('org:')).map((f) => FILTRES.find((x) => x.k === f)?.l.toLowerCase()),
+        filtres.includes('mes-commissions') ? (mesCommissions.size ? [...mesCommissions].map((o) => data.organes[o]?.court ?? data.organes[o]?.nom).join(', ') : 'commission de mon député (non renseignée)') : '',
+        ...comsChoisies.map((o) => data.organes[o]?.court ?? data.organes[o]?.nom),
+      ].filter(Boolean).join(' + ')}. Votre choix est enregistré pour ce profil.`}</T3> : null}
 
       {recherche ? (
         <>
@@ -155,7 +179,7 @@ export default function Agenda() {
             </Card>
           ) : null}
 
-          {mode === 'jour' ? <Liste jours={[jour]} /> : mode === 'semaine' ? <Liste jours={semaine} /> : <T3>Touchez un jour pour voir ses réunions.</T3>}
+          {mode === 'jour' ? <Liste jours={[jour]} /> : mode === 'semaine' ? <Liste jours={semaine} /> : <><T3>Touchez un jour pour voir ses réunions, ou parcourez le mois ci-dessous.</T3><Liste jours={cases.filter((d): d is string => !!d)} /></>}
         </>
       )}
 
@@ -163,21 +187,24 @@ export default function Agenda() {
         <Pressable style={{ flex: 1, backgroundColor: '#0006' }} onPress={() => setChoixCom(false)} accessibilityLabel="Fermer" />
         <View style={{ backgroundColor: c.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '75%' }}>
           <ScrollView contentContainerStyle={{ padding: 18, gap: 8, paddingBottom: 36 }}>
-            <T1 style={{ fontSize: 18 }}>Afficher une seule commission</T1>
+            <T1 style={{ fontSize: 18 }}>Choisir des commissions</T1>
+            <T3>Vous pouvez en cocher plusieurs : elles s’ajoutent aux autres filtres (par exemple aux séances publiques).</T3>
             {[
+              [profil?.type === 'depute' ? 'Ma commission' : 'Commissions de mes députés', [...new Set([...mesCommissions, ...commissionsDeputes])]],
               ['Mes commissions suivies', suivis.organes.filter((o) => o !== 'seance')],
-              ['Commissions de mes députés', [...commissionsDeputes]],
               ['Toutes les commissions permanentes', Object.entries(data.organes).filter(([, o]) => o.court && o.court !== 'CMP').map(([id]) => id)],
             ].map(([titre, ids]) => (ids as string[]).length ? (
               <View key={titre as string} style={{ gap: 6 }}>
                 <Kicker>{titre as string}</Kicker>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {(ids as string[]).map((id) => <Chip key={id} selected={commission === id} onPress={() => { setCommission(id); setChoixCom(false); }}>{data.organes[id]?.court ?? data.organes[id]?.nom ?? id}</Chip>)}
+                  {(ids as string[]).map((id) => <Chip key={id} selected={comsChoisies.includes(id)} onPress={() => basculerFiltre('org:' + id)}>{data.organes[id]?.court ?? data.organes[id]?.nom ?? id}</Chip>)}
                 </View>
               </View>
             ) : null)}
-            <Chip selected={commission === 'seance'} onPress={() => { setCommission('seance'); setChoixCom(false); }}>Séance publique</Chip>
-            {commission ? <Chip onPress={() => { setCommission(null); setChoixCom(false); }}>Toutes les réunions</Chip> : null}
+            <View style={{ flexDirection: 'row', gap: 8, paddingTop: 6 }}>
+              <Chip selected onPress={() => setChoixCom(false)}>Valider</Chip>
+              {comsChoisies.length ? <Chip onPress={() => setFiltres((l) => l.filter((x) => !x.startsWith('org:')))}>Aucune commission</Chip> : null}
+            </View>
           </ScrollView>
         </View>
       </Modal>
@@ -187,7 +214,7 @@ export default function Agenda() {
         <T3>Chaque réunion peut être ajoutée à Google Agenda, Outlook ou Apple Calendrier depuis sa fiche. Vous pouvez aussi vous abonner à un agenda complet, mis à jour automatiquement :</T3>
         <View style={{ gap: 8 }}>
           <AbonnementFlux flux="seance" nom="Séances publiques" />
-          {suivis.organes.filter((o) => o !== 'seance' && data.organes[o]).map((o) => <AbonnementFlux key={o} flux={o} nom={data.organes[o].court ?? data.organes[o].nom} />)}
+          {[...new Set([...mesCommissions, ...comsChoisies, ...suivis.organes])].filter((o) => o !== 'seance' && data.organes[o]).map((o) => <AbonnementFlux key={o} flux={o} nom={data.organes[o].court ?? data.organes[o].nom} />)}
         </View>
       </Section>
       <T3>{`Agenda officiel de l’Assemblée nationale (open data), du ${premierJour ? formatJour(premierJour, aujourdhui).toLowerCase() : '…'} au ${dernierJour ? formatJour(dernierJour, aujourdhui).toLowerCase() : '…'}, mis à jour à ${data.maintenant}. Les ordres du jour peuvent changer : la séance en cours est vérifiée sur le dérouleur officiel.`}</T3>
