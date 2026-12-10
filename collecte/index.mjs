@@ -242,6 +242,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     'Législatures XIV (2012) à XVII : au-delà, l’Assemblée ne publie pas ses données au format ouvert ; les archives antérieures se consultent sur le site de l’Assemblée.',
     'Votes : seuls les scrutins publics sont nominatifs. Les votes à main levée ne disent pas qui a voté quoi.',
     'Questions : questions écrites uniquement pour les législatures passées.',
+    ...(couverture.legislatures[14] && !couverture.legislatures[14].questions ? ['Questions écrites de la XIVe législature (2012-2017) : le fichier officiel, publié en un seul bloc géant, n’est pas encore exploité ; la recherche de questions commence en 2017.'] : []),
     'Sénat et Légifrance : liens vers leurs pages depuis chaque dossier, sans recherche dans leurs propres bases.',
   ];
   ecrire('couverture.json', couverture);
