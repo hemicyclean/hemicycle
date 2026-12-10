@@ -6,17 +6,14 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Adresses officielles
+      - name: Direct pendant la séance
         run: |
           mkdir -p sonde && cd sonde
-          for u in https://www.assemblee-nationale.fr/dyn/17/amendements/AMANR5L17PO838901BTC2200P0D1N000043 \
-                   https://questions.assemblee-nationale.fr/q17/17-369QOSD.htm \
-                   https://questions.assemblee-nationale.fr/q17/17-1678QG.htm \
-                   https://questions.assemblee-nationale.fr/q17/17-1000QE.htm \
-                   https://www.assemblee-nationale.fr/dyn/17/scrutins/10383 \
-                   https://www.assemblee-nationale.fr/dyn/org/PO59046; do
-            curl -s -L -A 'Mozilla/5.0' -o page.html -w "%{http_code} %{url_effective} " "$u"; grep -o '<title>[^<]*' page.html | head -1; echo
-          done > adresses.txt; cat adresses.txt; rm -f page.html
+          curl -sL -A 'Mozilla/5.0' -o derouleur.json "https://www.assemblee-nationale.fr/local/derouleur/derouleur.json?t=$(date +%s)"
+          curl -sL -A 'Mozilla/5.0' -o direct.html https://videos.assemblee-nationale.fr/direct.php
+          curl -sL -o examens.json https://eliasse.assemblee-nationale.fr/api-eliasse/examens
+          curl -sL -o prochain.json https://eliasse.assemblee-nationale.fr/api-eliasse/prochainadiscuter
+          date -u > heure.txt; ls -la
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
