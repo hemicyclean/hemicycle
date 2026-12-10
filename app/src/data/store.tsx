@@ -20,7 +20,9 @@ const SUIVIS_DEFAUT: Suivis = { textes: [], organes: [], deputes: [], groupes: [
 const CLE_VUS = 'hemicycle.vus.v1';
 const CLE_NOTIFS = 'hemicycle.notifs.v1';
 /** Adresse d'un autre fichier publié avec les données (scrutins.json, votes/…, ics/…). */
-export const fichierDonnees = (nom: string) => DATA_URL.replace(/hemicycle\.json(\?.*)?$/, nom);
+export const fichierDonnees = (nom: string) => nom.startsWith('@index/') ? `${INDEX_URL}${nom.slice(7)}` : DATA_URL.replace(/hemicycle\.json(\?.*)?$/, nom);
+/** Index de recherche et archives (législatures XIV à XVII), publiés chaque nuit dans une branche à part. */
+const INDEX_URL = process.env.EXPO_PUBLIC_INDEX_URL ?? 'https://raw.githubusercontent.com/hemicyclean/hemicycle/index/';
 const RAFRAICHIR = 5 * 60_000;
 const CLE = 'hemicycle.suivis.v1';
 const CLE_PROFIL = 'hemicycle.profil.v1';

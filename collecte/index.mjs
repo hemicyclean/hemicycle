@@ -41,6 +41,24 @@ function* fichiers(dir) {
     }
   }
 }
+/** Objets d'un type donné, que l'open data les livre un par fichier (XV et suivantes) ou tous
+ *  dans un seul gros fichier d'export (XIV). */
+export function* objets(dir, cle) {
+  for (const p of fichiers(dir)) {
+    const j = lire(p); if (!j) continue;
+    if (j[cle] && !Array.isArray(j[cle])) { yield j[cle]; continue; }
+    const pile = [[j, 0]];
+    while (pile.length) {
+      const [o, prof] = pile.pop();
+      if (!o || typeof o !== 'object' || prof > 7) continue;
+      if (Array.isArray(o)) { for (const x of o) pile.push([x, prof + 1]); continue; }
+      for (const [k, v] of Object.entries(o)) {
+        if (k === cle) { if (Array.isArray(v)) { for (const x of v) yield x; } else if (v && typeof v === 'object') yield v; }
+        else if (v && typeof v === 'object') pile.push([v, prof + 1]);
+      }
+    }
+  }
+}
 const LEGISLATURES = { 14: ['2012-06-20', '2017-06-20'], 15: ['2017-06-21', '2022-06-21'], 16: ['2022-06-22', '2024-06-09'], 17: ['2024-07-18', ''] };
 
 /* ---------- Acteurs et organes ---------- */
@@ -97,9 +115,7 @@ export function issueDossier(liste) {
 export function indexDossiers(dirs) {
   const lignes = []; const voteVersDossier = new Map();
   for (const [leg, dir] of dirs) {
-    for (const p of fichiers(dir)) {
-      if (!/dossierParlementaire/.test(p)) continue;
-      const d = lire(p)?.dossierParlementaire; if (!d) continue;
+    for (const d of objets(dir, 'dossierParlementaire')) {
       const uid = txt(d.uid); const titre = txt(d.titreDossier?.titre);
       if (!uid || !titre) continue;
       const liste = actes(d.actesLegislatifs?.acteLegislatif);
@@ -132,7 +148,7 @@ const LETTRE = { pours: 'P', contres: 'C', abstentions: 'A', nonVotants: 'N' };
 
 export function indexScrutins(leg, dir, voteVersDossier) {
   const liste = [];
-  for (const p of fichiers(dir)) { const s = lire(p)?.scrutin; if (s?.numero) liste.push(s); }
+  for (const s of objets(dir, 'scrutin')) if (s?.numero) liste.push(s);
   liste.sort((a, b) => Number(b.numero) - Number(a.numero));
   const lignes = []; const details = new Map(); const parDepute = new Map();
   liste.forEach((s, i) => {
@@ -167,8 +183,7 @@ export function indexScrutins(leg, dir, voteVersDossier) {
 /* ---------- Questions écrites ---------- */
 export function indexQuestions(leg, dir) {
   const lignes = [];
-  for (const p of fichiers(dir)) {
-    const q = lire(p)?.question; if (!q) continue;
+  for (const q of objets(dir, 'question')) {
     const tq = arr(q.textesQuestion?.texteQuestion)[0];
     const tr = arr(q.textesReponse?.texteReponse)[0];
     const numero = txt(q.identifiant?.numero);

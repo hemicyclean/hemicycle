@@ -40,6 +40,12 @@ ecr('q16/json/Q1.json', { question: { uid: 'QANR5L16QE1', identifiant: { numero:
 const q = indexQuestions(16, path.join(tmp, 'q16'));
 assert.deepEqual(q.lignes[0].slice(0, 7), ['QANR5L16QE1', 1, 'PA1', '2022-08-02', 'santé', 'Déserts médicaux', '']);
 
+// Format d'export en un seul fichier (XIVe législature)
+ecr('s14/Scrutins_XIV.json', { scrutins: { scrutin: [{ uid: 'VTANR5L14V1', numero: '1', dateScrutin: '2012-07-05', typeVote: { codeTypeVote: 'SPO' }, sort: { code: 'rejeté' }, objet: { libelle: "l'amendement n° 3" }, syntheseVote: { decompte: { pour: '1', contre: '2', abstentions: '0' } } }, { uid: 'VTANR5L14V2', numero: '2', dateScrutin: '2012-07-06', sort: { code: 'adopté' }, objet: { libelle: "l'ensemble du projet de loi" }, syntheseVote: { decompte: {} } }] } });
+assert.equal(indexScrutins(14, path.join(tmp, 's14'), new Map()).nombre, 2);
+ecr('d14/Dossiers_XIV.json', { export: { dossiersLegislatifs: { dossier: [{ dossierParlementaire: { uid: 'DLR14', titreDossier: { titre: 'Loi XIV' }, procedureParlementaire: { libelle: 'Projet de loi ordinaire' }, actesLegislatifs: { acteLegislatif: { codeActe: 'PROM-PUB', dateActe: '2013-01-01', titreLoi: 'LOI n° 2013-1 du 1er janvier 2013' } } } }] } } });
+assert.equal(indexDossiers([[14, path.join(tmp, 'd14')]]).lignes[0][7], 'Loi n° 2013-1');
+
 // Collaborateurs
 assert.deepEqual(extraire('<span class="h5">Collaborateurs</span><ul class="pipe-list"><li>\n<span>Albéric Ferrand</span></li><li><span>Adrien Thi&eacute;baut</span></li></ul>'), ['Albéric Ferrand', 'Adrien Thiébaut']);
 console.log('Tests de l’index : OK');

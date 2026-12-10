@@ -30,6 +30,7 @@ const S = {
   f64: { titre: 'Assemblée nationale, fiche 64 : la mise en cause de la responsabilité du Gouvernement', url: 'https://www.assemblee-nationale.fr/dyn/contenu/telechargement/629167/file/Fiche%2064%20-%20Responsabilit%C3%A9%20du%20Gouvernement.pdf' },
   f40: { titre: 'Assemblée nationale, fiche 40 : l’ordre du jour et la Conférence des présidents', url: 'https://www.assemblee-nationale.fr/dyn/contenu/telechargement/629095/file/Fiche%2040%20-%20Ordre%20du%20jour%20et%20Conf%C3%A9rence%20des%20pr%C3%A9sidents.pdf' },
   f50: { titre: 'Assemblée nationale, fiche 50 : la séance plénière', url: 'https://www.assemblee-nationale.fr/dyn/contenu/telechargement/629125/file/Fiche%2050%20-%20La%20s%C3%A9ance%20pl%C3%A9ni%C3%A8re.pdf' },
+  f16: { titre: 'Assemblée nationale, fiche 16 : les commissions permanentes', url: 'https://www.assemblee-nationale.fr/dyn/contenu/telechargement/627148/file/Fiche%2016%20-%20Commissions%20permanentes.pdf' },
   derouleur: { titre: 'Assemblée nationale : dérouleur de la séance', url: 'https://www.assemblee-nationale.fr/dyn/seance-publique/derouleur' },
 };
 
@@ -277,6 +278,45 @@ export const NOTIONS: Notion[] = [
       'Le temps est limité à la journée : les textes non terminés à minuit ne sont pas votés ce jour-là.',
     ],
     sources: [S.constitution, S.f40],
+  },
+  {
+    cle: 'composition-commissions', titre: 'Qui siège dans quelle commission ?', motif: /composition des commissions|si[ée]ger (dans|en) commission/i,
+    express: 'Chaque député est membre d’une seule commission permanente. Les sièges sont répartis entre les groupes politiques à la proportionnelle de leurs effectifs, et chaque groupe désigne ses membres.',
+    detail: [
+      'L’Assemblée nomme les membres des commissions permanentes à la représentation proportionnelle des groupes, sur proposition des présidents de groupe. Un groupe de 100 députés obtient donc environ deux fois plus de sièges qu’un groupe de 50.',
+      'À l’intérieur de son groupe, le choix d’un député tient à ses compétences, à ses souhaits et aux équilibres internes : il n’y a pas d’examen ni de vote individuel.',
+      'Chaque commission élit ensuite son président et son bureau. Les députés peuvent changer de commission en cours de mandat, toujours dans le quota de leur groupe.',
+    ],
+    sources: [S.f16, S.constitution],
+  },
+  {
+    cle: 'amendement-tombe', titre: 'Pourquoi un amendement « tombe »', motif: /amendements? tomb[ée]s?|\btombe\b/i,
+    express: 'Un amendement « tombe » quand il ne peut plus être mis aux voix parce qu’une décision prise juste avant l’a rendu sans objet.',
+    detail: [
+      'Exemple : si l’Assemblée supprime un article, tous les amendements qui proposaient de le modifier tombent. De même, quand un amendement qui réécrit tout un alinéa est adopté, les amendements qui portaient sur ce même alinéa tombent.',
+      'Un amendement qui tombe n’a donc été ni adopté ni rejeté : il n’a pas été voté.',
+      'C’est différent d’un amendement « non soutenu » (aucun de ses auteurs n’est présent pour le défendre) ou « irrecevable » (écarté avant la discussion, par exemple parce qu’il crée une dépense : article 40).',
+    ],
+    sources: [S.f50, S.f46],
+  },
+  {
+    cle: 'texte-rejete', titre: 'Quand un texte est rejeté', motif: /texte (est )?rejet[ée]|rejet d.un texte/i,
+    express: 'Si l’Assemblée rejette un texte, il n’est pas adopté par elle, mais la procédure n’est pas toujours terminée : tout dépend de l’origine du texte et de l’étape.',
+    detail: [
+      'En première lecture, un projet de loi rejeté par l’Assemblée peut tout de même être transmis au Sénat, qui l’examine dans la version initiale du Gouvernement : la navette continue.',
+      'Une proposition de loi rejetée en première lecture à l’Assemblée s’arrête en pratique, sauf si ses auteurs la redéposent.',
+      'Si une motion de rejet préalable est adoptée, le texte est rejeté sans examen des articles. Après l’échec d’une commission mixte paritaire, le Gouvernement peut demander à l’Assemblée de statuer définitivement : dans ce cas un rejet met fin au texte.',
+    ],
+    sources: [S.loi, S.desaccord, S.constitution],
+  },
+  {
+    cle: 'vote-main-levee', titre: 'Le vote à main levée', motif: /main lev[ée]e/i,
+    express: 'C’est le mode de vote le plus courant en séance : le président constate la majorité à vue d’œil. On connaît le résultat, mais pas le vote de chaque député.',
+    detail: [
+      'Le vote nominatif (scrutin public) n’a lieu que s’il est demandé par le Gouvernement, un président de groupe ou une commission, ou pour les votes solennels.',
+      'Le résultat d’un vote à main levée figure dans le compte rendu de la séance, publié en général quelques jours plus tard.',
+    ],
+    sources: [S.f50],
   },
 ];
 

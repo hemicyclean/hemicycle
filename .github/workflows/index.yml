@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p zips raw out
-          dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$R/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+          dl () { curl --http1.1 -fsSL --retry 6 --retry-delay 10 -o "zips/$1.zip" "$R/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
           dl amo 17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip
           dl d14 14/loi/dossiers_legislatifs/Dossiers_Legislatifs_XIV.json.zip
           dl d15 15/loi/dossiers_legislatifs/Dossiers_Legislatifs_XV.json.zip

@@ -243,6 +243,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
 
   // Amendements.
   let nAm = 0;
+  const adoptes = [];
   for (const p of fichiers(path.join(raw, 'amendements'))) {
     const a = lire(p)?.amendement; if (!a) continue;
     nAm++;
@@ -266,6 +267,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     ];
     const objet = propre(a.corps?.contenuAuteur?.exposeSommaire, 320);
     const theme = themeDe(objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
+    if (sit.etat === 'adopte') adoptes.push([ligne[0], ligne[1], sit.dateSort || sit.date || date, dossier, titresDossiers.get(dossier) ?? '', auteur, organe, objet.slice(0, 240)]);
     if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ligne: [...ligne, objet], role: 'A', etat: sit.etat, raison: sit.raison, dossier, date }); noteTheme(d, theme, 'amendements'); }
     for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ligne: [...ligne, ''], role: 'C', etat: sit.etat, raison: sit.raison, dossier, date });
   }
@@ -350,6 +352,10 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
   }
   fs.mkdirSync(path.join(out, 'questions'), { recursive: true });
   for (const [id, d] of parDep) fs.writeFileSync(path.join(out, 'questions', `${id}.json`), JSON.stringify({ id, questions: d.questions.slice(0, 250) }));
+  // Index de recherche : amendements adoptés de la législature (recherche par sujet).
+  fs.mkdirSync(path.join(out, 'index'), { recursive: true });
+  adoptes.sort((a, b) => (a[2] < b[2] ? 1 : -1));
+  fs.writeFileSync(path.join(out, 'index', 'amendements-adoptes.json'), JSON.stringify({ genereLe: new Date().toISOString(), colonnes: ['uid', 'numero', 'date', 'dossier', 'texte', 'auteur', 'organe', 'objet'], lignes: adoptes }));
   fs.writeFileSync(path.join(out, 'activite-resume.json'), JSON.stringify({ genereLe: new Date().toISOString(), amendements: nAm, questions: nQ, deputes: resume }));
   console.log(`Activité : ${nAm} amendements, ${nQ} questions, ${parDep.size} députés.`);
   return resume;
