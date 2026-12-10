@@ -22,7 +22,7 @@ jobs:
             console.log(JSON.stringify({u:s.uidExamen,t:s.uidTexte}));
             require("fs").writeFileSync("ids.txt", s.uidExamen+" "+s.uidTexte);
           '
-          read E T < ids.txt
+          read E T < ids.txt || true
           curl -s "$A/examens/$E/statistiques" -o stats.json; cat stats.json; echo
           curl -s "$A/textes/$T/examens/$E/amendements" -o amdts.json; node -e 'const a=require("./amdts.json"); console.log("liste amendements", Array.isArray(a)?a.length:JSON.stringify(a).slice(0,500)); if(Array.isArray(a)) console.log(JSON.stringify(a.slice(0,2)).slice(0,1200))' || head -c 600 amdts.json
           for x in discussion derouleur; do curl -s -o "$x-e.json" -w "$x %{http_code}\n" "$A/textes/$T/examens/$E/$x"; done
@@ -31,6 +31,12 @@ jobs:
             const t=(j.match(/"type":"[^"]+"/g)||[]).reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{}); console.log(t);
             console.log(j.slice(0,2500));
           '
+      - name: Agenda du jour
+        run: |
+          cd sonde
+          curl -sfL -o ag.zip https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip && unzip -q ag.zip -d ag && rm ag.zip
+          grep -l '"2026-12-1[01]' -r ag | xargs grep -l PO838901 | head -5 | while read f; do echo "== $f"; cat "$f"; echo; done > agenda-jour.txt; head -c 6000 agenda-jour.txt
+          rm -rf ag
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
