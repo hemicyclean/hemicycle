@@ -56,7 +56,7 @@ function useRestants(uids: string[]) {
     let vivant = true;
     const charger = () => Promise.all(uids.map((uid) => fetch(`https://eliasse.assemblee-nationale.fr/api-eliasse/examens/${encodeURIComponent(uid)}/derouleur`)
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
-      .then((d: { places?: Place[] } | null) => [uid, d ? (d.places ?? []).flatMap((p) => p.amendements).filter((a) => !a.sort).length : -1] as const)))
+      .then((d: { places?: Place[] } | null) => [uid, d ? (d.places ?? []).flatMap((p) => p.amendements).filter((a) => !sortReel(a.sort)).length : -1] as const)))
       .then((l) => { if (vivant) setRestants(Object.fromEntries(l.filter(([, n]) => n >= 0))); });
     charger();
     const id = setInterval(charger, 120_000);
@@ -87,6 +87,7 @@ export function useJournee(date: string) {
       const examen = examens[i];
       const resume = data.textes.find((x) => x.id === t.id)?.resume;
       let statut: StatutTexte;
+      let resultatLive: ResultatTexte | undefined;
       if (t.resultat) statut = t.resultat.statut;
       else if (!aujourdhui) statut = date > n.date ? 'aVenir' : 'nonConfirme';
       else if (i === courant) statut = 'enCours';
@@ -94,7 +95,10 @@ export function useJournee(date: string) {
         // La séance est passée à un texte suivant alors que des amendements restaient sans sort :
         // le texte a été retiré de l'ordre du jour (en journée réservée, par le groupe).
         const suivantCommence = (courant > i) || examens.slice(i + 1).some((e) => e?.statut === 'Terminé' || e?.statut === 'En cours');
-        statut = suivantCommence && examen?.uid && (restants[examen.uid] ?? 0) > 0 ? 'retire' : 'nonConfirme';
+        const tt = normaliser(t.titre).slice(0, 40);
+        const motion = (data.scrutinsDirect ?? []).find((x) => x.date === date && /motion de rejet/i.test(x.objet) && normaliser(x.objet).includes(tt));
+        if (motion?.resultat === 'Adopté') { statut = 'rejete'; resultatLive = { statut: 'rejete', date, detail: 'motion-rejet', scrutin: motion.numero, decompte: [motion.pour, motion.contre, motion.abstention] }; }
+        else statut = suivantCommence && examen?.uid && (restants[examen.uid] ?? 0) > 0 ? 'retire' : 'nonConfirme';
       }
       else if (seanceFinie) statut = 'nonExamine';
       else statut = 'aVenir';
@@ -102,7 +106,7 @@ export function useJournee(date: string) {
       const libelle = termineMainLevee ? 'Examen terminé · résultat publié plus tard' : statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : statut === 'retire' && j.reserveA ? 'Retiré par le groupe' : STATUTS_TEXTE[statut].libelle;
       const restantsT = examen?.uid ? restants[examen.uid] : undefined;
       const libelleR = statut === 'retire' ? (j.reserveA ? 'Retiré par le groupe' : 'Retiré de l’ordre du jour') : libelle;
-      return { ...t, ordre: i + 1, statut, libelle: libelleR, examen, resume, enDirect: i === courant, restants: restantsT, niche: j.reserveA };
+      return { ...t, resultat: t.resultat ?? resultatLive, ordre: i + 1, statut, libelle: libelleR, examen, resume, enDirect: i === courant, restants: restantsT, niche: j.reserveA };
     });
     return { ...j, textes, aujourdhui, enDirect: courant >= 0 };
   }, [data, date, direct.examensSeance, direct.seance, statutSeance.etat, n.date, n.minutes, restants]);
@@ -143,7 +147,7 @@ export function expliquerTexte(t: TexteDuJour, date: string): { quoi: string; po
       return {
         quoi: officiel ? `Le texte a été retiré de l’ordre du jour${r?.date ? `, ${fr(r.date)}` : ''}.`
           : `L’examen a commencé, puis la séance est passée au texte suivant${t.restants ? ` alors que ${t.restants} amendement${t.restants > 1 ? 's restaient' : ' restait'} à examiner` : ' sans vote sur l’ensemble'} : le texte a été retiré${groupe ? ` par ${groupe}` : ''}.`,
-        pourquoi: `${groupe ? `Lors d’une journée réservée, c’est ${groupe} qui fixe l’ordre du jour : il peut retirer un de ses textes en cours d’examen.` : 'Un texte peut être retiré de l’ordre du jour en cours de séance.'}${officiel ? '' : ' L’Assemblée ne publie pas ce retrait en direct : Hémicycle le déduit du déroulement de la séance (amendements restés sans sort, passage au texte suivant).'}`,
+        pourquoi: `${groupe ? `Lors d’une journée réservée, c’est ${groupe} qui fixe l’ordre du jour : il peut retirer un de ses textes en cours d’examen.` : 'Un texte peut être retiré de l’ordre du jour en cours de séance.'}${officiel ? '' : ' L’Assemblée ne publie pas ce retrait en direct : Hémicycle le déduit du déroulement de la séance (amendements restés sans sort, passage au texte suivant). Plus rarement, ce même déroulement correspond à une motion de rejet adoptée à main levée ; le statut sera corrigé automatiquement si c’est le cas, à la publication officielle.'}`,
         suite: 'Le texte n’est ni adopté ni rejeté : il reste déposé et peut être inscrit de nouveau plus tard.',
       };
     }
@@ -167,6 +171,8 @@ export interface AmdtExamen { uid: string; numero: string; sort: string | null; 
 export const SORTS_ELIASSE: [string, string, string][] = [
   ['Adopté', 'Adoptés', '#1E8449'], ['Rejeté', 'Rejetés', '#C0392B'], ['Tombé', 'Tombés', '#E67E22'], ['Non soutenu', 'Non soutenus', '#95A5A6'], ['Retiré', 'Retirés', '#7F8C8D'],
 ];
+/** eLiasse écrit « Aucun » pour un amendement pas encore examiné. */
+export const sortReel = (s?: string | null) => (!s || /^aucun$/i.test(s.trim()) ? null : s);
 type Place = { libelle: string; amendements: { uid: string; numero: string; sort: string | null; auteur?: { libelle: string } }[] };
 
 /** Tous les amendements d'un examen de séance, avec leur sort, d'après eLiasse (mis à jour en direct). */
@@ -179,7 +185,7 @@ export function useAmendementsExamen(uid: string | undefined) {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { places?: Place[] }) => {
         if (!vivant) return;
-        const liste = (d.places ?? []).flatMap((p) => p.amendements.map((a) => ({ uid: a.uid, numero: a.numero, sort: a.sort, article: p.libelle, auteur: a.auteur?.libelle ?? '' })));
+        const liste = (d.places ?? []).flatMap((p) => p.amendements.map((a) => ({ uid: a.uid, numero: a.numero, sort: sortReel(a.sort), article: p.libelle, auteur: a.auteur?.libelle ?? '' })));
         setEtat({ liste, chargement: false, erreur: false });
       })
       .catch(() => vivant && setEtat((s) => ({ ...s, chargement: false, erreur: true })));

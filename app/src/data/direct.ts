@@ -86,7 +86,7 @@ function useDirectSource(): Direct {
           texteNumero: ex.texte.bibard,
           examen: ex.uid,
           dossier: docs.current[ex.texte.uid],
-          amendement: a ? { uid: a.uid, numero: a.numero, article: a.division?.titre ?? '', auteur: a.auteur?.libelle ?? '', sort: a.sort } : undefined,
+          amendement: a ? { uid: a.uid, numero: a.numero, article: a.division?.titre ?? '', auteur: a.auteur?.libelle ?? '', sort: a.sort && !/^aucun$/i.test(a.sort) ? a.sort : null } : undefined,
           examines: stat?.nombreAmendementsExamines ?? 0,
           total: stat?.nombreAmendementsTotal ?? 0,
         };
