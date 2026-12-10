@@ -9,6 +9,12 @@ import { Card, Chip, Kicker, T1, T3 } from './ui';
 
 const fr = (iso: string) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const PAGE = 30;
+/** « Rapport d'information déposé en application de l'article 145…, par la commission…, sur X » → « X ». */
+const titreLisible = (t: string) => {
+  const m = t.match(/^rapport d.information d[ée]pos[ée] .*?\b(?:sur|relatif|portant sur|concernant)\s+(l[ae]s?\s|l’|l'|un|une|des|du|de)/i);
+  const x = m ? t.slice(m.index! + m[0].length - m[1].length) : t;
+  return (x.charAt(0).toUpperCase() + x.slice(1)).replace(/\s*\.$/, '');
+};
 type Filtre = 'ppl' | 'ppr' | 'rapports' | 'budget';
 const FILTRES: [Filtre, string, (x: DocParl) => boolean][] = [
   ['ppl', 'Propositions de loi', (x) => x.type === 'ppl'],
@@ -60,7 +66,7 @@ export function ListeDocuments({ id, initial }: { id: string; initial?: string }
           {liste.slice(0, page * PAGE).map((x, i) => (
             <Pressable key={x.uid + x.role} accessibilityRole="link" onPress={() => ouvrir(x)} style={{ padding: 14, gap: 5, borderTopWidth: i ? 1 : 0, borderTopColor: c.line2 }}>
               <Kicker color={COULEURS[x.type]}>{[TYPES_DOC[x.type][0], x.nature, x.numero ? `n° ${x.numero}` : ''].filter(Boolean).join(' · ')}</Kicker>
-              <T1 style={{ fontSize: 15 }}>{x.titre}</T1>
+              <T1 style={{ fontSize: 15 }}>{titreLisible(x.titre)}</T1>
               {x.partie ? <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.ink }}>{x.partie}</Text> : null}
               <T3>{[x.role === 'auteur' ? 'Premier signataire' : x.role.charAt(0).toUpperCase() + x.role.slice(1), fr(x.date), x.budget && x.type !== 'ppl' && x.type !== 'ppr' ? 'budgétaire' : ''].filter(Boolean).join(' · ')}</T3>
               {NATURES_DOC[x.nature] ? <T3 style={{ fontStyle: 'italic' }}>{NATURES_DOC[x.nature]}</T3> : null}

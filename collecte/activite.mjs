@@ -161,7 +161,12 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
         dep(id).documents.push({ ...base, uid, role, partie: chemin.join(' · '), lien: enfants.length ? lienDossier(dossier) : `https://www.assemblee-nationale.fr/dyn/docs/${uid}.raw` });
         noteTheme(dep(id), themeDe(`${base.titre} ${titreDossier} ${chemin.join(' ')}`), 'propositions');
       }
-      for (const e of enfants) parcourir(e, [...chemin, [txt(e.denominationStructurelle), txt(e.titres?.titrePrincipalCourt)].filter(Boolean).join(' : ')]);
+      for (const e of enfants) {
+        // Titre de la partie (mission budgétaire…), sans répéter le titre générique du texte.
+        const generique = (t) => !t || /^(rapport sur le )?(projet|proposition) de loi (de finances|de financement)[^.]*?\d{4}\.?$/i.test(t.trim()) || t.trim().toLowerCase() === base.titre.toLowerCase();
+        const titre = [txt(e.titres?.titrePrincipalCourt), txt(e.titres?.titrePrincipal)].find((t) => !generique(t)) ?? '';
+        parcourir(e, [...chemin, [txt(e.denominationStructurelle), majuscule(titre.replace(/\.$/, ''))].filter(Boolean).join(' : ')]);
+      }
     };
     parcourir(doc, []);
     if (type === 'ppl' || type === 'ppr') for (const c of arr(doc.coSignataires?.coSignataire)) {
