@@ -4,17 +4,18 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { expliquerTexte, SORTS_ELIASSE, STATUTS_TEXTE, useAmendementsExamen, type StatutTexte, type TexteDuJour } from '@/data/journee';
 import type { DetailScrutin } from '@/data/scrutins';
 import { useData, useFichier } from '@/data/store';
-import { F, useTheme } from '@/theme';
+import { F, lisible, useTheme } from '@/theme';
 import { go } from './items';
 import { Card, T1, T2, T3 } from './ui';
 
 /** Pastille de statut d'un texte : pictogramme, couleur et libellé explicite. */
 export function BadgeStatut({ statut, libelle, grand, sombre }: { statut: StatutTexte; libelle?: string; grand?: boolean; sombre?: boolean }) {
   const s = STATUTS_TEXTE[statut];
+  const c = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: grand ? 12 : 9, paddingVertical: grand ? 6 : 4, borderRadius: 10, backgroundColor: sombre ? '#ffffff' : s.couleur + '24', borderLeftWidth: sombre ? 4 : 0, borderLeftColor: s.couleur }}>
-      <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 12, color: s.couleur }}>{s.picto}</Text>
-      <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 13, color: sombre ? '#14213D' : s.couleur }}>{libelle ?? s.libelle}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 12, color: sombre ? s.couleur : lisible(s.couleur, c) }}>{s.picto}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 13, color: sombre ? '#14213D' : lisible(s.couleur, c) }}>{libelle ?? s.libelle}</Text>
     </View>
   );
 }
@@ -107,7 +108,7 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
   return (
     <Card style={{ padding: 14, gap: 10, borderLeftWidth: 5, borderLeftColor: STATUTS_TEXTE[t.statut].couleur, backgroundColor: t.enDirect ? c.soft : c.card }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Text style={{ fontFamily: F.serifX, fontSize: 24, color: couleur ?? c.acc, width: 24 }}>{t.ordre}</Text>
+        <Text style={{ fontFamily: F.serifX, fontSize: 24, color: lisible(couleur ?? c.acc, c, c.card), width: 24 }}>{t.ordre}</Text>
         <View style={{ flex: 1, gap: 6 }}>
           <T1 style={{ fontSize: 16 }}>{t.titre}</T1>
           <T3>{[t.projet ? 'Projet de loi' : 'Proposition de loi', t.lecture, t.origineSenat ? 'déjà adopté par le Sénat' : ''].filter(Boolean).join(' · ')}</T3>

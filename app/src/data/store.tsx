@@ -26,12 +26,20 @@ const CLE = 'hemicycle.suivis.v1';
 const CLE_PROFIL = 'hemicycle.profil.v1';
 /** Profils enregistrés : chacun garde ses députés, ses suivis et ses alertes. */
 const CLE_PROFILS = 'hemicycle.profils.v2';
-interface Espace { deputes: string[]; suivis: Suivis; notifs: Record<string, PrefNotif>; prefs?: Record<string, unknown> }
+interface Espace { deputes: string[]; suivis: Suivis; notifs: Record<string, PrefNotif>; prefs?: Record<string, unknown>; infos?: { prenom?: string; codePostal?: string; interets?: string[] } }
 interface Profils { actif: TypeProfil | null; espaces: Partial<Record<TypeProfil, Espace>> }
 
 /** Profil choisi par l'utilisateur. Aucune vérification : toutes ces données sont publiques. */
 export type TypeProfil = 'citoyen' | 'collaborateur' | 'depute';
-export interface Profil { type: TypeProfil; deputes: string[] }
+export interface Profil {
+  type: TypeProfil; deputes: string[];
+  /** Prénom affiché dans l'accueil (citoyen, collaborateur). */
+  prenom?: string;
+  /** Code postal (facultatif) : sert seulement à proposer le député de la circonscription. */
+  codePostal?: string;
+  /** Centres d'intérêt du citoyen (clés de THEMES_INTERET). */
+  interets?: string[];
+}
 
 interface Ctx {
   data: Donnees;
@@ -82,7 +90,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     profilsRef.current = ps;
     setProfils(ps);
     const e = ps.actif ? ps.espaces[ps.actif] : undefined;
-    setProfil(ps.actif ? { type: ps.actif, deputes: e?.deputes ?? [] } : null);
+    setProfil(ps.actif ? { type: ps.actif, deputes: e?.deputes ?? [], ...(e?.infos ?? {}) } : null);
     setSuivis({ ...SUIVIS_DEFAUT, ...(e?.suivis ?? {}) });
     setNotifs(e?.notifs ?? {});
   };
@@ -165,9 +173,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
         n = { actif: null, espaces };
       } else {
         const avant = ps.espaces[p.type] ?? { deputes: [], suivis: SUIVIS_DEFAUT, notifs: {} };
+        // Suivis automatiques, fondés sur les fonctions officielles : commission de chaque député,
+        // séance publique, textes dont il est l'auteur. Tout reste modifiable ensuite.
         const coms = p.deputes.map((id) => data.deputes.find((d) => d.id === id)?.commission).filter((x): x is string => !!x);
-        const suivisP = p.deputes.length ? { ...avant.suivis, deputes: [...new Set([...avant.suivis.deputes, ...p.deputes])], organes: [...new Set([...avant.suivis.organes, ...coms])] } : avant.suivis;
-        n = { actif: p.type, espaces: { ...ps.espaces, [p.type]: { ...avant, deputes: p.deputes, suivis: suivisP } } };
+        const ses = data.textes.filter((t) => t.origine?.auteurs.some((a) => p.deputes.includes(a))).map((t) => t.id);
+        const pro = p.type !== 'citoyen' && p.deputes.length;
+        const suivisP = p.deputes.length ? { ...avant.suivis,
+          deputes: [...new Set([...avant.suivis.deputes, ...p.deputes])],
+          organes: [...new Set([...avant.suivis.organes, ...coms, ...(pro ? ['seance'] : [])])],
+          textes: [...new Set([...avant.suivis.textes, ...(pro ? ses : [])])],
+        } : avant.suivis;
+        const infos = { prenom: p.prenom?.trim() || undefined, codePostal: p.codePostal?.trim() || undefined, interets: p.interets?.length ? p.interets : undefined };
+        n = { actif: p.type, espaces: { ...ps.espaces, [p.type]: { ...avant, deputes: p.deputes, suivis: suivisP, infos } } };
       }
       ecrire(n);
       appliquer(n);

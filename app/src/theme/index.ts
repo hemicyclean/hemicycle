@@ -31,3 +31,24 @@ export function useTheme() {
   const scheme = useColorScheme();
   return scheme === 'dark' ? dark : light;
 }
+
+/* ---------- Contraste : une couleur d'entité (groupe, commission…) lisible sur le fond courant ---------- */
+const rvb = (h: string) => { const x = h.replace('#', ''); const n = parseInt(x.length === 3 ? x.split('').map((k) => k + k).join('') : x.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lum = ([r, g, b]: number[]) => { const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const hex = (v: number[]) => '#' + v.map((k) => Math.round(Math.max(0, Math.min(255, k))).toString(16).padStart(2, '0')).join('');
+const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/**
+ * Éclaircit (mode sombre) ou fonce (mode clair) une couleur jusqu'à un contraste d'au moins 4,5:1
+ * avec le fond, en gardant sa teinte : un bleu marine reste bleu, mais devient lisible sur fond noir.
+ */
+export function lisible(couleur: string | undefined, c: Colors, fond?: string): string {
+  if (!couleur || !/^#[0-9a-f]{3,8}$/i.test(couleur)) return couleur ?? c.ink;
+  const f = rvb(fond ?? c.bg); const sombre = lum(f) < 0.2;
+  let v = rvb(couleur);
+  for (let i = 0; i < 12 && ratio(v, f) < 4.5; i++) v = v.map((k) => (sombre ? k + (255 - k) * 0.18 : k * 0.82));
+  return hex(v);
+}
+export function useLisible() {
+  const c = useTheme();
+  return (couleur: string | undefined, fond?: string) => lisible(couleur, c, fond);
+}

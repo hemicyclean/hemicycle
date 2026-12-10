@@ -1,32 +1,35 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, Text, View } from 'react-native';
+import { useData, type TypeProfil } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { Icon } from './ui';
 
-const TABS: Record<string, [string, string]> = {
-  index: ['Accueil', 'home'], direct: ['Direct', 'bolt'], assistant: ['Assistant', 'spark'], suivis: ['Suivis', 'mark'], agenda: ['Agenda', 'cal'],
+/** Menu propre à chaque profil : cinq onglets au plus, les fonctions utiles en un geste. */
+const MENUS: Record<TypeProfil | 'aucun', [string, string, string][]> = {
+  depute: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['activite', 'Mon activité', 'doc'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Mon agenda', 'cal']],
+  collaborateur: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['mesdeputes', 'Mes députés', 'users'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
+  citoyen: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
+  aucun: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
 };
 
-/** Barre d'onglets de la V1.0 : l'Assistant est un bouton rond au centre, il ne recouvre aucun contenu. */
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const c = useTheme();
+  const { profil } = useData();
+  const menu = MENUS[profil?.type ?? 'aucun'];
+  const actif = state.routes[state.index]?.name;
   return (
     <View style={{ flexDirection: 'row', backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8), paddingHorizontal: 4 }}>
-      {state.routes.map((r, i) => {
-        const [label, icon] = TABS[r.name] ?? [r.name, 'home'];
-        const on = state.index === i;
-        const center = r.name === 'assistant';
+      {menu.map(([nom, label, icon]) => {
+        const r = state.routes.find((x) => x.name === nom);
+        if (!r) return null;
+        const on = actif === nom;
         return (
-          <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} onPress={() => navigateToTab(r.key)}
+          <Pressable key={nom} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} onPress={() => navigateToTab(r.key)}
             style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: 50, justifyContent: 'flex-end' }}>
-            {center ? (
-              <View style={{ width: 52, height: 52, marginTop: -24, borderRadius: 26, backgroundColor: on ? c.acc : c.night, borderWidth: 4, borderColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="spark" size={24} color="#fff" width={2} />
-              </View>
-            ) : (
+            <View style={{ paddingHorizontal: 14, paddingVertical: 3, borderRadius: 14, backgroundColor: on ? c.accBg : 'transparent' }}>
               <Icon name={icon} size={23} color={on ? c.acc : c.mut} />
-            )}
-            <Text style={{ fontFamily: on || center ? F.ui8 : F.ui7, fontSize: 11, color: center ? c.ink : on ? c.acc : c.mut }}>{label}</Text>
+            </View>
+            <Text numberOfLines={1} style={{ fontFamily: on ? F.ui8 : F.ui7, fontSize: 11, color: on ? c.acc : c.mut }}>{label}</Text>
           </Pressable>
         );
       })}

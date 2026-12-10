@@ -7,6 +7,7 @@ import { Card, Chip, H2, Icon, Kicker, Pill, Screen, Section, T1, T2, T3, Title 
 import { maintenantParis, useDirect } from '@/data/direct';
 import { libelleCompte, STATUTS_TEXTE, useJournee, type StatutTexte } from '@/data/journee';
 import { BadgeStatut } from '@/components/Journee';
+import { EspaceCitoyen, EspaceCollaborateur, EspaceDepute, Salutation } from '@/components/EspacePerso';
 import { notionsDans } from '@/data/glossaire';
 import { ajouterJours, formatJour, useData, versDate } from '@/data/store';
 import type { Flash } from '@/data/types';
@@ -49,10 +50,7 @@ export default function Accueil() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={() => { actualiserDonnees(); direct.actualiser(); }} />}>
-      <Section gap={4}>
-        <Kicker>{versDate(n.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</Kicker>
-        <Title>Ce qui se joue à l’Assemblée</Title>
-      </Section>
+      <Salutation />
 
       {profilCharge && !profil ? (
         <Pressable accessibilityRole="button" onPress={() => go('/profil')}>
@@ -62,6 +60,8 @@ export default function Accueil() {
           </Card>
         </Pressable>
       ) : null}
+
+      {profil?.type === 'depute' && mesDeputes[0] ? <EspaceDepute d={mesDeputes[0]} /> : profil?.type === 'collaborateur' ? <EspaceCollaborateur /> : profil ? <EspaceCitoyen /> : null}
 
       <CarteSeance />
 
@@ -122,14 +122,6 @@ export default function Accueil() {
             <Icon name="next" size={18} />
           </Card>
         </Pressable>
-      ) : null}
-
-      {mesDeputes.length ? (
-        <Section>
-          <H2 right={<Chip onPress={() => go('/profil')}>Profil</Chip>}>{profil?.type === 'depute' ? 'Mon espace' : mesDeputes.length > 1 ? 'Mes députés' : 'Mon député'}</H2>
-          <Card>{mesDeputes.map((d, i) => <DeputeRow key={d.id} d={d} last={i === mesDeputes.length - 1} />)}</Card>
-          {agendaCommissions.length ? <Card>{agendaCommissions.map((e, i) => <ReunionItem key={e.id} e={e} withDate last={i === agendaCommissions.length - 1} />)}</Card> : null}
-        </Section>
       ) : null}
 
       {aVenir.length ? (

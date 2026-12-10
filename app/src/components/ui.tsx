@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle, KeyboardAvoidingView } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useProgramme } from '@/data/programme';
 import { useData } from '@/data/store';
-import { F, HEMI, useTheme } from '@/theme';
+import { F, HEMI, useTheme, lisible } from '@/theme';
 
 /* ---------- Logo : l'hémicycle en points ---------- */
 export function Logo({ size = 34 }: { size?: number }) {
@@ -52,7 +52,7 @@ export function Title({ children, style, size = 32 }: TP & { size?: number }) {
 }
 export function Kicker({ children, color, style }: TP) {
   const c = useTheme();
-  return <Text style={[{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: color ?? c.acc }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: color ? lisible(color, c) : c.acc }, style]}>{children}</Text>;
 }
 export function H2({ children, right }: { children: ReactNode; right?: ReactNode }) {
   const c = useTheme();
@@ -69,11 +69,11 @@ export function T1({ children, style, numberOfLines }: TP) {
 }
 export function T2({ children, style, color }: TP) {
   const c = useTheme();
-  return <Text style={[{ fontFamily: F.ui, fontSize: 14, lineHeight: 20, color: color ?? c.ink2 }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: F.ui, fontSize: 14, lineHeight: 20, color: color ? lisible(color, c) : c.ink2 }, style]}>{children}</Text>;
 }
 export function T3({ children, style, color }: TP) {
   const c = useTheme();
-  return <Text style={[{ fontFamily: F.ui6, fontSize: 13, color: color ?? c.mut }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: F.ui6, fontSize: 13, color: color ? lisible(color, c) : c.mut }, style]}>{children}</Text>;
 }
 
 /* ---------- Blocs ---------- */
@@ -228,24 +228,29 @@ export const s = StyleSheet.create({
  */
 function AvatarProgramme() {
   const c = useTheme();
-  const { profil } = useData();
+  const { profil, data, prefs } = useData();
   const { disponible, nonVu } = useProgramme();
-  const initiales = profil?.type === 'depute' ? 'D' : profil?.type === 'collaborateur' ? 'C' : null;
+  // Député : sa photo officielle. Collaborateur : le député sélectionné (ou le premier), avec le nombre suivi.
+  const idPhoto = profil?.type === 'collaborateur' && typeof prefs.focus === 'string' && profil.deputes.includes(prefs.focus) ? prefs.focus : profil?.deputes[0];
+  const photo = profil?.type !== 'citoyen' ? data.deputes.find((d) => d.id === idPhoto)?.photo : undefined;
+  const nbCollab = profil?.type === 'collaborateur' && prefs.focus !== idPhoto ? profil.deputes.length : 0;
+  const initiales = profil?.prenom ? profil.prenom.trim().charAt(0).toUpperCase() : profil?.type === 'depute' ? 'D' : profil?.type === 'collaborateur' ? 'C' : null;
   const segments = HEMI.slice(0, 6);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={disponible ? (nonVu ? 'Mon programme du jour, nouveau' : 'Mon programme du jour') : 'Mon profil'} onPress={() => router.navigate(disponible ? '/programme' : '/profil')}
-        style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 58, height: 58, alignItems: 'center', justifyContent: 'center' }}>
         {disponible ? (
-          <Svg width={54} height={54} style={{ position: 'absolute' }}>
+          <Svg width={58} height={58} style={{ position: 'absolute' }}>
             {segments.map((col, i) => {
-              const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2 + 0.07, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2 - 0.07, r = 25;
-              return <Path key={i} d={`M ${27 + r * Math.cos(a0)} ${27 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${27 + r * Math.cos(a1)} ${27 + r * Math.sin(a1)}`} stroke={nonVu ? col : c.line} strokeWidth={3.6} fill="none" strokeLinecap="round" />;
+              const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2 + 0.07, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2 - 0.07, r = 27;
+              return <Path key={i} d={`M ${29 + r * Math.cos(a0)} ${29 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${29 + r * Math.cos(a1)} ${29 + r * Math.sin(a1)}`} stroke={nonVu ? col : c.line} strokeWidth={3.6} fill="none" strokeLinecap="round" />;
             })}
           </Svg>
         ) : null}
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: disponible ? 0 : 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
-          {initiales ? <Text style={{ fontFamily: F.ui8, fontSize: 17, color: c.ink }}>{initiales}</Text> : <Icon name="user" size={21} />}
+        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.card, borderWidth: disponible ? 0 : 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+          {photo ? <Image source={{ uri: photo }} style={{ width: 46, height: 46, borderRadius: 23 }} accessibilityIgnoresInvertColors /> : initiales ? <Text style={{ fontFamily: F.ui8, fontSize: 17, color: c.ink }}>{initiales}</Text> : <Icon name="user" size={21} />}
+          {nbCollab > 1 ? <View style={{ position: 'absolute', right: -4, bottom: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.acc, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ fontFamily: F.ui8, fontSize: 10, color: c.onAcc }}>{nbCollab}</Text></View> : null}
         </View>
       </Pressable>
       {disponible ? (

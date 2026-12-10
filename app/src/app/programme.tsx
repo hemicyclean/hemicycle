@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { go } from '@/components/items';
 import { BadgeStatut, SyntheseAmendements, VotesGroupes } from '@/components/Journee';
@@ -8,7 +8,10 @@ import { Icon } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { contexteJournee, expliquerTexte, libelleCompte, STATUTS_TEXTE, type StatutTexte, type TexteDuJour } from '@/data/journee';
 import { useProgramme, type Diapo } from '@/data/programme';
-import { formatJour, useData, versDate } from '@/data/store';
+import { formatJour, minutes, useData, versDate } from '@/data/store';
+import { useAmendements } from '@/data/activite';
+import { useFocusCollaborateur } from '@/data/profil';
+import type { Depute } from '@/data/types';
 import { typeReunion } from '@/data/typesReunion';
 import type { Reunion } from '@/data/types';
 import { F } from '@/theme';
@@ -54,7 +57,102 @@ export default function Programme() {
   useEffect(() => { marquerVu(); }, [marquerVu]);
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  const slides = useMemo<Diapositive[]>(() => {
+  const pro = profil?.type === 'depute' || profil?.type === 'collaborateur';
+  const { deputes: mesDeputes, actifs, focus, choisir } = useFocusCollaborateur();
+  const slidesPro = useMemo<Diapositive[]>(() => {
+    if (!pro) return [];
+    const l: Diapositive[] = [];
+    const textes = journee?.textes ?? [];
+    const coms = new Map(actifs.map((d) => [d.commission, d]));
+    const duJour = data.agenda.filter((e) => e.date === n.date);
+    const horaires = duJour.filter((e) => e.etat !== 'annulee' && (e.organe === 'seance' || coms.has(e.organe) || suivis.organes.includes(e.organe)))
+      .sort((a, b) => minutes(a.heure) - minutes(b.heure));
+    const changements = data.agenda.filter((e) => e.date >= n.date && e.date <= versDateIso(n.date, 7) && (e.etat === 'annulee' || e.etat === 'reportee') && (coms.has(e.organe) || e.organe === 'seance'));
+    const votes = data.agenda.filter((e) => e.date >= n.date && e.date <= versDateIso(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'cmp'].includes(g)));
+    const qui = (organe: string) => { const d = coms.get(organe); return d && mesDeputes.length > 1 ? d : undefined; };
+
+    // 1. Les horaires importants (et le choix du député pour un collaborateur)
+    l.push({ cle: 'pro-horaires', duree: 12000, contenu: (
+      <>
+        <Sur couleur={doux}>{`Briefing · ${versDate(n.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`}</Sur>
+        {mesDeputes.length > 1 ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {[{ id: 'tous', nom: 'Tous mes députés' }, ...mesDeputes].map((d) => (
+              <Pressable key={d.id} accessibilityRole="tab" accessibilityState={{ selected: focus === d.id }} onPress={() => choisir(d.id)} hitSlop={4}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: focus === d.id ? blanc : '#ffffff18' }}>
+                {'photo' in d && d.photo ? <Image source={{ uri: d.photo }} style={{ width: 20, height: 20, borderRadius: 10 }} /> : null}
+                <Text style={{ fontFamily: F.ui8, fontSize: 13, color: focus === d.id ? NUIT : blanc }}>{d.id === 'tous' ? d.nom : d.nom.split(' ').slice(-1)[0]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        <Gros taille={28}>{horaires.length ? `${horaires.length} rendez-vous à l’ordre du jour` : 'Rien d’annoncé aujourd’hui'}</Gros>
+        <View style={{ gap: 9 }}>
+          {horaires.slice(0, 7).map((e) => { const d = qui(e.organe); const t = typeReunion(e.organe, data.organes); return (
+            <Pressable key={e.id} accessibilityRole="link" onPress={() => go(e.organe === 'seance' ? `/journee/${n.date}` : `/reunion/${e.uid}`)} hitSlop={3} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+              <Text style={{ fontFamily: F.ui8, fontSize: 16, color: blanc, width: 50 }}>{e.heure}</Text>
+              <Icon name={t.icone} size={16} color={doux} width={2.2} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux }}>{e.organe === 'seance' ? (journee?.reserveA ? `Séance · niche ${journee.reserveA.replace(/^groupe /i, '')}` : 'Séance publique') : data.organes[e.organe]?.court ?? data.organes[e.organe]?.nom ?? t.libelle}</Text>
+                <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: blanc }}>{e.objet}</Text>
+              </View>
+              {d?.photo ? <Image source={{ uri: d.photo }} style={{ width: 26, height: 26, borderRadius: 13 }} /> : null}
+            </Pressable>
+          ); })}
+          {horaires.length > 7 ? <Petit>{`et ${horaires.length - 7} autres`}</Petit> : null}
+        </View>
+        {changements.length ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFB74D' }}>{`⚠ ${changements.length} changement${changements.length > 1 ? 's' : ''} d’ordre du jour cette semaine (annulation ou report) : voir plus loin.`}</Text> : null}
+        <Petit>L’agenda officiel ne dit pas qui doit être présent : ces réunions concernent votre commission ou vos suivis.</Petit>
+      </>
+    ) });
+
+    // 2. La séance : tous les textes en une diapositive
+    if (textes.length) l.push({ cle: 'pro-seance', contenu: (
+      <>
+        <Sur>{journee?.reserveA ? `Séance · niche ${journee.reserveA.replace(/^groupe /i, '')}` : 'En séance aujourd’hui'}</Sur>
+        <View style={{ gap: 8 }}>
+          {textes.map((t) => (
+            <Pressable key={t.id} accessibilityRole="link" onPress={() => go(`/journee/${n.date}`)} hitSlop={2} style={{ gap: 4 }}>
+              <Text numberOfLines={2} style={{ fontFamily: F.ui7, fontSize: 14, lineHeight: 19, color: blanc }}>{`${t.ordre}. ${t.titre}`}</Text>
+              <BadgeStatut statut={t.statut} libelle={t.libelle} sombre />
+            </Pressable>
+          ))}
+        </View>
+      </>
+    ) });
+
+    // 3. Amendements à défendre, député par député
+    l.push({ cle: 'pro-amendements', contenu: (
+      <>
+        <Sur>Amendements à défendre</Sur>
+        {actifs.map((d) => <LigneAmdtPro key={d.id} d={d} photo={mesDeputes.length > 1} />)}
+      </>
+    ) });
+
+    // 4. Votes à venir et changements d'ordre du jour
+    if (votes.length || changements.length) l.push({ cle: 'pro-votes', contenu: (
+      <>
+        {votes.length ? <Sur>Votes à venir</Sur> : null}
+        {votes.slice(0, 4).map((e) => (
+          <Pressable key={e.id} accessibilityRole="link" onPress={() => go(`/reunion/${e.uid}`)} hitSlop={3} style={{ gap: 2 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux, textTransform: 'capitalize' }}>{`${formatJour(e.date, n.date)} · ${e.heure}`}</Text>
+            <Text numberOfLines={2} style={{ fontFamily: F.ui7, fontSize: 15, lineHeight: 20, color: blanc }}>{e.objet}</Text>
+          </Pressable>
+        ))}
+        {changements.length ? <Sur couleur="#FF8A80">Changements d’ordre du jour</Sur> : null}
+        {changements.slice(0, 4).map((e) => (
+          <Pressable key={e.id} accessibilityRole="link" onPress={() => go(`/reunion/${e.uid}`)} hitSlop={3} style={{ gap: 2 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: '#FF8A80' }}>{`${e.etat === 'annulee' ? 'Annulée' : 'Reportée'} · ${formatJour(e.date, n.date)} ${e.heure}`}</Text>
+            <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: blanc }}>{`${data.organes[e.organe]?.court ?? 'Séance'} — ${e.objet}`}</Text>
+          </Pressable>
+        ))}
+      </>
+    ) });
+    return l;
+  }, [pro, data, journee, n.date, actifs, mesDeputes, focus, suivis]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const slidesPublic = useMemo<Diapositive[]>(() => {
+    if (pro) return [];
     const l: Diapositive[] = [];
     const textes = journee?.textes ?? [];
     const groupe = journee?.reserveA?.replace(/^groupe /i, '');
@@ -107,6 +205,7 @@ export default function Programme() {
           {t.resume ? <Text numberOfLines={3} style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#E3E7F2' }}>{t.resume}</Text> : null}
           <BadgeStatut statut={t.statut} libelle={t.libelle} grand sombre />
           <Corps>{e.quoi}</Corps>
+          {t.statut === 'adopte' || t.statut === 'rejete' ? <Petit>{`Et ensuite ? ${e.suite}`}</Petit> : null}
           {t.resultat?.decompte ? <Petit>{`${t.resultat.decompte[0]} pour · ${t.resultat.decompte[1]} contre · ${t.resultat.decompte[2]} abstentions`}</Petit> : null}
           {t.resultat?.scrutin ? <VotesGroupes numero={t.resultat.scrutin} sombre /> : null}
           {t.examen ? <SyntheseAmendements uidExamen={t.examen.uid} sombre /> : null}
@@ -196,7 +295,8 @@ export default function Programme() {
       </>
     ) });
     return l;
-  }, [data, journee, diapos, n.date, profil, suivis, changement]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pro, data, journee, diapos, n.date, profil, suivis, changement]); // eslint-disable-line react-hooks/exhaustive-deps
+  const slides = pro ? slidesPro : slidesPublic;
 
   const [i, setI] = useState(0);
   const [pause, setPause] = useState(false);
@@ -237,7 +337,7 @@ export default function Programme() {
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 10 }}>
-        <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux, letterSpacing: 0.8, textTransform: 'uppercase' }}>{pause ? 'En pause' : 'Mon briefing'}</Text>
+        <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux, letterSpacing: 0.8, textTransform: 'uppercase' }}>{pause ? 'En pause' : pro ? 'Briefing pro' : 'Mon briefing'}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Fermer le briefing" hitSlop={14} onPress={fermer} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 28, color: blanc, lineHeight: 30 }}>×</Text>
         </Pressable>
@@ -282,3 +382,22 @@ function DiapoReunion({ d, organe }: { d: Diapo; organe: string }) {
   );
 }
 
+
+/** Amendements d'un député en attente d'examen, avec la prochaine échéance. */
+function LigneAmdtPro({ d, photo }: { d: Depute; photo: boolean }) {
+  const { lignes, chargement } = useAmendements(d.id);
+  const n = maintenantParis();
+  const avenir = lignes.filter((l) => l.role === 'A' && l.etat === 'aExaminer').sort((a, b) => (a.dateEtat < b.dateEtat ? -1 : 1));
+  const aujourdhui = avenir.filter((a) => a.dateEtat === n.date).length;
+  const p = avenir[0];
+  return (
+    <Pressable accessibilityRole="link" onPress={() => go(`/depute/${d.id}/activite?vue=amendements&role=A&groupe=avenir`)} hitSlop={3} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+      {photo && d.photo ? <Image source={{ uri: d.photo }} style={{ width: 34, height: 34, borderRadius: 17 }} /> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        {photo ? <Text style={{ fontFamily: F.ui8, fontSize: 13, color: doux }}>{d.nom}</Text> : null}
+        <Text style={{ fontFamily: F.serif, fontSize: 22, color: blanc }}>{chargement ? '…' : avenir.length ? `${avenir.length} à examiner${aujourdhui ? `, dont ${aujourdhui} aujourd’hui` : ''}` : 'Aucun en attente'}</Text>
+        {p ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#E3E7F2' }}>{`Prochain : ${formatJour(p.dateEtat, n.date).toLowerCase()}${p.heure ? ` à ${p.heure}` : ''} · n° ${p.numero}`}</Text> : null}
+      </View>
+    </Pressable>
+  );
+}

@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { F, useTheme } from '@/theme';
+import { F, lisible, useTheme } from '@/theme';
 
 /** Schémas pédagogiques des procédures (dessinés, sans données). */
 
@@ -7,7 +7,7 @@ function Boite({ titre, texte, couleur, fond }: { titre: string; texte?: string;
   const c = useTheme();
   return (
     <View style={{ flex: 1, borderRadius: 12, borderWidth: 1.5, borderColor: couleur ?? c.line, backgroundColor: fond ?? c.card, padding: 10, gap: 3 }}>
-      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: couleur ?? c.ink }}>{titre}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: couleur ? lisible(couleur, c, c.card) : c.ink }}>{titre}</Text>
       {texte ? <Text style={{ fontFamily: F.ui6, fontSize: 12, lineHeight: 16, color: c.ink2 }}>{texte}</Text> : null}
     </View>
   );

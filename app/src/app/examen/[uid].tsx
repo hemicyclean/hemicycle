@@ -5,7 +5,7 @@ import { Empty, go } from '@/components/items';
 import { Card, Chip, H2, Kicker, Screen, Section, T1, T3, Title } from '@/components/ui';
 import { useDirect } from '@/data/direct';
 import { SORTS_ELIASSE, useAmendementsExamen } from '@/data/journee';
-import { F, useTheme } from '@/theme';
+import { F, useTheme, lisible } from '@/theme';
 
 const ETAT: Record<string, string> = { Adopté: 'adopte', Rejeté: 'rejete', Tombé: 'tombe', 'Non soutenu': 'nonSoutenu', Retiré: 'retire' };
 
@@ -44,7 +44,7 @@ export default function ExamenEcran() {
                     <Text style={{ fontFamily: F.ui8, fontSize: 15, color: c.ink, width: 56 }}>{`n° ${a.numero}`}</Text>
                     <View style={{ flex: 1, gap: 2 }}>
                       <T1 style={{ fontSize: 14 }}>{a.auteur || 'Auteur non indiqué'}</T1>
-                      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: couleur(a.sort) }}>{a.sort ?? 'Pas encore examiné'}</Text>
+                      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: lisible(couleur(a.sort), c) }}>{a.sort ?? 'Pas encore examiné'}</Text>
                     </View>
                     <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.acc }}>Lire →</Text>
                   </Pressable>

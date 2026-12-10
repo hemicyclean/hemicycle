@@ -12,7 +12,7 @@ import { useDirect } from '@/data/direct';
 import { useExplication } from '@/data/explications';
 import { etapesDuTexte, quandVote, type Etape } from '@/data/parcours';
 import { normaliser, useData, useFichier } from '@/data/store';
-import { F, useTheme } from '@/theme';
+import { F, useTheme, lisible } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
 
 interface FichierScrutins { colonnes: string[]; lignes: (string | number)[][] }
@@ -220,7 +220,7 @@ function EtapeFrise({ e, derniere, onPress }: { e: Etape; derniere: boolean; onP
       </View>
       <View style={{ flex: 1, paddingBottom: 12, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          {e.lieu ? <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: COULEUR_LIEU[e.lieu] + '22' }}><Text style={{ fontFamily: F.ui8, fontSize: 10, color: COULEUR_LIEU[e.lieu] }}>{{ AN: 'ASSEMBLÉE', SN: 'SÉNAT', CMP: 'CMP', CC: 'CONSEIL CONST.', JO: 'JOURNAL OFFICIEL', '': '' }[e.lieu]}</Text></View> : null}
+          {e.lieu ? <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: COULEUR_LIEU[e.lieu] + '22' }}><Text style={{ fontFamily: F.ui8, fontSize: 10, color: lisible(COULEUR_LIEU[e.lieu], c) }}>{{ AN: 'ASSEMBLÉE', SN: 'SÉNAT', CMP: 'CMP', CC: 'CONSEIL CONST.', JO: 'JOURNAL OFFICIEL', '': '' }[e.lieu]}</Text></View> : null}
           {e.etat === 'actuelle' ? <Text style={{ fontFamily: F.ui8, fontSize: 11, color: c.live }}>EN COURS</Text> : null}
         </View>
         <Text style={{ fontFamily: e.etat === 'eventuelle' ? F.ui6 : F.ui8, fontSize: 15, color: e.etat === 'eventuelle' ? c.ink2 : c.ink }}>{e.titre}</Text>

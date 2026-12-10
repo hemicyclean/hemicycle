@@ -136,8 +136,11 @@ const texteBouton = { fontFamily: F.ui8, fontSize: 14, color: '#fff' };
 /** Examens en cours dans les commissions, avec la couleur de chaque commission. */
 export function CommissionsEnDirect() {
   const c = useTheme();
-  const { data } = useData();
-  const { commissions, directs } = useDirect();
+  const { data, profil, suivis } = useData();
+  const { commissions: brut, directs } = useDirect();
+  // Les commissions de mes députés et celles que je suis passent en premier.
+  const miennes = new Set([...(profil?.deputes ?? []).map((id) => data.deputes.find((d) => d.id === id)?.commission), ...suivis.organes]);
+  const commissions = [...brut].sort((a, b) => Number(miennes.has(b.organe)) - Number(miennes.has(a.organe)));
   if (!commissions.length) return <Card><T2 style={{ padding: 18 }}>Aucun examen d’amendements en cours dans les commissions.</T2></Card>;
   return (
     <Card>
@@ -147,7 +150,7 @@ export function CommissionsEnDirect() {
           <Row key={d.organe + d.texteNumero} last={i === commissions.length - 1} style={{ alignItems: 'flex-start' }} onPress={d.dossier ? () => go(`/texte/${d.dossier}`) : undefined} label={d.texteLibelle}>
             <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: o?.couleur ?? c.mut }} />
             <Grow gap={4}>
-              <Kicker color={o?.couleur ?? c.mut}>{o?.court ?? o?.nom ?? 'Commission'}</Kicker>
+              <Kicker color={o?.couleur ?? c.mut}>{`${o?.court ?? o?.nom ?? 'Commission'}${miennes.has(d.organe) ? ' · suivie' : ''}`}</Kicker>
               <T1>{d.texteLibelle}</T1>
               {d.amendement ? <Pressable accessibilityRole="link" disabled={!d.amendement.uid} onPress={() => go(lienAmendementDirect(d))}><T2 style={{ color: c.acc }}>{`${d.amendement.article ? d.amendement.article + ' · ' : ''}amendement ${d.amendement.numero}${d.amendement.sort ? ' · ' + d.amendement.sort.toLowerCase() : ''} →`}</T2></Pressable> : null}
               {d.examen ? <SyntheseAmendements uidExamen={d.examen} /> : <Progression d={d} />}

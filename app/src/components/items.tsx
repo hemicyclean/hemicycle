@@ -7,7 +7,7 @@ import { ETAPES, THEME_COULEUR } from '@/data/demo';
 import { formatJour, minutes, useData } from '@/data/store';
 import type { Flash, Reunion, Texte } from '@/data/types';
 import { typeReunion } from '@/data/typesReunion';
-import { F, useTheme } from '@/theme';
+import { F, useTheme, lisible } from '@/theme';
 import { Dot, Grow, Icon, Kicker, Pill, Row, T1, T3 } from './ui';
 
 const TYPES: Record<Flash['type'], [string, string]> = {
@@ -117,11 +117,22 @@ export function ReunionItem({ e, withDate, last }: { e: Reunion; withDate?: bool
       <Text style={{ fontFamily: F.ui8, fontSize: 17, width: 56, color: c.ink, textDecorationLine: annulee ? 'line-through' : 'none' }}>{e.heure}</Text>
       <Grow gap={5}>
         {withDate ? <Kicker>{formatJour(e.date, data.aujourdhui)}</Kicker> : null}
-        <T1 style={annulee ? { textDecorationLine: 'line-through' } : undefined}>{e.objet}</T1>
+        {/* Une séance enchaîne souvent plusieurs points (questions, puis débats) : on les montre tous. */}
+        {(e.points?.length ?? 0) > 1 ? (
+          <View style={{ gap: 4 }}>
+            {e.points!.slice(0, 5).map((p, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: 6 }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 15, color: c.mut }}>{i + 1}.</Text>
+                <T1 style={[{ flex: 1, fontSize: i ? 15 : 16 }, annulee ? { textDecorationLine: 'line-through' } : null]}>{p}</T1>
+              </View>
+            ))}
+            {e.points!.length > 5 ? <T3>{`et ${e.points!.length - 5} autre${e.points!.length - 5 > 1 ? 's' : ''} point${e.points!.length - 5 > 1 ? 's' : ''}`}</T3> : null}
+          </View>
+        ) : <T1 style={annulee ? { textDecorationLine: 'line-through' } : undefined}>{e.objet}</T1>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: type.couleur + '1F' }}>
-            <Icon name={type.icone} size={13} color={type.couleur} width={2.2} />
-            <Text style={{ fontFamily: F.ui8, fontSize: 11, color: type.couleur }}>{type.libelle}</Text>
+            <Icon name={type.icone} size={13} color={lisible(type.couleur, c)} width={2.2} />
+            <Text style={{ fontFamily: F.ui8, fontSize: 11, color: lisible(type.couleur, c) }}>{type.libelle}</Text>
           </View>
           {e.organe !== 'seance' ? <><Dot color={org?.couleur ?? c.mut} /><T3 color={org?.couleur ?? c.acc}>{org?.court ?? org?.nom ?? e.organe}</T3></> : null}
         </View>

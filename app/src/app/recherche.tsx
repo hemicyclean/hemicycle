@@ -8,7 +8,7 @@ import { useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
 /** Recherche globale : questions comprises, résultats par catégorie. */
-export default function Recherche() {
+export default function Recherche({ onglet }: { onglet?: boolean } = {}) {
   const c = useTheme();
   const { data } = useData();
   const [q, setQ] = useState('');
@@ -22,7 +22,7 @@ export default function Recherche() {
   );
 
   return (
-    <Screen back entete={<ChampRecherche value={q} onChange={setQ} autoFocus placeholder="Député, texte, commission, question…" />}>
+    <Screen back={!onglet} entete={<ChampRecherche value={q} onChange={setQ} autoFocus={!onglet} placeholder="Député, texte, commission, question…" />}>
       {q.trim().length < 2 ? (
         <>
           <Section>

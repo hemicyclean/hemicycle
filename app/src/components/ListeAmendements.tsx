@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ETATS_AMDT, themeDe, THEMES_ACTIVITE, titreCourt, useAmendements, type EtatAmdt, type LigneAmdt } from '@/data/activite';
 import { normaliser, useData } from '@/data/store';
-import { F, useTheme } from '@/theme';
+import { F, lisible, useTheme } from '@/theme';
 import { go } from './items';
 import { Empty } from './items';
 import { Card, Chip, Kicker, T1, T2, T3 } from './ui';
@@ -18,10 +18,11 @@ export function lienAmendement(a: LigneAmdt, titre = '') {
 export function PastilleEtat({ etat, libelle }: { etat: EtatAmdt; libelle?: string }) {
   const [, l, col] = ETATS_AMDT[etat] ?? ETATS_AMDT.nonConfirme;
   const lib = libelle ?? l;
+  const c = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, backgroundColor: col + '22' }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: col }} />
-      <Text style={{ fontFamily: F.ui8, fontSize: 12, color: col }}>{lib}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: 12, color: lisible(col, c) }}>{lib}</Text>
     </View>
   );
 }
