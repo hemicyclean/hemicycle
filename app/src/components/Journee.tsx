@@ -2,7 +2,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { expliquerTexte, SORTS_ELIASSE, STATUTS_TEXTE, useAmendementsExamen, type StatutTexte, type TexteDuJour } from '@/data/journee';
-import { useData } from '@/data/store';
+import type { DetailScrutin } from '@/data/scrutins';
+import { useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { go } from './items';
 import { Card, T1, T2, T3 } from './ui';
@@ -14,6 +15,49 @@ export function BadgeStatut({ statut, libelle, grand, sombre }: { statut: Statut
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: grand ? 12 : 9, paddingVertical: grand ? 6 : 4, borderRadius: 10, backgroundColor: sombre ? '#ffffff' : s.couleur + '24', borderLeftWidth: sombre ? 4 : 0, borderLeftColor: s.couleur }}>
       <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 12, color: s.couleur }}>{s.picto}</Text>
       <Text style={{ fontFamily: F.ui8, fontSize: grand ? 15 : 13, color: sombre ? '#14213D' : s.couleur }}>{libelle ?? s.libelle}</Text>
+    </View>
+  );
+}
+
+const POSITIONS: [string, string, string][] = [['pour', 'Pour', '#1E8449'], ['contre', 'Contre', '#C0392B'], ['abstention', 'Abstention', '#E67E22']];
+
+/** Vote de chaque groupe sur un scrutin public, regroupé par position (visible sans ouvrir le détail). */
+export function VotesGroupes({ numero, sombre }: { numero: number; sombre?: boolean }) {
+  const c = useTheme();
+  const { data } = useData();
+  const { donnees: s, chargement } = useFichier<DetailScrutin>(`scrutins/${numero}.json`);
+  const encre = sombre ? '#fff' : c.ink, doux = sombre ? '#C9D1E6' : c.mut;
+  if (chargement) return <ActivityIndicator color={doux} />;
+  if (!s) return (
+    <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/scrutins/${numero}`)}>
+      <Text style={{ fontFamily: F.ui7, fontSize: 13, color: sombre ? '#8FB3FF' : c.acc }}>{`Vote des groupes : analyse officielle du scrutin n° ${numero} →`}</Text>
+    </Pressable>
+  );
+  const info = (id: string) => data.groupes.find((g) => g.id === id);
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.6, color: doux, textTransform: 'uppercase' }}>Vote des groupes</Text>
+      {POSITIONS.map(([k, lib, col]) => {
+        const gs = s.groupes.filter((g) => g.position === k && info(g.groupe));
+        if (!gs.length) return null;
+        return (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: col, width: 78, paddingTop: 4 }}>{lib}</Text>
+            <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+              {gs.map((g) => { const i = info(g.groupe)!; const n = k === 'pour' ? g.pour : k === 'contre' ? g.contre : g.abstention; return (
+                <View key={g.groupe} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: sombre ? '#ffffff18' : c.soft }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: i.couleur }} />
+                  <Text style={{ fontFamily: F.ui7, fontSize: 12, color: encre }}>{`${i.abrege || i.nom} ${n}`}</Text>
+                </View>
+              ); })}
+            </View>
+          </View>
+        );
+      })}
+      <Pressable accessibilityRole="link" onPress={() => go(`/scrutin/${numero}`)}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 13, color: sombre ? '#8FB3FF' : c.acc }}>{`Hémicycle et vote de chaque député →`}</Text>
+      </Pressable>
+      {(s as DetailScrutin & { provisoire?: boolean }).provisoire ? <Text style={{ fontFamily: F.ui6, fontSize: 11, color: doux }}>Relevé sur la page officielle du scrutin, en attendant sa publication en open data.</Text> : null}
     </View>
   );
 }
@@ -73,10 +117,11 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: ouvert }} onPress={() => setOuvert(!ouvert)} style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <BadgeStatut statut={t.statut} libelle={t.libelle} grand />
-          {r?.decompte ? <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.ink2 }}>{`${r.decompte[0]} pour · ${r.decompte[1]} contre`}</Text> : null}
+          {r?.decompte ? <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.ink2 }}>{`${r.decompte[0]} pour · ${r.decompte[1]} contre · ${r.decompte[2]} abst.`}</Text> : null}
           <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.acc }}>{ouvert ? 'Masquer' : t.statut === 'adopte' || t.statut === 'rejete' ? 'Comprendre ce résultat' : 'Comprendre ce statut'}</Text>
         </View>
       </Pressable>
+      {r?.scrutin ? <VotesGroupes numero={r.scrutin} /> : (t.statut === 'adopte' || t.statut === 'rejete') && r?.detail !== 'motion-rejet' ? <T3>Vote à main levée : la position de chaque groupe n’est pas enregistrée officiellement (seuls les scrutins publics la publient).</T3> : null}
       {ouvert ? (
         <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: c.bg }}>
           {[['Ce qui s’est passé', e.quoi], ['Pourquoi', e.pourquoi], ['Et ensuite ?', e.suite]].map(([k, v]) => (
@@ -85,11 +130,6 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
               <T2 style={{ color: c.ink }}>{v}</T2>
             </View>
           ))}
-          {r?.scrutin ? (
-            <Pressable accessibilityRole="link" onPress={() => (data.scrutins.some((x) => x.numero === r.scrutin) ? go(`/scrutin/${r.scrutin}`) : WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/scrutins/${r.scrutin}`))}>
-              <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>{`Vote de chaque groupe (scrutin n° ${r.scrutin}) →`}</Text>
-            </Pressable>
-          ) : null}
         </View>
       ) : null}
       {t.examen ? <SyntheseAmendements uidExamen={t.examen.uid} /> : null}

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { go } from '@/components/items';
-import { BadgeStatut, SyntheseAmendements } from '@/components/Journee';
+import { BadgeStatut, SyntheseAmendements, VotesGroupes } from '@/components/Journee';
 import { Icon } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { contexteJournee, expliquerTexte, libelleCompte, STATUTS_TEXTE, type StatutTexte, type TexteDuJour } from '@/data/journee';
@@ -108,6 +108,7 @@ export default function Programme() {
           <BadgeStatut statut={t.statut} libelle={t.libelle} grand sombre />
           <Corps>{e.quoi}</Corps>
           {t.resultat?.decompte ? <Petit>{`${t.resultat.decompte[0]} pour · ${t.resultat.decompte[1]} contre · ${t.resultat.decompte[2]} abstentions`}</Petit> : null}
+          {t.resultat?.scrutin ? <VotesGroupes numero={t.resultat.scrutin} sombre /> : null}
           {t.examen ? <SyntheseAmendements uidExamen={t.examen.uid} sombre /> : null}
           <Bouton plein onPress={() => go(fiche ? `/texte/${fiche.id}` : `/journee/${n.date}`)}>{fiche ? 'Fiche du texte →' : 'Détail de la journée →'}</Bouton>
         </>

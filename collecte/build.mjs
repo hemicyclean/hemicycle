@@ -473,6 +473,43 @@ const journees = [];
 for (const e of agenda) delete e._refs;
 
 const historique = construireHistorique(stock.scrutin, { deputes, voteVersDossier, titres, outDir: OUTDIR });
+// Détail des scrutins publiés en direct (votes de chaque groupe et de chaque député), au même
+// format que les scrutins de l'open data, tant que ceux-ci ne sont pas encore publiés.
+{
+  const dir = path.join(RAW, 'scrutins-direct');
+  const MAJ = { Pour: 'pours', Contre: 'contres', Abstention: 'abstentions', 'Non votant': 'nonVotantsListe', 'Non votants': 'nonVotantsListe' };
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((x) => /^\d+\.html$/.test(x))) {
+    const numero = Number(f.replace('.html', ''));
+    const cible = path.join(OUTDIR, 'scrutins', `${numero}.json`);
+    if (fs.existsSync(cible)) continue;
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const resume = scrutinsDirect.find((x) => x.numero === numero);
+    if (!resume) continue;
+    const groupes = [];
+    for (const bloc of html.split(/<ul id="groupe/).slice(1)) {
+      const g = bloc.match(/data-organe-id="(PO\d+)"/)?.[1]; if (!g) continue;
+      const v = { groupe: g, membres: Number(bloc.match(/\((\d+) membres?\)/)?.[1] ?? 0), pours: [], contres: [], abstentions: [], nonVotantsListe: [] };
+      for (const part of bloc.split(/<span class="h6[^"]*">/).slice(1)) {
+        const cle = MAJ[part.slice(0, part.indexOf('<')).trim()]; if (!cle) continue;
+        v[cle] = [...part.matchAll(/data-acteur-id="(PA\d+)/g)].map((m) => m[1]);
+      }
+      const pour = v.pours.length, contre = v.contres.length, abstention = v.abstentions.length;
+      const position = pour >= contre && pour >= abstention && pour ? 'pour' : contre >= abstention && contre ? 'contre' : abstention ? 'abstention' : '';
+      groupes.push({ ...v, position, pour, contre, abstention, nonVotants: v.nonVotantsListe.length });
+    }
+    if (!groupes.length) continue;
+    const o = resume.objet.toLowerCase();
+    const nb = (re) => Number(decoder(html.replace(/<[^>]+>/g, ' ')).match(re)?.[1] ?? 0);
+    fs.mkdirSync(path.dirname(cible), { recursive: true });
+    fs.writeFileSync(cible, JSON.stringify({
+      id: `VTANR5L17V${numero}`, numero, date: resume.date, objet: resume.objet, type: 'Scrutin public', resultat: resume.resultat,
+      categorie: /^l.ensemble/.test(o) ? 'ensemble' : /^l.amendement|^le sous-amendement/.test(o) ? 'amendement' : /^l.article/.test(o) ? 'article' : /motion de censure/.test(o) ? 'censure' : /motion/.test(o) ? 'motion' : 'autre',
+      dossier: '', titreDossier: '', demandeur: '', votants: nb(/Nombre de votants\s*:\s*(\d+)/), exprimes: nb(/suffrages exprim[ée]s\s*:\s*(\d+)/), requis: nb(/Majorit[ée] absolue[^:]*:\s*(\d+)/),
+      pour: resume.pour, contre: resume.contre, abstention: resume.abstention, url: `https://www.assemblee-nationale.fr/dyn/17/scrutins/${numero}`, groupes, provisoire: true,
+    }));
+  }
+}
+
 const calendriers = ecrireCalendriers(agenda, organesSortie, OUTDIR);
 const sortie = {
   aujourdhui: TODAY, maintenant, demo: false, genereLe: NOW.toISOString(),

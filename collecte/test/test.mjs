@@ -45,6 +45,8 @@ w('dossiers/json/jour.json', { export: { dossiersLegislatifs: { dossier: [
 w('agenda/json/reunion/RU4.json', { reunion: { uid: 'RU4', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-03T09:00:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' },
   ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion 5', dossiersLegislatifsRefs: { dossierRef: 'DLR5' } }, { objet: 'Discussion 6', dossiersLegislatifsRefs: { dossierRef: 'DLR6' } }] } } } });
 fs.writeFileSync(path.join(dir, 'scrutins-direct.html'), `<div data-id="VTANR5L17V10396 / Bloc de style 'scrutin'"><p>Scrutin public n°10396 sur l&#039;ensemble de la proposition de loi relative à l&#039;encadrement des loyers (première lecture).</p><p>Première séance du mercredi 9 décembre 2026</p><p>Pour l'adoption : 56</p><p>Contre : 40</p><p>Abstention : 3</p><p>L&#039;Assemblée nationale a adopté</p></div>`);
+fs.mkdirSync(path.join(dir, 'scrutins-direct'), { recursive: true });
+fs.writeFileSync(path.join(dir, 'scrutins-direct', '10396.html'), `<p>Nombre de votants : 99</p><ul id="groupeEX" class="x"><li data-organe-id="PO2"><span>(3 membres)</span><ul><li><div><span class="h6 _colored-grey">Pour</span> <span>: 2</span></div><ul><li data-acteur-id="PA1 - PM1">A</li><li data-acteur-id="PA9 - PM9">B</li></ul></li><li><div><span class="h6 _colored-grey">Abstention</span> <span>: 1</span></div><ul><li data-acteur-id="PA8 - PM8">C</li></ul></li></ul></li></ul>`);
 // Scrutin
 w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { libelle: 'amendement' },
   syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour', decompteNominatif: { pours: { votant: { acteurRef: 'PA1' } }, contres: null } } } } } } } });
@@ -68,6 +70,8 @@ assert.deepEqual(d.scrutinsDirect.map((x) => [x.numero, x.date, x.resultat, x.po
 const j9 = d.journees.find((j) => j.date === '2026-12-09');
 assert.equal(j9.textes.find((t) => t.id === 'DLR1').resultat.scrutin, 10396, 'scrutin sur l\'ensemble publié en direct');
 assert.equal(d.organes.PO3.type, 'permanente');
+const det = JSON.parse(fs.readFileSync(path.join(path.dirname(out), 'scrutins', '10396.json'), 'utf8'));
+assert.deepEqual([det.categorie, det.votants, det.groupes[0].groupe, det.groupes[0].position, det.groupes[0].pours, det.groupes[0].abstention], ['ensemble', 99, 'PO2', 'pour', ['PA1', 'PA9'], 1], 'votes par groupe d\'un scrutin du jour');
 const niche = d.agenda.find((e) => e.uid === 'RU3');
 assert.equal(niche.reserveA, 'Groupe Exemple', 'journée réservée déduite des auteurs des textes');
 assert.deepEqual(niche.textesJour.map((x) => x.id).sort(), ['DLR3', 'DLR4']);
