@@ -8,14 +8,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Archives et collaborateurs
+      - name: Collaborateurs et questions XIV
         run: |
           mkdir -p sonde && cd sonde
           R=https://data.assemblee-nationale.fr/static/openData/repository
-          for u in 16/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip 16/loi/scrutins/Scrutins.json.zip 15/loi/dossiers_legislatifs/Dossiers_Legislatifs_XV.json.zip 15/loi/scrutins/Scrutins_XV.json.zip 14/loi/dossiers_legislatifs/Dossiers_Legislatifs_XIV.json.zip 14/loi/scrutins/Scrutins_XIV.json.zip 13/loi/dossiers_legislatifs/Dossiers_Legislatifs_XIII.json.zip 17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip 16/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip 15/questions/questions_ecrites/Questions_ecrites_XV.json.zip 16/questions/questions_ecrites/Questions_ecrites.json.zip; do echo "$(curl -sIL -o /dev/null -w '%{http_code} %{size_download} ' $R/$u; curl -sIL $R/$u | grep -i content-length | tail -1 | tr -d '\r') $u"; done
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/deputes/PA793218 -o dep.html; wc -c dep.html; sed 's/<[^>]*>/ /g' dep.html | tr -s ' \n' | grep -oiE '.{0,80}ollaborat.{0,300}' | head -5
-          curl -sL -o d16.zip $R/16/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q -o d16.zip -d d16 && find d16 -type d | head; find d16 -name '*.json' | wc -l; f=$(find d16 -path '*dossierParlementaire*' -name '*.json' | head -1); echo $f; head -c 1500 $f; echo
-          curl -sL -o s16.zip $R/16/loi/scrutins/Scrutins.json.zip && unzip -q -o s16.zip -d s16 && find s16 -name '*.json' | wc -l; f=$(find s16 -name '*.json' | head -1); python3 -c "import json,sys;d=json.load(open('$f'));s=d['scrutin'];print(list(s.keys()));print(json.dumps(s['ventilationVotes'])[:900])"
+          for u in 14/questions/questions_ecrites/Questions_ecrites_XIV.json.zip 17/questions/questions_ecrites/Questions_ecrites.json.zip; do echo "$(curl -sIL -o /dev/null -w '%{http_code}' $R/$u) $u"; done
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/deputes/PA793218 -o dep.html
+          python3 - <<'PY'
+          import re
+          h=open('dep.html',encoding='utf-8').read()
+          i=h.find('Collaborateurs')
+          while i!=-1:
+              print('----', i); print(h[max(0,i-300):i+1500]); i=h.find('Collaborateurs', i+1)
+              if i>0 and i> 0 and h.count('Collaborateurs')>4: break
+          PY
+          curl -s https://data.assemblee-nationale.fr/ | grep -oiE '.{0,100}collaborat.{0,100}' | head
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A

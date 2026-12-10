@@ -8,8 +8,8 @@ import { Icon } from './ui';
 const MENUS: Record<TypeProfil | 'aucun', [string, string, string][]> = {
   depute: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['activite', 'Mon activité', 'doc'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Mon agenda', 'cal']],
   collaborateur: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['mesdeputes', 'Mes députés', 'users'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
-  citoyen: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
-  aucun: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
+  citoyen: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
+  aucun: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
 };
 
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
