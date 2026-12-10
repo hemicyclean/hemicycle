@@ -32,6 +32,7 @@ const ICONS: Record<string, string> = {
   spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z',
   play: 'M7 4l13 8-13 8z', check: 'M5 12l5 5L20 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', doc: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  hemi: 'M3 19a9 9 0 0 1 18 0M7 19a5 5 0 0 1 10 0M11 19a1 1 0 0 1 2 0', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.6 3.1-6 7-6s7 2.4 7 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14c2.4.6 4 2.6 4 6', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z', loupe: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5M8 11h6',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5', mail: 'M3 6h18v12H3zM3 7l9 6 9-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
 };
 export function Icon({ name, size = 20, color, width = 1.9 }: { name: keyof typeof ICONS | string; size?: number; color?: string; width?: number }) {
@@ -234,17 +235,17 @@ function AvatarProgramme() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={disponible ? (nonVu ? 'Mon programme du jour, nouveau' : 'Mon programme du jour') : 'Mon profil'} onPress={() => router.navigate(disponible ? '/programme' : '/profil')}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}>
         {disponible ? (
-          <Svg width={44} height={44} style={{ position: 'absolute' }}>
+          <Svg width={54} height={54} style={{ position: 'absolute' }}>
             {segments.map((col, i) => {
-              const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2 + 0.08, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2 - 0.08, r = 20.5;
-              return <Path key={i} d={`M ${22 + r * Math.cos(a0)} ${22 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${22 + r * Math.cos(a1)} ${22 + r * Math.sin(a1)}`} stroke={nonVu ? col : c.line} strokeWidth={3} fill="none" strokeLinecap="round" />;
+              const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2 + 0.07, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2 - 0.07, r = 25;
+              return <Path key={i} d={`M ${27 + r * Math.cos(a0)} ${27 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${27 + r * Math.cos(a1)} ${27 + r * Math.sin(a1)}`} stroke={nonVu ? col : c.line} strokeWidth={3.6} fill="none" strokeLinecap="round" />;
             })}
           </Svg>
         ) : null}
-        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.card, borderWidth: disponible ? 0 : 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
-          {initiales ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>{initiales}</Text> : <Icon name="user" size={18} />}
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: disponible ? 0 : 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+          {initiales ? <Text style={{ fontFamily: F.ui8, fontSize: 17, color: c.ink }}>{initiales}</Text> : <Icon name="user" size={21} />}
         </View>
       </Pressable>
       {disponible ? (

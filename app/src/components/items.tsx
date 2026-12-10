@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ETAPES, THEME_COULEUR } from '@/data/demo';
 import { formatJour, minutes, useData } from '@/data/store';
 import type { Flash, Reunion, Texte } from '@/data/types';
+import { typeReunion } from '@/data/typesReunion';
 import { F, useTheme } from '@/theme';
 import { Dot, Grow, Icon, Kicker, Pill, Row, T1, T3 } from './ui';
 
@@ -110,15 +111,19 @@ export function ReunionItem({ e, withDate, last }: { e: Reunion; withDate?: bool
   const video = useVideoReunion(e);
   const mine = (e.texte && suit('textes', e.texte)) || suit('organes', e.organe) || e.deputes.some((d) => suit('deputes', d));
   const annulee = e.etat === 'annulee';
+  const type = typeReunion(e.organe, data.organes);
   return (
     <Row last={last} style={{ alignItems: 'flex-start', opacity: annulee ? 0.65 : 1 }} onPress={e.uid ? () => go(`/reunion/${e.uid}`) : e.texte ? () => go(`/texte/${e.texte}`) : undefined} label={e.objet}>
       <Text style={{ fontFamily: F.ui8, fontSize: 17, width: 56, color: c.ink, textDecorationLine: annulee ? 'line-through' : 'none' }}>{e.heure}</Text>
       <Grow gap={5}>
         {withDate ? <Kicker>{formatJour(e.date, data.aujourdhui)}</Kicker> : null}
         <T1 style={annulee ? { textDecorationLine: 'line-through' } : undefined}>{e.objet}</T1>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Dot color={org?.couleur ?? c.mut} />
-          <T3 color={org?.couleur ?? c.acc}>{org?.court ?? org?.nom ?? e.organe}</T3>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: type.couleur + '1F' }}>
+            <Icon name={type.icone} size={13} color={type.couleur} width={2.2} />
+            <Text style={{ fontFamily: F.ui8, fontSize: 11, color: type.couleur }}>{type.libelle}</Text>
+          </View>
+          {e.organe !== 'seance' ? <><Dot color={org?.couleur ?? c.mut} /><T3 color={org?.couleur ?? c.acc}>{org?.court ?? org?.nom ?? e.organe}</T3></> : null}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {annulee ? <Pill tone="live">Annulée</Pill> : e.etat === 'reportee' ? <Pill tone="live">Reportée</Pill> : e.etat === 'eventuelle' ? <Pill>Éventuelle</Pill> : null}

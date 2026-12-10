@@ -13,7 +13,7 @@ export const VIDEO_DIRECT = 'https://videos.assemblee-nationale.fr/direct.php';
 const SEANCE = 'PO838901'; // organe « Séance » d'eLiasse (17e législature)
 const INTERVALLE = 30_000;
 
-type Examen = { uid: string; organeRef: string; statut: string; texte: { uid: string; libelle: string; bibard: string } };
+export type Examen = { uid: string; organeRef: string; statut: string; texte: { uid: string; libelle: string; bibard: string } };
 type Prochain = { uidOrgane: string; uidTexte: string; uidExamen: string; uidAmendement: string | null };
 type Stat = { nombreAmendementsTotal: number; nombreAmendementsExamines: number; nombreAmendementsRestants: number };
 type Amendement = { uid: string; numero: string; sort: string | null; division: { titre: string | null } | null; auteur: { libelle: string } | null };
@@ -23,6 +23,8 @@ export interface EnDirect {
   examenEnCours: boolean;    // l'examen de ce texte n'est pas terminé
   texteLibelle: string;
   texteNumero: string;
+  /** Identifiant eLiasse de l'examen (liste des amendements et de leur sort). */
+  examen: string;
   dossier?: string;          // identifiant du dossier dans les données Hémicycle
   amendement?: { uid: string; numero: string; article: string; auteur: string; sort: string | null };
   examines: number; total: number;
@@ -37,6 +39,8 @@ export interface Direct {
   derouleur: Derouleur | null;
   /** Retransmissions en cours sur le portail vidéo (null : non joignable). */
   directs: Retransmission[] | null;
+  /** Examens de séance connus d'eLiasse (statut « En cours » ou « Terminé »). */
+  examensSeance: Examen[];
   chargement: boolean;
   actualiser: () => void;
 }
@@ -49,7 +53,7 @@ async function json<T>(chemin: string, signal: AbortSignal): Promise<T> {
 
 function useDirectSource(): Direct {
   const { data } = useData();
-  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true, derouleur: null, directs: null });
+  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true, derouleur: null, directs: null, examensSeance: [] });
   const docs = useRef(data.documents ?? {});
   docs.current = data.documents ?? {};
   const organes = useRef(data.organes);
@@ -80,6 +84,7 @@ function useDirectSource(): Direct {
           examenEnCours: ex.statut !== 'Terminé',
           texteLibelle: ex.texte.libelle,
           texteNumero: ex.texte.bibard,
+          examen: ex.uid,
           dossier: docs.current[ex.texte.uid],
           amendement: a ? { uid: a.uid, numero: a.numero, article: a.division?.titre ?? '', auteur: a.auteur?.libelle ?? '', sort: a.sort } : undefined,
           examines: stat?.nombreAmendementsExamines ?? 0,
@@ -90,6 +95,7 @@ function useDirectSource(): Direct {
       setEtat((prec) => ({ ...prec,
         seance: tous.find((x) => x.organe === 'seance') ?? null,
         commissions: tous.filter((x) => x.organe !== 'seance' && x.examenEnCours),
+        examensSeance: examens.filter((e) => e.organeRef === SEANCE),
         majA: new Date(), erreur: null, chargement: false,
       }));
     } catch (e) {

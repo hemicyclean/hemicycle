@@ -56,6 +56,7 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
     case 'lecture-terminee-sans-sort': return `Sort non confirmé : cette lecture du texte est terminée${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
     case 'commission-terminee-sans-sort': return `Sort non confirmé : l’examen en commission est terminé${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
     case 'en-discussion': return 'En cours d’examen : cet amendement est en discussion en ce moment (présentation, avis de la commission et du Gouvernement, puis vote).';
+    case 'inscrit-seance': return 'À examiner : l’amendement est inscrit dans la discussion du texte en séance et n’a pas encore été appelé.';
     case 'inscrit': return `À examiner : le texte est inscrit à l’ordre du jour le ${fr(date)}${heure ? ` à ${heure}` : ''}.`;
     case 'non-programme': return 'Déposé : l’examen du texte n’est pas encore inscrit à l’ordre du jour.';
     case 'dossier-inconnu': return 'Sort non confirmé : le texte de rattachement n’a pas pu être identifié dans les données officielles.';

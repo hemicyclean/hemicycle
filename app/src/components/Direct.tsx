@@ -5,6 +5,7 @@ import { DEROULEUR_PAGE, directPour, PAGE_DIRECTS } from '@/data/seance';
 import { useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { BoutonVideo, go } from './items';
+import { SyntheseAmendements } from './Journee';
 import { Card, Dot, Grow, Icon, Kicker, Row, T1, T2, T3 } from './ui';
 
 /** Fiche de l'amendement en discussion : sort annoncé par eLiasse, sinon « en discussion ». */
@@ -85,7 +86,7 @@ export function CarteSeance() {
           <Text style={{ fontFamily: F.ui6, fontSize: 14, color: '#C9D1E6' }}>{`${amdt.amendement.auteur}${amdt.amendement.sort ? ' · ' + amdt.amendement.sort.toLowerCase() : ''}`}</Text>
         </Pressable>
       ) : null}
-      {amdt ? <Progression d={amdt} sombre /> : null}
+      {amdt?.examen ? <SyntheseAmendements uidExamen={amdt.examen} sombre /> : amdt ? <Progression d={amdt} sombre /> : null}
 
       {st.prochaine && st.etat !== 'en-cours' ? (
         <View style={{ gap: 4 }}>
@@ -149,7 +150,7 @@ export function CommissionsEnDirect() {
               <Kicker color={o?.couleur ?? c.mut}>{o?.court ?? o?.nom ?? 'Commission'}</Kicker>
               <T1>{d.texteLibelle}</T1>
               {d.amendement ? <Pressable accessibilityRole="link" disabled={!d.amendement.uid} onPress={() => go(lienAmendementDirect(d))}><T2 style={{ color: c.acc }}>{`${d.amendement.article ? d.amendement.article + ' · ' : ''}amendement ${d.amendement.numero}${d.amendement.sort ? ' · ' + d.amendement.sort.toLowerCase() : ''} →`}</T2></Pressable> : null}
-              <Progression d={d} />
+              {d.examen ? <SyntheseAmendements uidExamen={d.examen} /> : <Progression d={d} />}
               {(() => { const v = directPour(false, o?.nom ?? '', directs); return v ? <BoutonVideo etat="direct" url={v.url} /> : null; })()}
             </Grow>
           </Row>

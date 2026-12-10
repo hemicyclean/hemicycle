@@ -411,7 +411,7 @@ const scrutinsDirect = [];
     for (const bloc of html.split(/data-id="VTANR5L17V/).slice(1)) {
       const numero = Number(bloc.match(/^(\d+)/)?.[1]); if (!numero || vus.has(numero)) continue; vus.add(numero);
       const t = decoder(bloc.slice(0, 6000).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
-      const m = t.match(/n°\s*\d+ sur (.+?) (?:Première|Deuxième|Troisième|Quatrième|Unique )?s[ée]ance du \S+ (\d{1,2})(?:er)? (\S+) (\d{4})/i);
+      const m = t.match(/n°\s*\d+ sur (.+?) (?:(?:Première|Deuxième|Troisième|Quatrième|Unique) )?s[ée]ance du \S+ (\d{1,2})(?:er)? (\S+) (\d{4})/i);
       const mois = m ? MOIS_LONG.indexOf(m[3].toLowerCase()) : -1;
       if (!m || mois < 0) continue;
       const nb = (re) => Number(t.match(re)?.[1] ?? 0);
@@ -456,7 +456,10 @@ const journees = [];
       if (dec && /rejet/i.test(dec.statut)) return { ...base, resultat: { statut: 'rejete', date: jour, detail: 'vote', ...vote } };
       if (dec && /adopt/i.test(dec.statut)) return { ...base, resultat: { statut: 'adopte', date: jour, detail: /consid[ée]r/i.test(dec.statut) ? '49-3' : 'vote', definitif: definitif(dec.statut), ...vote } };
       if (sc) return { ...base, resultat: { statut: sc.resultat === 'Adopté' ? 'adopte' : 'rejete', date: jour, detail: 'scrutin', definitif: sc.resultat === 'Adopté' && definitif(''), ...vote } };
-      if (jour === TODAY) return base;
+      const dgvt = duJour.find((a) => /DGVT/.test(a.code));
+      if (dgvt) return { ...base, resultat: { statut: 'interrompu', date: jour, detail: '49-3' } };
+      // Les actes officiels sont publiés avec un jour de décalage environ : pas de conclusion avant.
+      if (jour >= addDays(TODAY, -1)) return base;
       const report = agenda.find((e) => e.organe === 'seance' && e.date > jour && e.etat !== 'annulee' && (e._refs ?? []).includes(id));
       if (seanceAct) return { ...base, resultat: { statut: report ? 'reporte' : 'interrompu', date: jour, suite: report?.date } };
       if (report) return { ...base, resultat: { statut: 'reporte', date: jour, suite: report.date } };

@@ -99,11 +99,26 @@ export interface Decryptage {
 
 export interface Source { jeu: string; actualise: string }
 
+export type TypeOrgane = 'seance' | 'permanente' | 'speciale' | 'cmp' | 'enquete' | 'amitie' | 'etudes' | 'delegation' | 'mission' | 'office' | 'conference' | 'autre';
+export interface ResultatTexte {
+  statut: 'adopte' | 'rejete' | 'interrompu' | 'nonExamine' | 'reporte';
+  date: string; detail?: 'vote' | 'scrutin' | 'motion-rejet' | '49-3'; libelle?: string;
+  definitif?: boolean; scrutin?: number; decompte?: [number, number, number]; suite?: string;
+}
+export interface Journee {
+  date: string; reserveA?: string; reserveDeduite?: boolean;
+  seances: { uid: string; heure: string }[];
+  textes: { id: string; titre: string; projet: boolean; lecture: string; origineSenat: boolean; resultat?: ResultatTexte }[];
+}
 export interface Donnees {
   aujourdhui: string; maintenant: string;
   groupes: Groupe[]; deputes: Depute[]; textes: Texte[]; agenda: Reunion[];
   scrutins: Scrutin[]; fil: Flash[]; decryptages: Decryptage[];
-  organes: Record<string, { nom: string; couleur: string; court?: string }>;
+  organes: Record<string, { nom: string; couleur: string; court?: string; type?: TypeOrgane }>;
+  /** Journées de séance (10 jours passés, 14 à venir) : textes inscrits et résultat de chacun. */
+  journees?: Journee[];
+  /** Scrutins publics des derniers jours, lus sur la page officielle avant leur publication en open data. */
+  scrutinsDirect?: { numero: number; date: string; objet: string; resultat: string; pour: number; contre: number; abstention: number }[];
   /** Réunions de commission (le fil principal ne garde que la séance publique). */
   filCommissions?: Flash[];
   /** Identifiant d'un document (texte) vers son dossier législatif. */

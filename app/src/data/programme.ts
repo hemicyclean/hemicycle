@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { maintenantParis } from './direct';
 import { notionsReunion } from './glossaire';
+import { useJournee } from './journee';
 import { useData } from './store';
 import type { Reunion } from './types';
 
@@ -47,9 +48,11 @@ export function useProgramme() {
     return liste.sort((a, b) => (a.heure.padStart(5, '0') < b.heure.padStart(5, '0') ? -1 : 1)).slice(0, 10);
   }, [data, profil, suivis, n.date]);
 
-  const empreinte = diapos.map((d) => d.cle + d.heure).join('|');
-  const disponible = n.minutes >= 7 * 60 && diapos.length > 0;
+  // Le briefing évolue dans la journée : un nouveau résultat rallume le cercle de l'avatar.
+  const journee = useJournee(n.date);
+  const empreinte = [...diapos.map((d) => d.cle + d.heure), ...(journee?.textes ?? []).map((t) => t.id + t.statut)].join('|');
+  const disponible = n.minutes >= 7 * 60 && (diapos.length > 0 || !!journee?.textes.length);
   const nonVu = disponible && (!vu || vu.date !== n.date || vu.empreinte !== empreinte);
   const marquerVu = useCallback(() => { const v = { date: n.date, empreinte }; setVu(v); AsyncStorage.setItem(CLE, JSON.stringify(v)).catch(() => {}); }, [n.date, empreinte]);
-  return { diapos, disponible, nonVu, marquerVu, changement: !!vu && vu.date === n.date && vu.empreinte !== empreinte };
+  return { diapos, journee, disponible, nonVu, marquerVu, changement: !!vu && vu.date === n.date && vu.empreinte !== empreinte };
 }
