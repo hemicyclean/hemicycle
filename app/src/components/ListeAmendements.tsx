@@ -10,8 +10,8 @@ import { Card, Chip, Kicker, T1, T2, T3 } from './ui';
 const fr = (iso: string) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const GROUPES_PAGE = 8;
 
-export function lienAmendement(a: LigneAmdt) {
-  const q = new URLSearchParams({ etat: a.etat, raison: a.raison, date: a.dateEtat, heure: a.heure, detail: a.detail, dossier: a.dossier });
+export function lienAmendement(a: LigneAmdt, titre = '') {
+  const q = new URLSearchParams({ etat: a.etat, raison: a.raison, date: a.dateEtat, heure: a.heure, detail: a.detail, dossier: a.dossier, titre, organe: a.organeId ?? '' });
   return `/amendement/${a.uid}?${q.toString()}`;
 }
 
@@ -107,7 +107,7 @@ export function ListeAmendements({ id, initial }: { id: string; initial?: { role
               </View>
             </Pressable>
             {ouvert ? l.slice(0, 60).map((a) => (
-              <Pressable key={a.uid + a.role} accessibilityRole="link" onPress={() => go(lienAmendement(a))} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 5, borderTopWidth: 1, borderTopColor: c.line2 }}>
+              <Pressable key={a.uid + a.role} accessibilityRole="link" onPress={() => go(lienAmendement(a, titres[a.dossier] ?? ''))} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 5, borderTopWidth: 1, borderTopColor: c.line2 }}>
                 <T1 style={{ fontSize: 15 }}>{titreCourt(a.objet) || `Amendement n° ${a.numero}${a.article ? ` (${a.article.toLowerCase()})` : ''}`}</T1>
                 <T3>{`n° ${a.numero} · ${a.article ? a.article.toLowerCase() + ' · ' : ''}${a.seance ? 'séance' : 'commission'} · déposé le ${fr(a.date)}${a.role === 'C' ? ' · cosigné' : ''}`}</T3>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

@@ -20,6 +20,22 @@ const texte = (h: unknown) => txt(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p
 const fr = (iso?: string) => (iso ? new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const SORTS: Record<string, EtatAmdt> = { Adopté: 'adopte', Rejeté: 'rejete', Tombé: 'tombe', 'Non soutenu': 'nonSoutenu', Retiré: 'retire' };
 
+/** Type et version du texte amendé, d'après sa référence officielle (ex. PIONANR5L17BTC2753). */
+function natureTexte(ref: string) {
+  const m = ref.match(/^(PRJL|PION|PNRE|PPRE|PRJO|PIOO)\w*?B(TC)?(\d+)$/);
+  const TYPES: Record<string, string> = { PRJL: 'Projet de loi', PION: 'Proposition de loi', PNRE: 'Proposition de résolution', PPRE: 'Proposition de résolution' };
+  const type = m ? TYPES[m[1]] ?? 'Texte de loi' : 'Texte de loi';
+  if (!m) return { type, version: '' };
+  return { type, version: m[2] ? `texte adopté par la commission, n° ${m[3]}` : `texte n° ${m[3]} (version déposée${/PRJL/.test(m[1]) ? ' par le Gouvernement' : ''} ou transmise)` };
+}
+/** « après l'article 3, insérer l'article suivant: » → « Nouvel article, inséré après l'article 3 ». */
+function articleLisible(a: string) {
+  const x = a.replace(/\s*:\s*$/, '').trim();
+  const apres = x.match(/^(apr[eè]s|avant) (l'article|l’article|le titre|le chapitre) ([^,]+),? ins[eé]rer/i);
+  if (apres) return `Nouvel article, à insérer ${apres[1].toLowerCase()} ${apres[2].replace("'", '’')} ${apres[3]}`;
+  return x.charAt(0).toUpperCase() + x.slice(1);
+}
+
 interface Officiel {
   numero: string; organe: string; doc: string; auteur: string; auteurType: string; cosignataires: string[]; libelle: string;
   article: string; dispositif: string; expose: string; depot: string; publication: string; dateSort: string; sort: string; etatOfficiel: string; sousEtat: string; parent: string;
@@ -28,7 +44,7 @@ interface Officiel {
 /** Fiche d'un amendement : objectif, auteur, texte visé, dispositif, exposé, sort expliqué, cheminement. */
 export default function FicheAmendement() {
   const c = useTheme();
-  const p = useLocalSearchParams<{ uid: string; etat?: string; raison?: string; date?: string; heure?: string; detail?: string; dossier?: string }>();
+  const p = useLocalSearchParams<{ uid: string; etat?: string; raison?: string; date?: string; heure?: string; detail?: string; dossier?: string; titre?: string; organe?: string }>();
   const { data } = useData();
   const [o, setO] = useState<Officiel | null>(null);
   const [erreur, setErreur] = useState(false);
@@ -58,6 +74,9 @@ export default function FicheAmendement() {
   const auteur = o ? data.deputes.find((d) => d.id === o.auteur) : undefined;
   const cosignataires = (o?.cosignataires ?? []).map((id) => data.deputes.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d);
   const seance = /PO838901/.test(p.uid);
+  const titreTexte = t?.titre ?? p.titre ?? '';
+  const nature = natureTexte(o?.doc ?? '');
+  const nomOrgane = p.organe ? data.organes[p.organe]?.nom : '';
   const termine = TERMINE.includes(etat);
   const etapes: [string, string, boolean][] = [
     ['Dépôt', o?.depot ? fr(o.depot) : '', true],
@@ -105,9 +124,24 @@ export default function FicheAmendement() {
 
       <Section>
         <H2>Le texte visé</H2>
-        <Card style={{ padding: 14, gap: 6 }}>
-          {t ? <Pressable onPress={() => go(`/texte/${t.id}`)}><T1 style={{ fontSize: 15, color: c.acc }}>{`${t.titre} →`}</T1></Pressable> : <T1 style={{ fontSize: 15 }}>{dossier ? 'Texte hors des 90 derniers jours' : 'Texte de rattachement non identifié'}</T1>}
-          {o ? <T3>{`${o.doc.replace(/^.*B(TC)?(\d+)$/, (_, tc, n) => `${tc ? 'Texte de la commission' : 'Texte'} n° ${n}`)}${o.article ? ` · ${o.article.toLowerCase()}` : ''}`}</T3> : null}
+        <Card style={{ padding: 14, gap: 8 }}>
+          <Kicker>{nature.type}</Kicker>
+          {titreTexte ? (
+            <Pressable accessibilityRole="link" onPress={() => (t ? go(`/texte/${t.id}`) : WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/dossiers/${dossier}`))}>
+              <T1 style={{ fontSize: 16, color: c.acc }}>{`${titreTexte} →`}</T1>
+            </Pressable>
+          ) : <T1 style={{ fontSize: 15 }}>Texte de rattachement non identifié</T1>}
+          {[
+            ['Version amendée', nature.version],
+            ['Endroit visé', o?.article ? articleLisible(o.article) : ''],
+            ['Examiné', seance ? 'en séance publique (dans l’hémicycle)' : `en commission${nomOrgane ? ` : ${nomOrgane}` : ''}`],
+          ].filter(([, v]) => v).map(([k, v]) => (
+            <View key={k} style={{ flexDirection: 'row', gap: 8 }}>
+              <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.mut, width: 112 }}>{k}</Text>
+              <Text style={{ flex: 1, fontFamily: F.ui, fontSize: 13, color: c.ink }}>{v}</Text>
+            </View>
+          ))}
+          {!t && titreTexte ? <T3>Fiche officielle du dossier sur assemblee-nationale.fr (texte absent de l’actualité récente d’Hémicycle).</T3> : null}
         </Card>
       </Section>
 
