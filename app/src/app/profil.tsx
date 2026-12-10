@@ -45,7 +45,10 @@ export default function ProfilEcran() {
   const resultats = useRechercheDeputes(q, 12);
   useEffect(() => { if (profil) { setType(profil.type); setChoisis(profil.deputes); setPrenom(profil.prenom ?? ''); setCp(profil.codePostal ?? ''); setInterets(profil.interets ?? []); } }, [profil]);
   const autres = profilsEnregistres.filter((x) => x.type !== profil?.type);
-  const prochesCp = useMemo(() => (type === 'citoyen' && cp.length === 5 ? deputesDuCodePostal(cp, data.deputes) : []), [type, cp, data.deputes]);
+  const trouve = useMemo(() => (type === 'citoyen' && cp.length === 5 ? deputesDuCodePostal(cp, data.deputes) : { deputes: [], exact: false }), [type, cp, data.deputes]);
+  const prochesCp = trouve.deputes;
+  // Un seul député possible : il est sélectionné d'office (modifiable).
+  useEffect(() => { if (trouve.exact && type === 'citoyen') setChoisis([trouve.deputes[0].id]); }, [trouve, type]);
 
   const choisirType = (t: TypeProfil) => {
     setType(t); setQ('');
@@ -140,16 +143,22 @@ export default function ProfilEcran() {
           <Kicker>Étape 2 · Faisons connaissance</Kicker>
           <Champ label="Votre prénom" value={prenom} onChange={setPrenom} placeholder="Prénom" />
           <Champ label="Votre code postal (facultatif)" value={cp} onChange={(x) => setCp(x.replace(/\D/g, ''))} placeholder="ex. 13015" clavier="number-pad" aide="Pour vous proposer votre député. Il n’est utilisé que sur ce téléphone." />
-          {prochesCp.length ? (
+          {trouve.exact ? (
             <View style={{ gap: 6 }}>
-              <T2>{`Votre département compte ${prochesCp.length} député${prochesCp.length > 1 ? 's' : ''}. Lequel est celui de votre circonscription ?`}</T2>
+              <T2>Votre député :</T2>
+              <Card>{prochesCp.map((d) => <DeputeRow key={d.id} d={d} last onPress={() => go(`/depute/${d.id}`)} right={<Icon name="check" color={c.acc} width={2.6} />} />)}</Card>
+              <T3>{`${prochesCp[0].circonscription} · d’après la table officielle des communes et circonscriptions.`}</T3>
+            </View>
+          ) : prochesCp.length ? (
+            <View style={{ gap: 6 }}>
+              <T2>{`Votre code postal couvre ${prochesCp.length} circonscriptions (commune découpée entre plusieurs députés). Lequel est le vôtre ?`}</T2>
               <Card>
                 {prochesCp.map((d, i) => (
                   <DeputeRow key={d.id} d={d} last={i === prochesCp.length - 1} onPress={() => basculer(d.id)}
                     right={choisis.includes(d.id) ? <Icon name="check" color={c.acc} width={2.6} /> : <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.mut }}>{`${d.numCirco ?? ''}e circ.`}</Text>} />
                 ))}
               </Card>
-              <T3>Un code postal peut couvrir plusieurs circonscriptions : vérifiez la vôtre sur la carte officielle si besoin.</T3>
+              <T3>Dans les grandes villes, la circonscription dépend de la rue : la carte officielle des circonscriptions permet de vérifier.</T3>
             </View>
           ) : cp.length === 5 ? <T3>Aucun député trouvé pour ce code postal.</T3> : null}
           <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>Vos centres d’intérêt</Text>

@@ -4,6 +4,7 @@
  * ce n'est pas une vérification d'identité.
  */
 import { useData } from './store';
+import CP_CIRCO from './cpCirco.json';
 import type { Depute } from './types';
 
 /** Centres d'intérêt proposés au citoyen, avec les mots qui permettent de repérer les textes liés. */
@@ -36,9 +37,20 @@ export function departementsDuCodePostal(cp: string): string[] {
   return [x.slice(0, 2)];
 }
 const sansZero = (s?: string) => (s ?? '').replace(/^0+(?=\d)/, '');
-export function deputesDuCodePostal(cp: string, deputes: Depute[]) {
-  const deps = departementsDuCodePostal(cp).map(sansZero);
-  return deputes.filter((d) => deps.includes(sansZero(d.numDepartement))).sort((a, b) => Number(a.numCirco ?? 0) - Number(b.numCirco ?? 0));
+/**
+ * Député(s) d'un code postal : table officielle communes → circonscriptions (ministère de l'Intérieur,
+ * découpage de 2010 toujours en vigueur) croisée avec la base des codes postaux de La Poste.
+ * Un seul député dans 84 % des cas ; sinon, les seuls députés possibles (grandes villes découpées).
+ */
+export function deputesDuCodePostal(cp: string, deputes: Depute[]): { deputes: Depute[]; exact: boolean } {
+  const x = cp.replace(/\s/g, '');
+  const circos = (CP_CIRCO as Record<string, string[]>)[x];
+  if (circos?.length) {
+    const l = deputes.filter((d) => circos.includes(`${sansZero(d.numDepartement)}-${sansZero(d.numCirco)}`)).sort((a, b) => Number(a.numCirco ?? 0) - Number(b.numCirco ?? 0));
+    if (l.length) return { deputes: l, exact: l.length === 1 };
+  }
+  const deps = departementsDuCodePostal(x).map(sansZero);
+  return { deputes: deputes.filter((d) => deps.includes(sansZero(d.numDepartement))).sort((a, b) => Number(a.numCirco ?? 0) - Number(b.numCirco ?? 0)), exact: false };
 }
 
 /** Député sur lequel un collaborateur se concentre (« tous » par défaut), mémorisé dans son profil. */

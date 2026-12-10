@@ -8,14 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Table code postal -> circonscription
+      - name: Actualités de séance (résultats)
         run: |
           mkdir -p sonde && cd sonde
-          pip install -q openpyxl
-          curl -sfL -o cp.csv https://data.laposte.fr/data-fair/api/v1/datasets/laposte-hexasmal/raw; head -2 cp.csv
-          curl -sfL -o circo.xlsx "https://static.data.gouv.fr/resources/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/20170411-141128/Table_de_correspondance_circo_legislatives2017-1.xlsx"
-          python3 ../depot/collecte/outils/cp-circo.py cp.csv circo.xlsx cp-circo.json
-          rm -f cp.csv circo.xlsx; ls -la cp-circo.json; head -c 300 cp-circo.json
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub -o hub.html
+          grep -oE '/dyn/actualites-accueil-hub/[a-z0-9-]+' hub.html | sort -u | head -20
+          for u in $(grep -oE '/dyn/actualites-accueil-hub/journee-reservee[a-z0-9-]+' hub.html | sort -u | head -3); do echo "== $u"; curl -sL -A 'Mozilla/5.0' "https://www.assemblee-nationale.fr$u" -o a.html; sed 's/<[^>]*>/ /g' a.html | tr -s ' \n' | grep -oiE ".{0,160}(adopt|rejet|main lev|n.a pas pu|minuit|scrutin).{0,120}" | head -25; done
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
