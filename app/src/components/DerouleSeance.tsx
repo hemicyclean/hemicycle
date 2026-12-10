@@ -17,8 +17,15 @@ const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * (terminé, en cours, à venir) et une heure de passage ESTIMÉE à partir des temps de parole
  * prévus et du nombre d'amendements. L'estimation est signalée comme telle.
  */
-export function DerouleSeance({ date, heure }: { date: string; heure: string }) {
-  const c = useTheme();
+/** Un texte du dérouleur avec ses heures estimées de début et de fin (Infinity : au-delà de la fin de séance). */
+export interface TexteEstime { titre: string; phases: number[]; types: Set<string>; amendements: number; scrutin: boolean; etat: 'fini' | 'encours' | 'avenir'; debut: number; fin: number; dossier?: string }
+
+/**
+ * Estimation de l'heure de passage et de fin de chaque texte de la séance couverte par le dérouleur :
+ * temps de parole publiés, ~2 minutes par amendement, plages de séance de l'agenda (suspensions sautées,
+ * fin à minuit). Renvoie null si le dérouleur ne couvre pas la séance demandée.
+ */
+export function useEstimationSeance(date?: string, heure?: string) {
   const { data } = useData();
   const { derouleur } = useDirect();
   const d = derouleur?.racine;
@@ -28,10 +35,9 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
   const h = debut.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   const [hh, mm] = h.split(':').map(Number);
   const debutMin = hh * 60 + mm;
-  const [eh, em] = heure.split('h').map((x) => Number(x || 0));
-  // Le dérouleur ne couvre qu'une séance : celle qui commence à cette heure-là ce jour-là.
-  if (jour !== date || Math.abs(debutMin - (eh * 60 + em)) > 20) return null;
-
+  if (date && jour !== date) return null;
+  if (heure) { const [eh, em] = heure.split('h').map((x) => Number(x || 0)); if (Math.abs(debutMin - (eh * 60 + em)) > 20) return null; }
+  date = jour;
   const phases = liste<Phase>(d.contenu.phase).filter((p) => p.phase_type !== 'IS');
   const lignes = phases.flatMap((p, i) => liste<Ligne>(p.ligne).map((l) => ({ l, i })));
   const courante = lignes.map((x) => x.l.ligne_video_highlighted === 'true').lastIndexOf(true);
@@ -75,15 +81,31 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
     if (/scrutin public/i.test(JSON.stringify((p as { p?: unknown }).p ?? ''))) x.scrutin = true;
   });
 
+  const lignesFin = lignes.map((x, k) => (isNaN(heures[k]) ? NaN : heures[k] === Infinity ? Infinity : avancer(heures[k], duree(x.l))));
+  const estimes: TexteEstime[] = textes.map((x) => {
+    const idx = lignes.map((y, j) => (x.phases.includes(y.i) ? j : -1)).filter((j) => j >= 0);
+    const etat = !enCours ? 'avenir' : idx[idx.length - 1] < courante ? 'fini' : idx[0] <= courante ? 'encours' : 'avenir';
+    const debutTexte = heures[idx.find((j) => !isNaN(heures[j])) ?? -1] ?? NaN;
+    const finTexte = idx.length ? lignesFin[idx[idx.length - 1]] : NaN;
+    const officiel = data.textes.find((tt) => { const a = norm(tt.titre), b = norm(x.titre.replace(/\s*\([^)]{2,8}\)$/, '')); return b.length > 10 && (a.includes(b) || b.includes(a)); });
+    return { ...x, etat, debut: debutTexte, fin: finTexte, dossier: officiel?.id };
+  });
+  return { textes: estimes, FIN, niche, enCours, ouverture: h, maj: d.jaune.extract_date_time };
+}
+
+export function DerouleSeance({ date, heure }: { date: string; heure: string }) {
+  const c = useTheme();
+  const { data } = useData();
+  const est = useEstimationSeance(date, heure);
+  if (!est) return null;
+  const { textes, FIN, niche, enCours, ouverture: h } = est;
   return (
     <View style={{ gap: 8 }}>
       <H2>Déroulé et horaires estimés</H2>
       <Card>
         {textes.map((x, k) => {
-          const idx = lignes.map((y, j) => (x.phases.includes(y.i) ? j : -1)).filter((j) => j >= 0);
-          const etat = !enCours ? 'avenir' : idx[idx.length - 1] < courante ? 'fini' : idx[0] <= courante ? 'encours' : 'avenir';
-          const debutTexte = heures[idx.find((j) => !isNaN(heures[j])) ?? -1];
-          const titreOfficiel = data.textes.find((tt) => { const a = norm(tt.titre), b = norm(x.titre.replace(/\s*\([^)]{2,8}\)$/, '')); return b.length > 10 && (a.includes(b) || b.includes(a)); });
+          const { etat, debut: debutTexte } = x;
+          const titreOfficiel = data.textes.find((tt) => tt.id === x.dossier);
           return (
             <View key={x.titre} style={{ flexDirection: 'row', gap: 12, padding: 14, borderBottomWidth: k === textes.length - 1 ? 0 : 1, borderBottomColor: c.line2, opacity: etat === 'fini' ? 0.55 : 1 }}>
               <View style={{ width: 62 }}>
@@ -102,7 +124,7 @@ export function DerouleSeance({ date, heure }: { date: string; heure: string }) 
           );
         })}
       </Card>
-      <T3>{`Le dérouleur ne couvre que la séance en cours ou la prochaine : les autres textes inscrits passeront lors des séances suivantes si le temps le permet. Heures estimées par Hémicycle, en tenant compte des suspensions entre séances et de la fin à ${hm(FIN)}${niche ? ' (impérative pour une journée réservée)' : ''}, ${enCours ? 'à partir du point où en est la séance' : `à partir de l’ouverture à ${h.replace(':', 'h')}`}, des temps de parole publiés et d’environ 2 minutes par amendement. Elles peuvent beaucoup varier (suspensions, débats plus longs). Source : dérouleur officiel, mis à jour à ${new Date(d.jaune.extract_date_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.`}</T3>
+      <T3>{`Le dérouleur ne couvre que la séance en cours ou la prochaine : les autres textes inscrits passeront lors des séances suivantes si le temps le permet. Heures estimées par Hémicycle, en tenant compte des suspensions entre séances et de la fin à ${hm(FIN)}${niche ? ' (impérative pour une journée réservée)' : ''}, ${enCours ? 'à partir du point où en est la séance' : `à partir de l’ouverture à ${h.replace(':', 'h')}`}, des temps de parole publiés et d’environ 2 minutes par amendement. Elles peuvent beaucoup varier (suspensions, débats plus longs). Source : dérouleur officiel, mis à jour à ${new Date(est.maj).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.`}</T3>
     </View>
   );
 }

@@ -11,6 +11,9 @@ import { Button, Card, H2, Icon, Kicker, Pill, Screen, Section, T1, T2, T3, Titl
 import { useDirect } from '@/data/direct';
 import { useExplication } from '@/data/explications';
 import { etapesDuTexte, quandVote, type Etape } from '@/data/parcours';
+import { useEstimationSeance } from '@/components/DerouleSeance';
+
+const hmEst = (m: number) => `${Math.floor(m / 60) % 24}h${String(Math.round(m % 60)).padStart(2, '0')}`;
 import { normaliser, useData, useFichier } from '@/data/store';
 import { F, useTheme, lisible } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
@@ -43,10 +46,13 @@ export default function FicheTexte() {
   const voteRef = scrutins.find((s) => s.categorie === 'ensemble') ?? scrutins[0];
   const detail = useFichier<DetailScrutin>(voteRef ? `scrutins/${voteRef.numero}.json` : null);
 
+  const est = useEstimationSeance();
   if (!t) return <Screen back><Empty>Ce texte n’est pas dans Hémicycle (seuls les textes actifs ces 90 derniers jours y figurent).</Empty></Screen>;
   const suivi = suit('textes', t.id);
   const enDirect = !!direct.seance?.examenEnCours && direct.seance.dossier === t.id;
   const q = quandVote(t, data, enDirect);
+  // Estimation du jour (dérouleur) : heure de début et de fin probable de l'examen de ce texte.
+  const estT = est?.textes.find((x) => x.dossier === t.id);
   const etapes = etapesDuTexte(t, data);
   const section = (re: RegExp) => explication?.sections.find((s) => re.test(s.titre))?.texte;
   const aVerti = suivi && (notifs[`textes:${t.id}`]?.votes ?? true);
@@ -98,6 +104,20 @@ export default function FicheTexte() {
             {q.reunion ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir la réunion →</Text> : null}
           </Card>
         </Pressable>
+        {estT && estT.etat !== 'fini' ? (
+          <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: c.live }}>
+            <Kicker color={c.live}>{estT.etat === 'encours' ? 'En discussion · estimation' : 'Aujourd’hui · estimation'}</Kicker>
+            {estT.fin === Infinity ? (
+              <Text style={{ fontFamily: F.serifX, fontSize: 21, lineHeight: 26, color: c.ink }}>{`Examen probablement pas terminé avant ${hmEst(est!.FIN)}`}</Text>
+            ) : (
+              <Text style={{ fontFamily: F.serifX, fontSize: 21, lineHeight: 26, color: c.ink }}>{`${estT.etat === 'encours' ? 'Fin des débats' : `Début ≈ ${hmEst(estT.debut)} · fin`} vers ${hmEst(estT.fin)}`}</Text>
+            )}
+            <T2 style={{ color: c.ink }}>{estT.fin === Infinity
+              ? (est!.niche ? 'La journée réservée s’arrête à minuit : si la discussion n’est pas terminée, le texte ne sera pas voté aujourd’hui.' : 'La séance pourrait être prolongée, ou la discussion reprendre lors d’une prochaine séance.')
+              : `Le vote sur l’ensemble aurait lieu vers ${hmEst(estT.fin)}${estT.scrutin ? ', par scrutin public' : ''}, si les débats suivent le rythme prévu.`}</T2>
+            <T3>{`Estimation Hémicycle : temps de parole publiés dans la feuille jaune, environ 2 minutes par amendement (${estT.amendements} sur ce texte), suspensions entre séances et fin de séance à minuit. Recalculée en direct.`}</T3>
+          </Card>
+        ) : null}
         {q.certitude !== 'acquis' ? (
           aVerti ? <T3 color={c.acc}>{'✓ Texte suivi : la date apparaîtra dans Mes suivis dès qu’elle sera publiée. (Les notifications sur le téléphone arrivent dans une prochaine étape.)'}</T3>
             : <Button small icon="mark" onPress={() => { if (!suivi) basculer('textes', t.id); reglerNotif(`textes:${t.id}`, { veille: true, direct: true, votes: true }); }}>M’avertir dès que la date est connue</Button>
