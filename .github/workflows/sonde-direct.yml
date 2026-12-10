@@ -8,12 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Compte rendu du jour
+      - name: Jeux de données codes postaux et circonscriptions
         run: |
           mkdir -p sonde && cd sonde
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance -o cr.html; wc -c cr.html
-          grep -oE 'href="[^"]*comptes-rendus/seance/[^"]*"' cr.html | sort -u | head -15
-          for u in $(grep -oE '/dyn/17/comptes-rendus/seance/[^"#]*' cr.html | sort -u | head -4); do echo "== $u"; curl -sL -A 'Mozilla/5.0' "https://www.assemblee-nationale.fr$u" -o p.html; grep -oE '<title>[^<]*' p.html | head -1; sed 's/<[^>]*>/ /g' p.html | tr -s ' ' | grep -oiE ".{0,140}(est adopt|sont adopt|n.est pas adopt|est rejet).{0,40}" | grep -iv amendement | head -12; done
+          for q in "circonscriptions+legislatives+communes+cantons" "base+officielle+codes+postaux" "circonscriptions+législatives+correspondance"; do
+            curl -s "https://www.data.gouv.fr/api/1/datasets/?q=$q&page_size=4" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const d of JSON.parse(s).data){console.log("##",d.title,"|",d.organization?.name);for(const r of d.resources.slice(0,6))console.log("   ",r.format,r.title,"|",r.url)}})'
+          done
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A

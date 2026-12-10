@@ -161,7 +161,7 @@ export function EspaceCitoyen() {
         <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: c.live }}>
           <Kicker color={c.live}>Aujourd’hui dans l’hémicycle</Kicker>
           <Text style={{ fontFamily: F.serif, fontSize: 21, lineHeight: 26, color: c.ink }}>{j ? (groupe ? `Une journée choisie par le groupe ${groupe}` : `${j.textes.length || 'Des'} texte${j.textes.length > 1 ? 's' : ''} débattu${j.textes.length > 1 ? 's' : ''} par les députés`) : 'Pas de séance publique aujourd’hui'}</Text>
-          <T2>{j ? (groupe ? 'Une fois par mois, un groupe d’opposition ou minoritaire choisit les textes débattus : c’est une « niche parlementaire ».' : 'Les députés débattent dans l’hémicycle, article par article, puis votent sur chaque texte.') : 'Les députés travaillent en commission ou dans leur circonscription.'}</T2>
+          <T2>{j ? (groupe ? 'Aujourd’hui, c’est un groupe d’opposition ou minoritaire, et non le Gouvernement, qui a choisi les textes débattus : c’est une « niche parlementaire ». Chaque groupe concerné en a une par session.' : 'Les députés débattent dans l’hémicycle, article par article, puis votent sur chaque texte.') : 'Les députés travaillent en commission ou dans leur circonscription.'}</T2>
           {j?.textes.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {(['adopte', 'rejete', 'enCours'] as const).map((k) => [k, j.textes.filter((t) => t.statut === k).length] as const).filter(([, v]) => v).map(([k, v]) => <BadgeStatut key={k} statut={k} libelle={`${v} ${STATUTS_TEXTE[k].libelle.toLowerCase()}${v > 1 && k !== 'enCours' ? 's' : ''}`} />)}

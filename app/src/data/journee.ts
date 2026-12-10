@@ -157,8 +157,8 @@ export function contexteJournee(j: { reserveA?: string; textes: { origineSenat: 
   const senat = j.textes.filter((t) => t.origineSenat).length;
   if (!groupe) return null;
   return [
-    ['Qu’est-ce qu’une niche parlementaire ?', 'Un jour de séance par mois est réservé à un groupe d’opposition ou minoritaire (article 48 de la Constitution) : c’est lui, et non le Gouvernement, qui choisit les textes débattus.'],
-    [`Pourquoi le groupe ${groupe} ?`, 'Chaque groupe d’opposition ou minoritaire dispose de cette journée à tour de rôle ; la Conférence des présidents fixe le calendrier.'],
+    ['Qu’est-ce qu’une niche parlementaire ?', 'Un jour de séance réservé à un groupe d’opposition ou minoritaire : c’est lui, et non le Gouvernement, qui choisit les textes débattus. La Constitution (article 48) en garantit au moins un par mois ; en pratique, chaque groupe concerné en obtient un par session, si bien qu’il y en a souvent un chaque jeudi.'],
+    [`Pourquoi le groupe ${groupe} ?`, 'Les groupes d’opposition et minoritaires ont chacun leur journée, à tour de rôle ; la Conférence des présidents en fixe la date.'],
     ['Quels textes ?', `${nb} texte${nb > 1 ? 's' : ''} inscrit${nb > 1 ? 's' : ''}, examiné${nb > 1 ? 's' : ''} dans l’ordre${senat ? `, dont ${senat} déjà adopté${senat > 1 ? 's' : ''} par le Sénat (une adoption conforme les rendrait définitifs)` : ''}.`],
     ['L’enjeu de la journée', 'La séance s’arrête à minuit : les derniers textes de la liste risquent de ne pas être examinés. Les débats sont souvent resserrés et certains amendements retirés pour gagner du temps.'],
   ] as [string, string][];

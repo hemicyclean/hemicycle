@@ -271,8 +271,11 @@ export const NOTIONS: Notion[] = [
   },
   {
     cle: 'journee-reservee', titre: 'La journée réservée d’un groupe', motif: /journ[ée]e r[ée]serv[ée]e|niche/i,
-    express: 'Une fois par mois, un groupe d’opposition ou minoritaire choisit les textes examinés en séance ce jour-là (on parle aussi de « niche parlementaire »).',
-    detail: ['Le temps est limité à la journée : les textes non terminés à minuit ne sont pas votés ce jour-là.'],
+    express: 'Un jour de séance où c’est un groupe d’opposition ou minoritaire, et non le Gouvernement, qui choisit les textes examinés (on parle aussi de « niche parlementaire »).',
+    detail: [
+      'La Constitution (article 48, alinéa 5) garantit au moins un jour de séance par mois aux groupes d’opposition et minoritaires. En pratique, l’Assemblée en accorde un à chacun de ces groupes au cours de chaque session : avec une dizaine de groupes concernés, les niches se succèdent souvent chaque jeudi, à tour de rôle.',
+      'Le temps est limité à la journée : les textes non terminés à minuit ne sont pas votés ce jour-là.',
+    ],
     sources: [S.constitution, S.f40],
   },
 ];
