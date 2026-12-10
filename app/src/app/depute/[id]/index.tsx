@@ -4,7 +4,7 @@ import { Portrait } from '@/components/deputes';
 import { Empty, go, ReunionItem } from '@/components/items';
 import { BoutonNotion } from '@/components/Terme';
 import { Button, Card, Dot, Grow, H2, Icon, Kicker, Pill, Row, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
-import { ETATS_AMDT, useActivite, type EtatAmdt } from '@/data/activite';
+import { ETATS_AMDT, TERMINE, useActivite, useAmendements, type EtatAmdt } from '@/data/activite';
 import { dateLongue, useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
@@ -101,12 +101,12 @@ export default function FicheDepute() {
           <Card style={{ padding: 14, gap: 8 }}>
             <Kicker>Que deviennent ses amendements ?</Kicker>
             <View style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden' }}>
-              {(Object.keys(ETATS_AMDT) as EtatAmdt[]).map((k) => a[k] ? <View key={k} style={{ flex: a[k], backgroundColor: ETATS_AMDT[k][1] }} /> : null)}
+              {(Object.keys(ETATS_AMDT) as EtatAmdt[]).map((k) => a[k] ? <View key={k} style={{ flex: a[k], backgroundColor: ETATS_AMDT[k][2] }} /> : null)}
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {(Object.keys(ETATS_AMDT) as EtatAmdt[]).filter((k) => a[k]).map((k) => (
                 <Pressable key={k} accessibilityRole="button" onPress={() => ouvrir(`vue=amendements&role=A&etat=${k}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4 }}>
-                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: ETATS_AMDT[k][1] }} />
+                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: ETATS_AMDT[k][2] }} />
                   <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.ink }}>{`${ETATS_AMDT[k][0]} ${a[k]}`}</Text>
                 </Pressable>
               ))}
@@ -114,6 +114,7 @@ export default function FicheDepute() {
             <T3>Amendements dont il ou elle est l’auteur principal (cosignatures non comprises).</T3>
           </Card>
         ) : null}
+        <AmendementsADefendre id={d.id} ouvrir={ouvrir} />
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Button small icon="check" onPress={() => go(`/depute/${d.id}/votes`)}>Consulter ses votes</Button>
           <BoutonNotion cle="scrutin-public" libelle="Participation ≠ présence" />
@@ -167,5 +168,35 @@ export default function FicheDepute() {
       ) : null}
       <T3>{`Source : Assemblée nationale, open data (députés, scrutins, amendements, questions)${act.donnees ? `, activité calculée le ${new Date(act.donnees.genereLe).toLocaleDateString('fr-FR')}` : ''}.`}</T3>
     </Screen>
+  );
+}
+
+/** « Amendements à défendre » : ce qui reste à jouer, avec la prochaine échéance connue. */
+function AmendementsADefendre({ id, ouvrir }: { id: string; ouvrir: (q: string) => void }) {
+  const c = useTheme();
+  const { lignes, titres } = useAmendements(id);
+  const a = lignes.filter((l) => l.role === 'A');
+  if (!a.length) return null;
+  const avenir = a.filter((l) => l.etat === 'aExaminer').sort((x, y) => (x.dateEtat < y.dateEtat ? -1 : 1));
+  const prochain = avenir[0];
+  const blocs: [string, number, string, string, string][] = [
+    ['Prochainement examinés', avenir.length, ETATS_AMDT.aExaminer[2], 'avenir', prochain ? `Prochaine échéance : ${new Date(prochain.dateEtat + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${prochain.heure ? ` à ${prochain.heure}` : ''}${titres[prochain.dossier] ? ` · ${titres[prochain.dossier]}` : ''}` : 'Aucun examen programmé à l’ordre du jour publié.'],
+    ['Déposés, pas encore programmés', a.filter((l) => l.etat === 'depose').length, ETATS_AMDT.depose[2], 'depose', 'Le texte n’est pas encore inscrit à l’ordre du jour.'],
+    ['Sort incertain', a.filter((l) => l.etat === 'nonConfirme').length, ETATS_AMDT.nonConfirme[2], 'incertain', 'L’examen semble terminé mais aucun sort officiel n’est publié.'],
+    ['Examen terminé', a.filter((l) => TERMINE.includes(l.etat)).length, '#5D6D7E', 'termine', 'Adoptés, rejetés, retirés, tombés, non soutenus, irrecevables ou non examinés.'],
+  ];
+  return (
+    <Card style={{ padding: 14, gap: 10 }}>
+      <Kicker>Amendements à défendre</Kicker>
+      {blocs.map(([nom, n, col, g, detail]) => (
+        <Pressable key={g} accessibilityRole="button" disabled={!n || g === 'termine'} onPress={() => ouvrir(`vue=amendements&role=A&groupe=${g}`)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+          <Text style={{ fontFamily: F.serif, fontSize: 24, color: col, minWidth: 44 }}>{n}</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>{nom}</Text>
+            <T3>{detail}</T3>
+          </View>
+        </Pressable>
+      ))}
+    </Card>
   );
 }

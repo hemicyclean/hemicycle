@@ -158,6 +158,10 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       const motion = dans.find((a) => /MOTION/.test(a.code) && /adopt/i.test(a.statut));
       if (motion) return { etat: 'nonExamine', raison: 'motion-rejet', date: motion.date };
       const vote = dans.find((a) => /DEBATS-DEC/.test(a.code));
+      // Texte rejeté (vote sur l'ensemble ou sur la première partie d'un budget, motion de rejet) :
+      // les amendements encore en attente n'ont jamais été appelés.
+      if (vote && /rejet/i.test(vote.statut)) return { etat: 'nonExamine', raison: 'texte-rejete', date: vote.date };
+      if (vote && /consid[ée]r[ée] comme adopt/i.test(vote.statut)) return { etat: 'nonExamine', raison: '49-3', date: vote.date };
       if (vote) return { etat: 'nonConfirme', raison: 'lecture-votee-sans-sort', date: vote.date };
       if (suite) return { etat: 'nonConfirme', raison: 'lecture-terminee-sans-sort', date: suite.date };
       const discussion = dans.filter((a) => /DEBATS-SEANCE/.test(a.code)).pop();
@@ -191,7 +195,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     const div = a.pointeurFragmentTexte?.division ?? {};
     const organe = String(a.uid).match(/PO\d+/)?.[0] ?? '';
     const seance = organe === 'PO838901';
-    const date = String(cy.dateDepot ?? '').slice(0, 10);
+    const date = txt(cy.dateDepot).slice(0, 10) || txt(cy.datePublication).slice(0, 10);
     const off = sortOfficiel(cy);
     const sit = off ?? (dossier ? situer({ dossier, doc, seance, organe, date }) : { etat: 'nonConfirme', raison: 'dossier-inconnu' });
     const numDoc = (doc.match(/B(TC)?(\d+)/) ?? []);

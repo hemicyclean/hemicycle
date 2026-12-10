@@ -1,17 +1,95 @@
 /** Activité parlementaire d'un député (fichiers activite/<id>.json, questions/<id>.json, activite-resume.json). */
+import { useMemo } from 'react';
 import { useFichier } from './store';
 
-export type EtatAmdt = 'adopte' | 'rejete' | 'retire' | 'tombe' | 'nonSoutenu' | 'irrecevable' | 'aExaminer';
-export const ETATS_AMDT: Record<EtatAmdt, [string, string]> = {
-  adopte: ['Adoptés', '#1E8449'], rejete: ['Rejetés', '#C0392B'], retire: ['Retirés', '#7F8C8D'], tombe: ['Tombés', '#A04000'],
-  nonSoutenu: ['Non soutenus', '#95A5A6'], irrecevable: ['Irrecevables', '#5D6D7E'], aExaminer: ['À examiner', '#2E86C1'],
+export type EtatAmdt = 'adopte' | 'rejete' | 'retire' | 'tombe' | 'nonSoutenu' | 'irrecevable' | 'nonExamine' | 'aExaminer' | 'depose' | 'nonConfirme';
+/** Libellé au pluriel, au singulier, couleur. */
+export const ETATS_AMDT: Record<EtatAmdt, [string, string, string]> = {
+  adopte: ['Adoptés', 'Adopté', '#1E8449'], rejete: ['Rejetés', 'Rejeté', '#C0392B'], tombe: ['Tombés', 'Tombé', '#A04000'],
+  retire: ['Retirés', 'Retiré', '#7F8C8D'], nonSoutenu: ['Non soutenus', 'Non soutenu', '#95A5A6'], irrecevable: ['Irrecevables', 'Irrecevable', '#5D6D7E'],
+  nonExamine: ['Non examinés', 'Non examiné', '#8E44AD'], aExaminer: ['À examiner', 'À examiner', '#2E86C1'], depose: ['Déposés, examen non programmé', 'Déposé', '#5DADE2'],
+  nonConfirme: ['Sort non confirmé', 'Sort non confirmé', '#B7950B'],
 };
+/** Parcours terminé (sort connu ou lecture close). */
+export const TERMINE: EtatAmdt[] = ['adopte', 'rejete', 'tombe', 'retire', 'nonSoutenu', 'irrecevable', 'nonExamine'];
+
+const fr = (iso?: string) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const IRR: Record<string, string> = {
+  'irr-charge': 'il aurait créé ou aggravé une charge publique (article 40 de la Constitution)',
+  'irr-gage': 'il aurait diminué les ressources publiques sans compensation recevable (article 40)',
+  'irr-credits': 'il modifiait des crédits budgétaires d’une manière interdite par la loi organique sur les lois de finances',
+  'irr-40': 'il aurait diminué les ressources publiques ou créé une charge publique (article 40)',
+  'irr-cavalier': 'il n’avait pas de lien, même indirect, avec le texte (article 45)',
+  'irr-cavalier-social': 'il ne relevait pas du domaine d’une loi de financement de la sécurité sociale',
+  'irr-cavalier-budgetaire': 'il ne relevait pas du domaine d’une loi de finances',
+  'irr-entonnoir': 'il portait sur une disposition déjà adoptée dans les mêmes termes par les deux assemblées (règle de « l’entonnoir », article 45)',
+  'irr-sous-amendement': 'ce sous-amendement ne respectait pas les règles de recevabilité (article 98 du Règlement)',
+  'irr-doublon': 'il faisait doublon avec un autre amendement',
+  'irr-satisfait': 'il était déjà satisfait ou sans effet',
+  'irr-hors-champ': 'il sortait du champ du texte',
+  'irr-delai': 'il a été déposé après la date limite',
+  'irr-injonction': 'il adressait une injonction au Gouvernement',
+  'irr-odj': 'il ne respectait pas les règles de l’ordre du jour (article 48)',
+  'irr-reglementaire': 'il relevait du domaine réglementaire et non de la loi (article 37)',
+  'irr-organique': 'il relevait d’une loi organique',
+  'irr-domaine': 'il ne relevait pas du domaine de la loi (article 41)',
+  'irr-habilitation': 'il sortait du champ de l’habilitation à légiférer par ordonnance (article 38)',
+  'irr-traite': 'il portait sur un traité, qui ne peut pas être amendé',
+  'irr-lolf': 'il ne respectait pas les règles des lois de finances ou de financement de la sécurité sociale',
+  'irr-autre': 'il ne respectait pas une règle de recevabilité',
+};
+/** Explication du sort d'un amendement, à partir du sort officiel et de l'avancement de la lecture. */
+export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heure?: string, detail?: string): string {
+  if (raison?.startsWith('irr-')) return `Déclaré irrecevable${detail ? ` (motif officiel : ${detail.toLowerCase()})` : ''} : ${IRR[raison] ?? IRR['irr-autre']}. Il n’a donc pas été discuté.`;
+  switch (raison) {
+    case 'tombe': return `Tombé${date ? ` le ${fr(date)}` : ''} : il n’a pas pu être mis aux voix, en général parce qu’un amendement adopté avant lui ou la suppression de l’article visé l’a rendu sans objet. Les données officielles ne précisent pas lequel.`;
+    case 'retire-auteur': return `Retiré par son auteur${date ? ` le ${fr(date)}` : ''}.`;
+    case 'retire-avant-publication': return 'Retiré par son auteur avant sa publication.';
+    case 'efface': return 'Supprimé des données officielles.';
+    case 'non-soutenu': return `Non soutenu${date ? ` le ${fr(date)}` : ''} : aucun de ses signataires n’était présent pour le défendre lorsqu’il a été appelé.`;
+    case '49-3': return `Non examiné : le Gouvernement a engagé sa responsabilité (49.3)${date ? ` le ${fr(date)}` : ''}, ce qui a mis fin au débat avant que cet amendement soit appelé.`;
+    case 'motion-rejet': return `Non examiné : une motion de rejet a été adoptée${date ? ` le ${fr(date)}` : ''} ; le texte a été rejeté sans examen de ses articles.`;
+    case 'texte-rejete': return `Non examiné : l’Assemblée a rejeté le texte${date ? ` le ${fr(date)}` : ''} (vote d’une motion de rejet, rejet de l’ensemble ou, pour un budget, rejet de la première partie) avant que cet amendement soit appelé. Il n’a donc jamais été mis aux voix.`;
+    case 'discussion-inachevee': return `Non examiné : la discussion du texte en séance a commencé${date ? ` le ${fr(date)}` : ''} mais n’a pas été menée à son terme (fin de séance ou de journée réservée, par exemple). Il pourrait être examiné si le texte est de nouveau inscrit.`;
+    case 'non-atteint': return `Non examiné : le texte était inscrit à l’ordre du jour de la séance du ${fr(date)}, mais son examen n’a pas commencé (faute de temps, par exemple lors d’une journée réservée). Il pourrait être examiné si le texte est de nouveau inscrit.`;
+    case 'lecture-votee-sans-sort': return `Sort non confirmé : le texte a été voté${date ? ` le ${fr(date)}` : ''}, mais les données officielles ne publient aucun sort pour cet amendement.`;
+    case 'lecture-terminee-sans-sort': return `Sort non confirmé : cette lecture du texte est terminée${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
+    case 'commission-terminee-sans-sort': return `Sort non confirmé : l’examen en commission est terminé${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
+    case 'inscrit': return `À examiner : le texte est inscrit à l’ordre du jour le ${fr(date)}${heure ? ` à ${heure}` : ''}.`;
+    case 'non-programme': return 'Déposé : l’examen du texte n’est pas encore inscrit à l’ordre du jour.';
+    case 'dossier-inconnu': return 'Sort non confirmé : le texte de rattachement n’a pas pu être identifié dans les données officielles.';
+  }
+  if (etat === 'adopte' || etat === 'rejete') return `${etat === 'adopte' ? 'Adopté' : 'Rejeté'}${date ? ` le ${fr(date)}` : ''} lors de son examen.`;
+  return 'Le sort de cet amendement est connu, mais les sources officielles consultées ne permettent pas d’en déterminer précisément la raison.';
+}
+
+export interface LigneAmdt { uid: string; numero: string; date: string; dossier: string; texte: string; article: string; seance: boolean; etat: EtatAmdt; raison: string; dateEtat: string; heure: string; detail: string; organeId: string; objet: string; role: 'A' | 'C' }
+interface FichierAmdts { colonnes: string[]; titres: Record<string, string>; auteur: string[][]; cosigne: string[][]; genereLe: string }
+export function useAmendements(id: string | null) {
+  const f = useFichier<FichierAmdts>(id ? `amendements/${id}.json` : null);
+  const lignes = useMemo(() => {
+    if (!f.donnees) return [] as LigneAmdt[];
+    const k = Object.fromEntries(f.donnees.colonnes.map((c, i) => [c, i]));
+    const conv = (l: string[], role: 'A' | 'C'): LigneAmdt => ({ uid: l[k.uid], numero: l[k.numero], date: l[k.date], dossier: l[k.dossier], texte: l[k.texte], article: l[k.article], seance: l[k.organe] === 'S', etat: l[k.etat] as EtatAmdt, raison: l[k.raison], dateEtat: l[k.dateEtat], heure: l[k.heure], detail: l[k.detail], organeId: l[k.organeId], objet: l[k.objet] ?? '', role });
+    return [...f.donnees.auteur.map((l) => conv(l, 'A')), ...f.donnees.cosigne.map((l) => conv(l, 'C'))];
+  }, [f.donnees]);
+  return { ...f, lignes, titres: f.donnees?.titres ?? {} };
+}
+/** Titre court lisible : la première phrase de l'exposé, jamais coupée au milieu d'un mot. */
+export function titreCourt(objet: string, max = 140) {
+  const t = objet.replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const phrase = t.match(/^.+?[.!?](\s|$)/)?.[0]?.trim() ?? t;
+  if (phrase.length <= max) return phrase;
+  const coupe = phrase.slice(0, max);
+  return coupe.slice(0, coupe.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
+}
 export type CompteAmdt = Record<EtatAmdt, number> & { total: number };
 export interface Stats { amendements: { auteur: CompteAmdt; cosigne: CompteAmdt }; questionsEcrites: number; questionsEcritesRepondues: number; qosd: number; qag: number; propositions: number }
 export interface Theme { theme: string; nom: string; n: number; amendements?: number; questions?: number; propositions?: number; score?: number }
 export interface Amendement { uid: string; numero: string; date: string; dossier: string; etat: EtatAmdt; article: string; seance: boolean; objet: string; role: 'A' | 'C' }
 export interface Question { uid: string; type: 'QE' | 'QOSD' | 'QG'; numero: string; date: string; rubrique: string; analyse: string; ministere: string; texte: string; reponse: string; dateReponse: string; retiree?: boolean; url: string }
-export interface Activite { id: string; genereLe: string; stats: Stats; themes: Theme[]; amendements: Amendement[]; propositions: { dossier: string; titre: string; date: string }[]; titres: Record<string, string> }
+export interface Activite { id: string; genereLe: string; stats: Stats; themes: Theme[]; propositions: { dossier: string; titre: string; date: string }[] }
 
 export const useActivite = (id: string | null) => useFichier<Activite>(id ? `activite/${id}.json` : null);
 export const useQuestions = (id: string | null) => useFichier<{ questions: Question[] }>(id ? `questions/${id}.json` : null);
