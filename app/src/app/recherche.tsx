@@ -65,9 +65,9 @@ export default function Recherche({ onglet }: { onglet?: boolean } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, borderRadius: 18, borderWidth: 2, borderColor: c.acc, backgroundColor: c.card }}>
           <Icon name="search" size={20} color={c.acc} width={2.2} />
           <TextInput ref={champ} value={saisie} onChangeText={setSaisie} onSubmitEditing={() => valider()} returnKeyType="search"
-            placeholder="Recherchez ou posez une question sur l’Assemblée nationale…" placeholderTextColor={c.mut} multiline={false}
+            placeholder="Recherchez ou posez une question sur l’Assemblée nationale…" placeholderTextColor={c.mut} multiline submitBehavior="blurAndSubmit"
             accessibilityLabel="Recherchez ou posez une question sur l’Assemblée nationale" autoCorrect={false}
-            style={{ flex: 1, fontFamily: F.ui6, fontSize: 16, color: c.ink, paddingVertical: 12 }} />
+            style={{ flex: 1, fontFamily: F.ui6, fontSize: 16, lineHeight: 21, color: c.ink, paddingVertical: 10, maxHeight: 130 }} />
           {saisie ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Effacer" hitSlop={10} onPress={() => { setSaisie(''); setRequete(''); setEchanges([]); champ.current?.focus(); }}>
               <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.mut }}>×</Text>
@@ -297,12 +297,12 @@ function ResultatsRecherche({ r, chargement, filtres, setFiltres, comp, limites 
         <Kicker>Synthèse</Kicker>
         {chargement ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><ActivityIndicator /><T3>Interrogation des archives…</T3></View> : null}
         <Text style={{ fontFamily: F.serifX, fontSize: 20, lineHeight: 25, color: c.ink }}>
-          {total ? [r.total.textes && `${r.total.textes} texte${r.total.textes > 1 ? 's' : ''}`, r.total.scrutins && `${r.total.scrutins} scrutin${r.total.scrutins > 1 ? 's' : ''}`, r.total.questions && `${r.total.questions} question${r.total.questions > 1 ? 's' : ''}`, r.total.amendements && `${r.total.amendements} amendement${r.total.amendements > 1 ? 's' : ''}`].filter(Boolean).join(', ') + ` trouvé${total > 1 ? 's' : ''}` : chargement ? 'Recherche en cours' : 'Aucun résultat'}
+          {total ? [r.total.textes && `${r.total.textes} texte${r.total.textes > 1 ? 's' : ''}`, r.total.scrutins && `${r.total.scrutins} scrutin${r.total.scrutins > 1 ? 's' : ''}`, r.total.questions && `${r.total.questions} question${r.total.questions > 1 ? 's' : ''}`, r.total.amendements && `${r.total.amendements} amendement${r.total.amendements > 1 ? 's' : ''}`].filter(Boolean).join(', ') : chargement ? 'Recherche en cours' : 'Aucun résultat'}
         </Text>
         {r.couverture ? <T3>{`Période couverte : ${r.couverture}${comp.criteres.periode.du || comp.criteres.periode.au ? ` · filtre : ${comp.criteres.periode.libelle}` : ''}.`}</T3> : null}
         {r.parIssue.length > 1 && r.total.textes > 2 ? <Barres titre="Issue des textes" valeurs={r.parIssue.slice(0, 6).map((x) => ({ libelle: x.libelle, valeur: x.n, tone: x.tone }))} /> : null}
         {r.parAnnee.length > 2 && r.total.textes > 4 ? <Annees valeurs={r.parAnnee} /> : null}
-        {[...r.limites, ...(total && !comp.criteres.legislatures && cible !== 'amendements' ? limites.slice(0, 1) : [])].map((l) => <T3 key={l}>{l}</T3>)}
+        {[...r.limites, ...(total && /XIV/.test(r.couverture) ? limites.slice(0, 1) : [])].map((l) => <T3 key={l}>{l}</T3>)}
         <T3>Cette liste n’est pas garantie exhaustive.</T3>
       </Card>
 
@@ -322,6 +322,7 @@ function ResultatsRecherche({ r, chargement, filtres, setFiltres, comp, limites 
         </View>
       </View>
 
+      {comp.criteres.cible === 'scrutins' && /quels? (deputes|groupes)|qui a vote/.test(comp.q) && r.scrutins.length ? <T3>Touchez un scrutin pour voir la position de chaque groupe et la liste nominative des députés.</T3> : null}
       {sections.filter(([, k, l]) => l.length && (cible === 'tout' || cible === k)).map(([titre, k, l]) => {
         const n = plus[k] ?? 20;
         return (
@@ -396,7 +397,7 @@ function BlocIA({ ia, echanges, poser, requete, question }: { ia: boolean | null
   if (ia === false) return question ? (
     <Card style={{ padding: 14, gap: 4 }}>
       <Kicker>Réponse rédigée par l’IA</Kicker>
-      <T3>Pas encore activée sur Hémicycle. Les fiches ci-dessus proviennent du guide vérifié de l’application.</T3>
+      <T3>Pas encore activée sur Hémicycle. Ce qui s’affiche ici provient directement des données officielles et du guide vérifié de l’application.</T3>
     </Card>
   ) : null;
   if (!ia) return null;

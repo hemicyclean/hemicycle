@@ -160,6 +160,8 @@ export interface Criteres {
   position?: 'P' | 'C' | 'A';
   nature?: 'ensemble' | 'amendement' | 'article' | 'censure';
   annee?: string;
+  /** Territoire qui doit être nommé dans l'intitulé (« notre circonscription ») : département et communes. */
+  lieu?: string; lieux?: string[];
 }
 
 export type Intention =
@@ -370,6 +372,13 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   const annee = q.match(/\b(?:pour |)(20\d\d)\b/)?.[1];
   const mots = motsDe(q).filter((w) => !VIDES.has(w) && !OUTILS.has(w) && !SUJETS.some((s) => sujets.includes(s.cle) && s.mots.test(w)) && !/^\d{4}$/.test(w) && !(nomme && motsDe(nomme.d.nom).includes(w)) && !['mon', 'nos', 'notre'].includes(w));
   const criteres: Criteres = { cible, sujets, mots, periode, legislatures, statut, typeDoc, deputes, position, nature, annee };
+  // « Textes qui concernent notre circonscription » : textes dont l'intitulé nomme le département.
+  if (/circonscription|departement|territoire/.test(q) && depute?.departement && !/^(depute|qui est)/.test(q)) {
+    criteres.lieu = depute.departement; criteres.deputes = [];
+    const circo = `${sansZero(depute.numDepartement)}-${sansZero(depute.numCirco)}`;
+    criteres.lieux = [norm(depute.departement), ...Object.entries(ctx.communes ?? {}).filter(([n, cs]) => n.length > 4 && !/\d/.test(n) && cs.includes(circo)).map(([n]) => n)]; criteres.mots = criteres.mots.filter((w) => !/circonscription|departement|territoire/.test(w));
+    compris.push(`Lieu : ${depute.circonscription} (département ou commune nommés dans l’intitulé)`);
+  }
 
   // Compte rendu de la compréhension
   if (sujets.length) compris.push(`Sujet : ${sujets.map((s) => SUJETS.find((x) => x.cle === s)!.libelle).join(', ')}`);
@@ -397,11 +406,9 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   if (/a defendre/.test(q) && (deputes.length || profilDeps.length)) return res({ type: 'a-defendre', deputes: deputes.length ? deputes : profilDeps });
   if (/prochains? (votes?|scrutins?)( importants?| solennels?)?/.test(q) && !sujets.length) return res({ type: 'prochains-votes' });
 
-  // 2. Notion à expliquer (question ouverte).
-  if (question && !nomme && !(/quand/.test(q) && /vot|adopt/.test(q))) {
-    const notions = notionsPour(q, brut);
-    if (notions.length || !sujets.length) return res({ type: 'notion', notions, question: true });
-  }
+  // 2. Notion à expliquer (question ouverte sur le fonctionnement de l'Assemblée).
+  const notionsQ = question && !nomme ? notionsPour(q, brut) : [];
+  if (notionsQ.length && !/prochain|a venir|mon depute|nos |notre /.test(q) && !(/quand/.test(q) && /vot|adopt/.test(q))) return res({ type: 'notion', notions: notionsQ, question: true });
 
   // 3. Prochaine réunion / prochains travaux d'une commission.
   if (/prochain|a venir|agenda|ordre du jour de/.test(q) && /reunion|travaux|commission|seance|agenda|ordre du jour/.test(q)) {
@@ -437,8 +444,9 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   // 9. Collaborateur parlementaire.
   if (!nomme && cible === 'tout' && !sujets.length) { const co = collaborateurDans(q, ctx.collaborateurs, data.deputes); if (co?.deputes.length) return res({ type: 'collaborateur', ...co }); }
 
-  // 10. Recherche documentaire.
-  if (question) { const notions = notionsPour(q, brut); if (notions.length) return res({ type: 'notion', notions, question: true }); }
+  // 10. Question ouverte sans donnée à chercher : fiches du guide et réponse de l'IA.
+  if (question && !sujets.length && !mots.length) return res({ type: 'notion', notions: notionsQ, question: true });
+  // 11. Recherche documentaire.
   return res({ type: 'recherche' });
 }
 
@@ -487,6 +495,7 @@ export interface Sources {
 export function pertinence(titre: string, c: Criteres): number {
   const n = norm(titre);
   let s = 0;
+  if (c.lieu) { const t = ` ${n.replace(/[^a-z0-9]+/g, ' ')} `; if (!(c.lieux ?? [norm(c.lieu)]).some((l) => t.includes(` ${l.replace(/[^a-z0-9]+/g, ' ')} `))) return 0; s += 4; }
   if (c.sujets.length) {
     const ok = c.sujets.map((k) => SUJETS.find((x) => x.cle === k)!).filter((x) => x.motif.test(titre));
     if (!ok.length) return 0;
@@ -509,7 +518,7 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
   const c = comp.criteres;
   const r: Resultats = { textes: [], amendements: [], questions: [], scrutins: [], total: { textes: 0, amendements: 0, questions: 0, scrutins: 0 }, parIssue: [], parAnnee: [], couverture: '', limites: [] };
   const legOk = (l: number) => !c.legislatures || c.legislatures.includes(l);
-  const sansCritere = !c.sujets.length && !c.mots.length && !c.annee;
+  const sansCritere = !c.sujets.length && !c.mots.length && !c.annee && !c.lieu;
   const legsCouvertes = new Set<number>();
 
   // Textes : dossiers en cours (données du jour) puis index des archives.
@@ -630,6 +639,7 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
   r.couverture = legs.length ? `${LEGISLATURES[legs[0]].nom.replace('législature', '')}${legs.length > 1 ? `à ${LEGISLATURES[legs[legs.length - 1]].nom}` : ''} (${LEGISLATURES[legs[0]].du.slice(0, 4)} à aujourd’hui)`.replace(/^XIVe à/, 'Législatures XIV à').replace(/^(X\w+e) \(/, '$1 législature (') : '';
   if (legs.length > 1) r.couverture = `législatures ${legs.map((l) => ['XIV', 'XV', 'XVI', 'XVII'][l - 14]).join(', ')} (depuis ${LEGISLATURES[legs[0]].du.slice(0, 4)})`;
   else if (legs.length === 1) r.couverture = `${LEGISLATURES[legs[0]].nom} (${LEGISLATURES[legs[0]].du.slice(0, 4)}${legs[0] === 17 ? ' à aujourd’hui' : `-${LEGISLATURES[legs[0]].au.slice(0, 4)}`})`;
+  if (c.lieu) r.limites.push(`Textes dont l’intitulé nomme le département (${c.lieu}) ou une commune de la circonscription : un texte qui concerne ce territoire sans le nommer n’apparaît pas.`);
   if (c.sujets.length || c.mots.length) r.limites.push('Repérage d’après les intitulés officiels : un texte qui ne mentionne pas le sujet dans son titre peut manquer.');
   return r;
 }
@@ -643,7 +653,7 @@ export function votesDepute(scrutins: { lignes: LigneScrutin[] }, votes: string,
     if (position && v !== position) return;
     if (nature && l[12] !== nature) return;
     if (periode && !dansPeriode(l[2], periode)) return;
-    out.push({ id: String(l[1]), titre: (l[10] || l[3]).charAt(0).toUpperCase() + (l[10] || l[3]).slice(1), detail: `${{ P: 'Pour', C: 'Contre', A: 'Abstention' }[v] ?? v} · ${l[5]} · scrutin n° ${l[1]}`, date: l[2], lien: `/scrutin/${l[1]}`, statut: { libelle: { P: 'Pour', C: 'Contre', A: 'Abstention' }[v] ?? v, tone: v === 'P' ? 'done' : v === 'C' ? 'rejet' : 'neutral' }, leg: 17, score: 0 });
+    out.push({ id: String(l[1]), titre: (l[10] || l[3]).charAt(0).toUpperCase() + (l[10] || l[3]).slice(1), detail: `${l[12] === 'ensemble' ? 'Texte' : 'Résultat'} : ${l[5].toLowerCase()} · scrutin n° ${l[1]}`, date: l[2], lien: `/scrutin/${l[1]}`, statut: { libelle: { P: 'Pour', C: 'Contre', A: 'Abstention' }[v] ?? v, tone: v === 'P' ? 'done' : v === 'C' ? 'rejet' : 'neutral' }, leg: 17, score: 0 });
   });
   return out;
 }

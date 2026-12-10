@@ -267,7 +267,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     ];
     const objet = propre(a.corps?.contenuAuteur?.exposeSommaire, 320);
     const theme = themeDe(objet) ?? themeDe(titresDossiers.get(dossier) ?? '');
-    if (sit.etat === 'adopte') adoptes.push([ligne[0], ligne[1], sit.dateSort || sit.date || date, dossier, titresDossiers.get(dossier) ?? '', auteur, organe, objet.slice(0, 240)]);
+    if (sit.etat === 'adopte') adoptes.push([ligne[0], ligne[1], [sit.dateSort, sit.date, date].find((x) => /^\d{4}-\d\d-\d\d$/.test(String(x ?? ''))) ?? '', dossier, titresDossiers.get(dossier) ?? '', auteur, organe, objet.slice(0, 240)]);
     if (auteur && (!ids.size || ids.has(auteur))) { const d = dep(auteur); d.amendements.push({ ligne: [...ligne, objet], role: 'A', etat: sit.etat, raison: sit.raison, dossier, date }); noteTheme(d, theme, 'amendements'); }
     for (const c of cos) if (!ids.size || ids.has(c)) dep(c).amendements.push({ ligne: [...ligne, ''], role: 'C', etat: sit.etat, raison: sit.raison, dossier, date });
   }
