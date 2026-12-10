@@ -1,0 +1,63 @@
+name: Index de recherche et archives
+# Archives officielles des législatures XIV à XVII, rangées pour la recherche de l'appli.
+# Publié dans la branche « index » (un seul commit remplacé à chaque passage).
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: index
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tester l'index
+        run: node collecte/test/test-index.mjs
+      - name: Télécharger les archives de l'open data
+        env:
+          R: https://data.assemblee-nationale.fr/static/openData/repository
+        run: |
+          set -euo pipefail
+          mkdir -p zips raw out
+          dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$R/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+          dl amo 17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip
+          dl d14 14/loi/dossiers_legislatifs/Dossiers_Legislatifs_XIV.json.zip
+          dl d15 15/loi/dossiers_legislatifs/Dossiers_Legislatifs_XV.json.zip
+          dl d16 16/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip
+          dl d17 17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip
+          dl s14 14/loi/scrutins/Scrutins_XIV.json.zip
+          dl s15 15/loi/scrutins/Scrutins_XV.json.zip
+          dl s16 16/loi/scrutins/Scrutins.json.zip
+          dl q14 14/questions/questions_ecrites/Questions_ecrites_XIV.json.zip
+          dl q15 15/questions/questions_ecrites/Questions_ecrites_XV.json.zip
+          dl q16 16/questions/questions_ecrites/Questions_ecrites.json.zip
+          dl q17 17/questions/questions_ecrites/Questions_ecrites.json.zip
+      - name: Collaborateurs (chaque lundi, sinon repris)
+        continue-on-error: true
+        run: |
+          curl -fsSL -o h.json https://raw.githubusercontent.com/${{ github.repository }}/donnees/hemicycle.json
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! curl -fsSL -o raw/collaborateurs.json https://raw.githubusercontent.com/${{ github.repository }}/index/collaborateurs.json; then
+            node collecte/collaborateurs.mjs h.json raw/collaborateurs.json || curl -fsSL -o raw/collaborateurs.json https://raw.githubusercontent.com/${{ github.repository }}/index/collaborateurs.json
+          fi
+      - name: Communes et codes postaux vers circonscriptions
+        continue-on-error: true
+        run: |
+          pip install -q openpyxl
+          curl -fsSL -o cp.csv https://data.laposte.fr/data-fair/api/v1/datasets/laposte-hexasmal/raw
+          curl -fsSL -o circo.xlsx "https://static.data.gouv.fr/resources/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/20170411-141128/Table_de_correspondance_circo_legislatives2017-1.xlsx"
+          python3 collecte/outils/cp-circo.py cp.csv circo.xlsx out/cp-circo.json out/communes.json
+      - name: Construire l'index
+        run: node collecte/index.mjs raw out && du -sh out && find out -type f | wc -l
+      - name: Publier dans la branche « index »
+        run: |
+          cd out && touch .nojekyll && git init -q -b index && git add -A
+          git -c user.name=hemicycle-index -c user.email=hemicycle-index@users.noreply.github.com commit -qm "Index $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" index

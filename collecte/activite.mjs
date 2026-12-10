@@ -61,7 +61,7 @@ export const THEMES = [
   ['economie', 'Économie et commerce', /commerce|consommation|[eé]conomi|industrie|banques|assurance|tourisme|artisanat/],
   ['social', 'Solidarité et famille', /famille|pauvret|solidarit|action sociale|prestations|femmes|[eé]galit/],
 ];
-const themeDe = (s) => { const t = String(s ?? '').toLowerCase(); for (const [id, , re] of THEMES) if (re.test(t)) return id; return null; };
+export const themeDe = (s) => { const t = String(s ?? '').toLowerCase(); for (const [id, , re] of THEMES) if (re.test(t)) return id; return null; };
 
 // Sort officiel d'un amendement. Aucun statut par défaut : un amendement sans sort officiel
 // est ensuite classé selon l'avancement réel de la lecture (voir situer()).
