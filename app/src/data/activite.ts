@@ -51,6 +51,7 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
     case 'motion-rejet': return `Non examiné : une motion de rejet a été adoptée${date ? ` le ${fr(date)}` : ''} ; le texte a été rejeté sans examen de ses articles.`;
     case 'texte-rejete': return `Non examiné : l’Assemblée a rejeté le texte${date ? ` le ${fr(date)}` : ''} (vote d’une motion de rejet, rejet de l’ensemble ou, pour un budget, rejet de la première partie) avant que cet amendement soit appelé. Il n’a donc jamais été mis aux voix.`;
     case 'discussion-inachevee': return `Non examiné : la discussion du texte en séance a commencé${date ? ` le ${fr(date)}` : ''} mais n’a pas été menée à son terme (fin de séance ou de journée réservée, par exemple). Il pourrait être examiné si le texte est de nouveau inscrit.`;
+    case 'jamais-discute': return 'Non examiné : des amendements de séance ne peuvent être déposés que pour un texte inscrit à l’ordre du jour, mais ce texte n’a jamais été discuté en séance depuis (aucun débat enregistré dans les données officielles). C’est souvent le cas des textes d’une journée réservée (« niche ») que la séance n’a pas eu le temps d’atteindre avant minuit. Le texte peut être réinscrit plus tard.';
     case 'non-atteint': return `Non examiné : le texte était inscrit à l’ordre du jour de la séance du ${fr(date)}, mais son examen n’a pas commencé (faute de temps, par exemple lors d’une journée réservée). Il pourrait être examiné si le texte est de nouveau inscrit.`;
     case 'lecture-votee-sans-sort': return `Sort non confirmé : le texte a été voté${date ? ` le ${fr(date)}` : ''}, mais les données officielles ne publient aucun sort pour cet amendement.`;
     case 'lecture-terminee-sans-sort': return `Sort non confirmé : cette lecture du texte est terminée${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
@@ -58,7 +59,7 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
     case 'en-discussion': return 'En cours d’examen : cet amendement est en discussion en ce moment (présentation, avis de la commission et du Gouvernement, puis vote).';
     case 'inscrit-seance': return 'À examiner : l’amendement est inscrit dans la discussion du texte en séance et n’a pas encore été appelé.';
     case 'inscrit': return `À examiner : le texte est inscrit à l’ordre du jour le ${fr(date)}${heure ? ` à ${heure}` : ''}.`;
-    case 'non-programme': return 'Déposé : l’examen du texte n’est pas encore inscrit à l’ordre du jour.';
+    case 'non-programme': return 'Déposé récemment : le texte n’est pas encore inscrit à l’ordre du jour publié. L’examen du texte n’est pas encore inscrit à l’ordre du jour.';
     case 'dossier-inconnu': return 'Sort non confirmé : le texte de rattachement n’a pas pu être identifié dans les données officielles.';
   }
   if (etat === 'adopte' || etat === 'rejete') return `${etat === 'adopte' ? 'Adopté' : 'Rejeté'}${date ? ` le ${fr(date)}` : ''} lors de son examen.`;
@@ -66,7 +67,28 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
 }
 
 export interface LigneAmdt { uid: string; numero: string; date: string; dossier: string; texte: string; article: string; seance: boolean; etat: EtatAmdt; raison: string; dateEtat: string; heure: string; detail: string; organeId: string; objet: string; role: 'A' | 'C' }
-interface FichierAmdts { colonnes: string[]; titres: Record<string, string>; auteur: string[][]; cosigne: string[][]; genereLe: string }
+interface FichierAmdts {
+  /** Auteur (premier député initiateur) et nature de chaque texte amendé. */
+  textes?: Record<string, { auteur: string; nature: string }>; colonnes: string[]; titres: Record<string, string>; auteur: string[][]; cosigne: string[][]; genereLe: string }
+/** Une ligne courte, sous le statut, qui dit pourquoi (listes). */
+export function raisonCourte(a: { etat: EtatAmdt; raison: string; dateEtat?: string; heure?: string }): string {
+  const d = a.dateEtat ? new Date(a.dateEtat + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const R: Record<string, string> = {
+    'jamais-discute': 'Le texte n’a jamais été discuté en séance',
+    'non-atteint': `Texte inscrit${d ? ` le ${d}` : ''}, mais pas atteint avant la fin de la séance`,
+    'discussion-inachevee': `Discussion du texte interrompue${d ? ` le ${d}` : ''}`,
+    '49-3': 'Texte adopté par le 49.3, sans vote des amendements',
+    'motion-rejet': 'Motion de rejet adoptée : articles jamais examinés',
+    'texte-rejete': `Texte rejeté${d ? ` le ${d}` : ''} avant l’examen de cet amendement`,
+    'non-programme': 'Texte pas encore inscrit à l’ordre du jour',
+    inscrit: `Examen prévu${d ? ` le ${d}` : ''}${a.heure ? ` à ${a.heure}` : ''}`,
+    'lecture-votee-sans-sort': 'Texte voté, sort de l’amendement non publié',
+    'lecture-terminee-sans-sort': 'Lecture terminée, sort non publié',
+    'commission-terminee-sans-sort': 'Commission terminée, sort non publié',
+  };
+  return R[a.raison] ?? '';
+}
+
 export function useAmendements(id: string | null) {
   const f = useFichier<FichierAmdts>(id ? `amendements/${id}.json` : null);
   const lignes = useMemo(() => {
@@ -75,7 +97,7 @@ export function useAmendements(id: string | null) {
     const conv = (l: string[], role: 'A' | 'C'): LigneAmdt => ({ uid: l[k.uid], numero: l[k.numero], date: l[k.date], dossier: l[k.dossier], texte: l[k.texte], article: l[k.article], seance: l[k.organe] === 'S', etat: l[k.etat] as EtatAmdt, raison: l[k.raison], dateEtat: l[k.dateEtat], heure: l[k.heure], detail: l[k.detail], organeId: l[k.organeId], objet: l[k.objet] ?? '', role });
     return [...f.donnees.auteur.map((l) => conv(l, 'A')), ...f.donnees.cosigne.map((l) => conv(l, 'C'))];
   }, [f.donnees]);
-  return { ...f, lignes, titres: f.donnees?.titres ?? {} };
+  return { ...f, lignes, titres: f.donnees?.titres ?? {}, textes: f.donnees?.textes ?? {} };
 }
 /** Titre court lisible : la première phrase de l'exposé, jamais coupée au milieu d'un mot. */
 export function titreCourt(objet: string, max = 140) {

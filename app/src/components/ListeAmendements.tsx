@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { ETATS_AMDT, themeDe, THEMES_ACTIVITE, titreCourt, useAmendements, type EtatAmdt, type LigneAmdt } from '@/data/activite';
+import { ETATS_AMDT, raisonCourte, themeDe, THEMES_ACTIVITE, titreCourt, useAmendements, type EtatAmdt, type LigneAmdt } from '@/data/activite';
 import { normaliser, useData } from '@/data/store';
 import { F, lisible, useTheme } from '@/theme';
 import { go } from './items';
@@ -9,9 +9,14 @@ import { Card, Chip, Kicker, T1, T2, T3 } from './ui';
 
 const fr = (iso: string) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const GROUPES_PAGE = 8;
+/** « Proposition de loi ordinaire » → « Proposition de loi »… */
+const natureCourte = (n?: string) => (!n ? 'Texte' : /^Projet de loi de finances/i.test(n) ? 'Projet de loi de finances' : /^Projet de loi de financement/i.test(n) ? 'Projet de loi de financement de la sécurité sociale' : /^Proposition de loi/i.test(n) ? 'Proposition de loi' : /^Projet de loi/i.test(n) ? 'Projet de loi' : /résolution/i.test(n) ? 'Proposition de résolution' : n);
+/** « texte de commission n° 2117 » → « version adoptée en commission (n° 2117) ». */
+const libelleVersion = (t: string) => (/commission/i.test(t) ? `version adoptée en commission (n° ${t.match(/\d+/)?.[0] ?? ''})` : t ? `version déposée (n° ${t.match(/\d+/)?.[0] ?? ''})` : '');
+const articleCourt = (a: string) => (!a ? '' : /^titre$/i.test(a.trim()) ? 'titre du texte · ' : /apr[eè]s|avant/i.test(a) ? `nouvel article ${a.match(/(apr[eè]s|avant) l.article [^,]+/i)?.[0] ?? ''} · ` : `${a.toLowerCase()} · `);
 
-export function lienAmendement(a: LigneAmdt, titre = '') {
-  const q = new URLSearchParams({ etat: a.etat, raison: a.raison, date: a.dateEtat, heure: a.heure, detail: a.detail, dossier: a.dossier, titre, organe: a.organeId ?? '' });
+export function lienAmendement(a: LigneAmdt, titre = '', auteurTexte = '') {
+  const q = new URLSearchParams({ auteurTexte, etat: a.etat, raison: a.raison, date: a.dateEtat, heure: a.heure, detail: a.detail, dossier: a.dossier, titre, organe: a.organeId ?? '' });
   return `/amendement/${a.uid}?${q.toString()}`;
 }
 
@@ -34,7 +39,7 @@ export function PastilleEtat({ etat, libelle }: { etat: EtatAmdt; libelle?: stri
 export function ListeAmendements({ id, initial }: { id: string; initial?: { role?: 'A' | 'C' | null; etat?: EtatAmdt | null; theme?: string | null; groupe?: string } }) {
   const c = useTheme();
   const { data } = useData();
-  const { lignes, titres, chargement, erreur } = useAmendements(id);
+  const { lignes, titres, textes: infosTextes, chargement, erreur } = useAmendements(id);
   const [role, setRole] = useState<'A' | 'C' | null>(initial?.role ?? 'A');
   const [etats, setEtats] = useState<EtatAmdt[]>(initial?.etat ? [initial.etat] : initial?.groupe === 'avenir' ? ['aExaminer'] : initial?.groupe === 'incertain' ? ['nonConfirme'] : initial?.groupe === 'depose' ? ['depose'] : []);
   const [dossier, setDossier] = useState<string | null>(null);
@@ -99,8 +104,10 @@ export function ListeAmendements({ id, initial }: { id: string; initial?: { role
         return (
           <Card key={k} style={{ overflow: 'hidden' }}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: ouvert }} onPress={() => basculer(k)} style={{ padding: 14, gap: 8 }}>
-              <Kicker>{`${l.length} amendement${l.length > 1 ? 's' : ''} · ${l[0].texte || 'texte'}`}</Kicker>
+              <Kicker>{`${l.length} amendement${l.length > 1 ? 's' : ''} · ${natureCourte(infosTextes[k]?.nature)}`}</Kicker>
               {titre ? <T1 style={{ fontSize: 16 }}>{titre}</T1> : <T1 style={{ fontSize: 16, color: c.mut }}>Texte de rattachement non identifié</T1>}
+              {(() => { const a = data.deputes.find((x) => x.id === infosTextes[k]?.auteur); const g = a ? data.groupes.find((x) => x.id === a.groupe) : undefined;
+                return <T3>{[a ? `Texte de ${a.nom}${g ? ` (${g.abrege || g.nom})` : ''}` : infosTextes[k]?.auteur ? 'Texte d’un sénateur ou du Gouvernement' : '', libelleVersion(l[0].texte)].filter(Boolean).join(' · ')}</T3>; })()}
               <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden' }}>{parEtat.map(([e, n]) => <View key={e} style={{ flex: n, backgroundColor: ETATS_AMDT[e][2] }} />)}</View>
               <T3>{parEtat.map(([e, n]) => `${n} ${ETATS_AMDT[e][1].toLowerCase()}`).join(' · ')}</T3>
               <View style={{ flexDirection: 'row', gap: 14 }}>
@@ -109,11 +116,14 @@ export function ListeAmendements({ id, initial }: { id: string; initial?: { role
               </View>
             </Pressable>
             {ouvert ? l.slice(0, 60).map((a) => (
-              <Pressable key={a.uid + a.role} accessibilityRole="link" onPress={() => go(lienAmendement(a, titres[a.dossier] ?? ''))} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 5, borderTopWidth: 1, borderTopColor: c.line2 }}>
+              <Pressable key={a.uid + a.role} accessibilityRole="link" onPress={() => go(lienAmendement(a, titres[a.dossier] ?? '', infosTextes[a.dossier]?.auteur ?? ''))} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 5, borderTopWidth: 1, borderTopColor: c.line2 }}>
                 <T1 style={{ fontSize: 15 }}>{titreCourt(a.objet) || `Amendement n° ${a.numero}${a.article ? ` (${a.article.toLowerCase()})` : ''}`}</T1>
-                <T3>{`n° ${a.numero} · ${a.article ? a.article.toLowerCase() + ' · ' : ''}${a.seance ? 'séance' : 'commission'} · déposé le ${fr(a.date)}${a.role === 'C' ? ' · cosigné' : ''}`}</T3>
+                <T3>{`n° ${a.numero} · ${articleCourt(a.article)}${a.seance ? 'pour la séance publique' : 'en commission'} · déposé le ${fr(a.date)}${a.role === 'C' ? ' · cosigné' : ''}`}</T3>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <PastilleEtat etat={a.etat} />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <PastilleEtat etat={a.etat} />
+                    {raisonCourte(a) ? <T3>{raisonCourte(a)}</T3> : null}
+                  </View>
                   <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.acc }}>Fiche →</Text>
                 </View>
               </Pressable>

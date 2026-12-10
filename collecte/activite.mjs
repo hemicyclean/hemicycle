@@ -98,6 +98,8 @@ function natureDoc(type, sousType, formule, titreDossier) {
   return '';
 }
 
+const joursAvant = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+
 export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [], titresDossiers = new Map() } = {}) {
   const ids = new Set(deputes ?? []);
   const parDep = new Map();
@@ -111,6 +113,7 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
   const docVersDossier = new Map();
   const documents = [];
   const actesParDossier = new Map();
+  const infosDossiers = new Map();
   for (const p of fichiers(path.join(raw, 'dossiers'))) {
     const j = lire(p);
     // Fichiers « document » : lien officiel document → dossier (le plus fiable).
@@ -119,6 +122,8 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
     const uid = txt(d.uid);
     const titre = String(d.titreDossier?.titre ?? '');
     if (titre) titresDossiers.set(uid, titre.charAt(0).toUpperCase() + titre.slice(1));
+    // Auteur (premier député initiateur) et nature du texte, pour situer chaque amendement.
+    infosDossiers.set(uid, { auteur: arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).find((x) => /^PA/.test(x)) ?? '', nature: String(d.procedureParlementaire?.libelle ?? '') });
     const actes = [];
     const pile = [...arr(d.actesLegislatifs?.acteLegislatif)];
     while (pile.length) {
@@ -219,6 +224,11 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       // Inscrit à l'ordre du jour d'une séance passée, mais jamais discuté.
       const inscrit = (seancesInscrites.get(dossier) ?? []).filter((x) => x >= date && x < aujourdhui).pop();
       if (inscrit) return { etat: 'nonExamine', raison: 'non-atteint', date: inscrit };
+      // Un amendement de séance ne peut être déposé que pour un texte inscrit à l'ordre du jour.
+      // Commission terminée, aucune discussion en séance enregistrée depuis plus de deux semaines :
+      // le texte n'a pas été appelé (journée réservée achevée avant lui, ordre du jour modifié…).
+      const rapport = dans.some((a) => /COM-FOND-RAPPORT/.test(a.code)) || actes.some((a) => a.prefixe === lecture && /COM-FOND-RAPPORT/.test(a.code));
+      if (rapport && date < joursAvant(aujourdhui, 14)) return { etat: 'nonExamine', raison: 'jamais-discute', date };
       return { etat: 'depose', raison: 'non-programme' };
     }
     const fin = dans.find((a) => /COM-FOND-RAPPORT|COM-FOND-REUNION|DEBATS-SEANCE|DEBATS-DEC/.test(a.code) && a.date >= date);
@@ -294,6 +304,9 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
   const resume = {};
   const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length }; for (const k of ETATS) c[k] = x.filter((a) => a.etat === k).length; return c; };
   for (const [id, d] of parDep) {
+    const vusAm = new Map();
+    for (const a of d.amendements) { const k = `${a.role}|${a.dossier}|${a.ligne[COLONNES.indexOf('organeId')]}|${a.ligne[1]}`; const prec = vusAm.get(k); if (!prec || (/BTC/.test(a.ligne[0]) && !/BTC/.test(prec.ligne[0]))) vusAm.set(k, a); }
+    d.amendements = [...vusAm.values()];
     d.amendements.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.questions.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.documents.sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -319,10 +332,13 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       propositions: d.propositions,
     }));
     fs.writeFileSync(path.join(out, 'documents', `${id}.json`), JSON.stringify({ id, titres: Object.fromEntries([...new Set(d.documents.map((x) => x.dossier))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])), documents: d.documents }));
-    // Tous les amendements, sans limite : fichier séparé chargé à la demande.
+    // Tous les amendements, sans limite : fichier séparé chargé à la demande. Un même amendement
+    // publié deux fois (texte initial et texte de la commission) n'est gardé qu'une fois.
+    const dossiersAm = [...new Set(d.amendements.map((a) => a.dossier))].filter(Boolean);
     fs.writeFileSync(path.join(out, 'amendements', `${id}.json`), JSON.stringify({
       id, genereLe: new Date().toISOString(), colonnes: COLONNES,
-      titres: Object.fromEntries([...new Set(d.amendements.map((a) => a.dossier))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])),
+      titres: Object.fromEntries(dossiersAm.map((k) => [k, titresDossiers.get(k) ?? ''])),
+      textes: Object.fromEntries(dossiersAm.map((k) => [k, infosDossiers.get(k) ?? { auteur: '', nature: '' }])),
       auteur: d.amendements.filter((a) => a.role === 'A').map((a) => a.ligne),
       cosigne: d.amendements.filter((a) => a.role === 'C').map((a) => a.ligne),
     }));

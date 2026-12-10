@@ -44,7 +44,7 @@ interface Officiel {
 /** Fiche d'un amendement : objectif, auteur, texte visé, dispositif, exposé, sort expliqué, cheminement. */
 export default function FicheAmendement() {
   const c = useTheme();
-  const p = useLocalSearchParams<{ uid: string; etat?: string; raison?: string; date?: string; heure?: string; detail?: string; dossier?: string; titre?: string; organe?: string }>();
+  const p = useLocalSearchParams<{ uid: string; etat?: string; raison?: string; date?: string; heure?: string; detail?: string; dossier?: string; titre?: string; organe?: string; auteurTexte?: string }>();
   const { data } = useData();
   const [o, setO] = useState<Officiel | null>(null);
   const [erreur, setErreur] = useState(false);
@@ -131,6 +131,8 @@ export default function FicheAmendement() {
               <T1 style={{ fontSize: 16, color: c.acc }}>{`${titreTexte} →`}</T1>
             </Pressable>
           ) : <T1 style={{ fontSize: 15 }}>Texte de rattachement non identifié</T1>}
+          {(() => { const a = data.deputes.find((x) => x.id === p.auteurTexte); const g = a ? data.groupes.find((x) => x.id === a.groupe) : undefined;
+            return a ? <Pressable onPress={() => go(`/depute/${a.id}`)}><T3 color={c.acc}>{`Texte déposé par ${a.nom}${g ? ` (${g.nom})` : ''} →`}</T3></Pressable> : null; })()}
           {[
             ['Version amendée', nature.version],
             ['Endroit visé', o?.article ? articleLisible(o.article) : ''],
