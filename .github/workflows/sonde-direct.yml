@@ -8,15 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: États des amendements
+      - name: Actes des dossiers sans sort
         run: |
           mkdir -p sonde && cd sonde
-          curl -sfL -o am.zip https://data.assemblee-nationale.fr/static/openData/repository/17/loi/amendements_div_legis/Amendements.json.zip
-          unzip -q am.zip -d am; rm am.zip
-          node ../depot/collecte/outils/sonde-amendements.mjs am > etats.txt; head -60 etats.txt
-          ls am | head -3 > arbo.txt; find am -maxdepth 3 | head -20 >> arbo.txt
-          rm -rf am
-          for u in "https://www.assemblee-nationale.fr/dyn/opendata/AMANR5L17PO838901BTC2200P0D1N000043.json" "https://www.assemblee-nationale.fr/dyn/17/amendements/2200/AN/43"; do curl -sL -A 'Mozilla/5.0' -o "page-$(echo $u | md5sum | cut -c1-6).txt" -w "%{http_code} %{content_type} $u\n" "$u"; done > pages.txt; cat pages.txt
+          B=https://data.assemblee-nationale.fr/static/openData/repository/17
+          curl -sfL -o d.zip $B/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip && unzip -q d.zip -d dos && rm d.zip
+          curl -sfL -o am.zip $B/loi/amendements_div_legis/Amendements.json.zip && unzip -q am.zip -d am && rm am.zip
+          node ../depot/collecte/outils/sonde-dossiers.mjs dos am DLR5L17N54629 DLR5L17N52984 DLR5L17N50198 DLR5L17N52428 DLR5L17N50819 DLR5L17N54951 DLR5L17N52655 DLR5L16N47697 > actes.txt; head -c 3000 actes.txt
+          rm -rf dos am
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
