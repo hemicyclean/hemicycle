@@ -95,7 +95,9 @@ export default function FicheDepute() {
           <Indicateur valeur={s ? String(s.questionsEcrites) : '…'} libelle="Questions écrites" detail={s ? `${s.questionsEcritesRepondues} avec réponse du Gouvernement` : undefined} couleur="#7D3C98" onPress={() => ouvrir('vue=questions&type=QE')} />
           <Indicateur valeur={s ? String(s.qag) : '…'} libelle="Questions au Gouvernement" couleur="#C0392B" onPress={() => ouvrir('vue=questions&type=QG')} />
           <Indicateur valeur={s ? String(s.qosd) : '…'} libelle="Questions orales sans débat" couleur="#E67E22" onPress={() => ouvrir('vue=questions&type=QOSD')} />
-          <Indicateur valeur={s ? String(s.propositions) : '…'} libelle="Propositions de loi" detail="en premier signataire" couleur="#1E8449" onPress={() => ouvrir('vue=propositions')} />
+          <Indicateur valeur={s ? String(s.propositions) : '…'} libelle="Propositions de loi" detail="en premier signataire" couleur="#1E8449" onPress={() => ouvrir('vue=propositions&type=ppl')} />
+          <Indicateur valeur={s?.ppr != null ? String(s.ppr) : '…'} libelle="Propositions de résolution" detail="en premier signataire" couleur="#7D3C98" onPress={() => ouvrir('vue=propositions&type=ppr')} />
+          <Indicateur valeur={s?.rapports != null ? String(s.rapports) : '…'} libelle="Rapports et avis" detail={s?.rapports != null ? `dont ${s.rapportsBudget ?? 0} budgétaire${(s.rapportsBudget ?? 0) > 1 ? 's' : ''}` : undefined} couleur="#2E86C1" onPress={() => ouvrir(`vue=propositions&type=${s?.rapportsBudget ? 'budget' : 'rapports'}`)} />
         </View>
         {a && a.total ? (
           <Card style={{ padding: 14, gap: 8 }}>

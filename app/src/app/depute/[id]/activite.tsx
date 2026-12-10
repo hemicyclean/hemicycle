@@ -7,6 +7,7 @@ import { Empty, go } from '@/components/items';
 import { Card, Chip, Kicker, Pill, Row, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
 import { themeDe, TYPES_QUESTION, useActivite, useQuestions, type EtatAmdt, type Question } from '@/data/activite';
 import { ListeAmendements } from '@/components/ListeAmendements';
+import { ListeDocuments } from '@/components/ListeDocuments';
 import { normaliser, useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
@@ -36,7 +37,6 @@ export default function ActiviteDepute() {
 
   const questions = useMemo(() => (qs.donnees?.questions ?? []).filter((x) => (!type || x.type === type) && (!reponse || (reponse === 'oui' ? !!x.reponse : !x.reponse))
     && (!theme || themeDe(`${x.rubrique} ${x.analyse}`) === theme) && ok(`${x.rubrique} ${x.analyse} ${x.ministere} ${x.texte}`)), [qs.donnees, type, reponse, theme, q]);
-  const propositions = (act.donnees?.propositions ?? []).filter((x) => (!theme || themeDe(x.titre) === theme) && ok(x.titre));
 
   if (!d) return <Screen back><Empty>Député introuvable.</Empty></Screen>;
   const chargement = act.chargement || (vue === 'questions' && qs.chargement);
@@ -44,17 +44,17 @@ export default function ActiviteDepute() {
   const reset = () => setPage(1);
 
   return (
-    <Screen back entete={vue === 'amendements' ? undefined : <ChampRecherche value={q} onChange={(x) => { setQ(x); reset(); }} placeholder={vue === 'questions' ? 'Rechercher : sujet, ministère…' : 'Rechercher une proposition'} />}>
+    <Screen back entete={vue !== 'questions' ? undefined : <ChampRecherche value={q} onChange={(x) => { setQ(x); reset(); }} placeholder={vue === 'questions' ? 'Rechercher : sujet, ministère…' : 'Rechercher une proposition'} />}>
       <Row onPress={() => go(`/depute/${d.id}`)} label={d.nom}><Portrait d={d} size={40} /><T1>{d.nom}</T1></Row>
       <Title size={26}>Son activité</Title>
       <View style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: 13, padding: 3, gap: 3 }}>
-        {([['amendements', 'Amendements'], ['questions', 'Questions'], ['propositions', 'Propositions']] as const).map(([k, l]) => (
+        {([['amendements', 'Amendements'], ['questions', 'Questions'], ['propositions', 'Textes et rapports']] as const).map(([k, l]) => (
           <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: vue === k }} onPress={() => { setVue(k); reset(); }} style={{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: vue === k ? c.card : 'transparent' }}>
             <Text style={{ fontFamily: vue === k ? F.ui8 : F.ui7, fontSize: 14, color: vue === k ? c.ink : c.ink2 }}>{l}</Text>
           </Pressable>
         ))}
       </View>
-      {vue !== 'amendements' ? <Ligne>
+      {vue === 'questions' ? <Ligne>
         <Chip selected={!theme} onPress={() => { setTheme(null); reset(); }}>Tous les sujets</Chip>
         {(act.donnees?.themes ?? []).map((t) => <Chip key={t.theme} selected={theme === t.theme} onPress={() => { setTheme(theme === t.theme ? null : t.theme); reset(); }}>{t.nom}</Chip>)}
       </Ligne> : null}
@@ -92,26 +92,14 @@ export default function ActiviteDepute() {
           </Card>
         </Section>
       ) : (
-        <Section>
-          <Card>
-            {propositions.map((x, i) => {
-              const t = data.textes.find((y) => y.id === x.dossier);
-              return (
-                <Row key={x.dossier} last={i === propositions.length - 1} onPress={() => (t ? go(`/texte/${t.id}`) : WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/dossiers/${x.dossier}`))} label={x.titre}>
-                  <View style={{ flex: 1, gap: 3 }}><T3>{fr(x.date)}</T3><T1 style={{ fontSize: 15 }}>{x.titre}</T1></View>
-                </Row>
-              );
-            })}
-            {!propositions.length ? <Empty>Aucune proposition de loi en premier signataire.</Empty> : null}
-          </Card>
-        </Section>
+        <ListeDocuments id={d.id} initial={p.type} />
       )}
       {(vue === 'questions' ? questions.length : 0) > page * PAGE ? (
         <Pressable accessibilityRole="button" onPress={() => setPage(page + 1)} style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>Afficher plus</Text>
         </Pressable>
       ) : null}
-      <T3>Source : Assemblée nationale, open data des amendements et des questions (17e législature).</T3>
+      <T3>Source : Assemblée nationale, open data des amendements, des questions et des documents parlementaires (17e législature).</T3>
     </Screen>
   );
 }

@@ -85,7 +85,7 @@ export function titreCourt(objet: string, max = 140) {
   return coupe.slice(0, coupe.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
 }
 export type CompteAmdt = Record<EtatAmdt, number> & { total: number };
-export interface Stats { amendements: { auteur: CompteAmdt; cosigne: CompteAmdt }; questionsEcrites: number; questionsEcritesRepondues: number; qosd: number; qag: number; propositions: number }
+export interface Stats { amendements: { auteur: CompteAmdt; cosigne: CompteAmdt }; questionsEcrites: number; questionsEcritesRepondues: number; qosd: number; qag: number; propositions: number; ppr?: number; cosignees?: number; rapports?: number; rapportsBudget?: number }
 export interface Theme { theme: string; nom: string; n: number; amendements?: number; questions?: number; propositions?: number; score?: number }
 export interface Amendement { uid: string; numero: string; date: string; dossier: string; etat: EtatAmdt; article: string; seance: boolean; objet: string; role: 'A' | 'C' }
 export interface Question { uid: string; type: 'QE' | 'QOSD' | 'QG'; numero: string; date: string; rubrique: string; analyse: string; ministere: string; texte: string; reponse: string; dateReponse: string; retiree?: boolean; url: string }
@@ -94,6 +94,29 @@ export interface Activite { id: string; genereLe: string; stats: Stats; themes: 
 export const useActivite = (id: string | null) => useFichier<Activite>(id ? `activite/${id}.json` : null);
 export const useQuestions = (id: string | null) => useFichier<{ questions: Question[] }>(id ? `questions/${id}.json` : null);
 export const useResumeActivite = () => useFichier<{ genereLe: string; deputes: Record<string, Stats & { themes: Theme[] }> }>('activite-resume.json');
+
+/** Proposition de loi ou de résolution, rapport ou avis rattaché à un député. */
+export interface DocParl { uid: string; type: TypeDoc; nature: string; dossier: string; numero: string; date: string; titre: string; budget: boolean; role: string; partie: string; lien: string }
+export type TypeDoc = 'ppl' | 'ppr' | 'rapport' | 'rinf' | 'avis';
+export const useDocuments = (id: string | null) => useFichier<{ titres: Record<string, string>; documents: DocParl[] }>(id ? `documents/${id}.json` : null);
+export const TYPES_DOC: Record<TypeDoc, [string, string]> = {
+  ppl: ['Proposition de loi', 'Propositions de loi'],
+  ppr: ['Proposition de résolution', 'Propositions de résolution'],
+  rapport: ['Rapport', 'Rapports'],
+  rinf: ['Rapport d’information', 'Rapports d’information'],
+  avis: ['Avis', 'Avis'],
+};
+/** Explication courte de chaque nature de document, pour les non-initiés. */
+export const NATURES_DOC: Record<string, string> = {
+  'article 34-1': 'Résolution sans portée contraignante par laquelle l’Assemblée exprime une position (article 34-1 de la Constitution).',
+  'européenne': 'Résolution sur un projet d’acte de l’Union européenne, examinée par la commission des affaires européennes.',
+  "création d'une commission d'enquête": 'Demande de création d’une commission d’enquête pour contrôler un sujet précis pendant six mois au plus.',
+  'modification du Règlement': 'Modifie le règlement intérieur de l’Assemblée.',
+  'contrôle budgétaire': 'Rapport de la commission des finances qui contrôle l’usage de l’argent public.',
+  "mission d'information": 'Rapport d’une mission d’information chargée d’étudier un sujet et de proposer des pistes.',
+  "commission d'enquête": 'Rapport final d’une commission d’enquête.',
+  'application de la loi': 'Rapport sur la mise en application d’une loi votée.',
+};
 
 export const TYPES_QUESTION: Record<Question['type'], string> = { QE: 'Question écrite', QOSD: 'Question orale sans débat', QG: 'Question au Gouvernement' };
 /** Adresse officielle d'un amendement. */

@@ -85,22 +85,36 @@ function sortOfficiel(cy) {
   return null; // pas de sort officiel : à situer selon l'avancement de la lecture
 }
 
+const TYPES_DOC = { PION: 'ppl', PNRE: 'ppr', RAPP: 'rapport', RINF: 'rinf', AVIS: 'avis' };
+const lienDossier = (d) => (d ? `https://www.assemblee-nationale.fr/dyn/17/dossiers/${d}` : '');
+const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// Précision lisible : PPL constitutionnelle, PPR européenne, commission d'enquête, rapport d'enquête…
+function natureDoc(type, sousType, formule, titreDossier) {
+  const s = `${sousType} ${formule}`;
+  if (type === 'ppl') return /constitutionnelle/i.test(s) ? 'constitutionnelle' : /organique/i.test(s) ? 'organique' : '';
+  if (type === 'ppr') return /34-1/.test(s) ? 'article 34-1' : /europ/i.test(s) ? 'européenne' : /commission d'enqu[êe]te/i.test(s) ? "création d'une commission d'enquête" : /r[èe]glement/i.test(s) ? 'modification du Règlement' : /haute cour|mise en accusation/i.test(s) ? 'mise en accusation' : '';
+  if (type === 'rapport') return /enqu[êe]te/i.test(s) ? "commission d'enquête" : /151-5/.test(s) ? 'application de la loi' : /p[ée]tition/i.test(s) ? 'pétition' : /office/i.test(s) ? 'office parlementaire' : '';
+  if (type === 'rinf') return /budg/i.test(s) ? 'contrôle budgétaire' : /mission/i.test(s) ? "mission d'information" : /union europ|europ/i.test(s) ? 'affaires européennes' : /application des lois|145-7/i.test(s) ? 'application des lois' : /OPECST/i.test(s) ? 'OPECST' : '';
+  return '';
+}
+
 export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [], titresDossiers = new Map() } = {}) {
   const ids = new Set(deputes ?? []);
   const parDep = new Map();
   const dep = (id) => {
-    if (!parDep.has(id)) parDep.set(id, { amendements: [], questions: [], propositions: [], themes: new Map() });
+    if (!parDep.has(id)) parDep.set(id, { amendements: [], questions: [], propositions: [], documents: [], themes: new Map() });
     return parDep.get(id);
   };
   const noteTheme = (d, theme, type) => { if (!theme) return; const t = d.themes.get(theme) ?? { n: 0, amendements: 0, questions: 0, propositions: 0 }; t.n++; t[type]++; d.themes.set(theme, t); };
 
   // Dossiers : titres, actes datés (pour situer chaque lecture), documents et propositions de loi.
   const docVersDossier = new Map();
+  const documents = [];
   const actesParDossier = new Map();
   for (const p of fichiers(path.join(raw, 'dossiers'))) {
     const j = lire(p);
     // Fichiers « document » : lien officiel document → dossier (le plus fiable).
-    if (j?.document) { const doc = j.document; const dr = txt(doc.dossierRef); if (dr) docVersDossier.set(txt(doc.uid), dr); continue; }
+    if (j?.document) { const doc = j.document; const dr = txt(doc.dossierRef); if (dr) docVersDossier.set(txt(doc.uid), dr); documents.push(doc); continue; }
     const d = j?.dossierParlementaire; if (!d) continue;
     const uid = txt(d.uid);
     const titre = String(d.titreDossier?.titre ?? '');
@@ -115,15 +129,44 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       pile.push(...arr(a?.actesLegislatifs?.acteLegislatif));
     }
     actesParDossier.set(uid, actes.sort((x, y) => (x.date < y.date ? -1 : 1)));
-    const proc = String(d.procedureParlementaire?.libelle ?? '');
-    if (!/proposition de loi/i.test(proc) && !/^proposition de loi/i.test(titre)) continue;
-    const auteurs = arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).filter(Boolean);
-    const date = String(JSON.stringify(d.actesLegislatifs ?? {}).match(/"dateActe":"(\d{4}-\d{2}-\d{2})/)?.[1] ?? '');
-    for (const a of auteurs.slice(0, 1)) {
-      if (ids.size && !ids.has(a)) continue;
-      const x = dep(a);
-      x.propositions.push({ dossier: uid, titre, date });
-      noteTheme(x, themeDe(titre), 'propositions');
+  }
+
+  // Propositions de loi et de résolution (auteur ou cosignataire) et rapports (rapporteur),
+  // tirés des documents parlementaires. Les rapports budgétaires sont découpés en tomes et
+  // annexes : on retient la partie la plus large dont le député est l'auteur.
+  for (const doc of documents) {
+    const type = TYPES_DOC[txt(doc.classification?.type?.code)]; if (!type) continue;
+    if ((type === 'ppl' || type === 'ppr') && txt(doc.classification?.famille?.depot?.code) !== 'INITDEP') continue;
+    const dossier = txt(doc.dossierRef);
+    const titreDossier = titresDossiers.get(dossier) ?? '';
+    const sousType = txt(doc.classification?.sousType?.libelle);
+    const formule = txt(doc.notice?.formule);
+    const base = {
+      uid: txt(doc.uid), type, nature: natureDoc(type, sousType, formule, titreDossier), dossier,
+      numero: txt(doc.notice?.numNotice), date: txt(doc.cycleDeVie?.chrono?.dateDepot).slice(0, 10),
+      titre: majuscule(txt(doc.titres?.titrePrincipalCourt) || txt(doc.titres?.titrePrincipal)),
+      budget: /loi de finances|financement de la s[ée]curit[ée] sociale|r[ée]sultats de la gestion|contr[ôo]le budg[ée]taire|approbation des comptes/i.test(`${formule} ${sousType} ${titreDossier} ${txt(doc.titres?.titrePrincipal)}`),
+    };
+    const vus = new Set();
+    const parcourir = (n, chemin) => {
+      const auteurs = arr(n.auteurs?.auteur).map((a) => a.acteur).filter(Boolean);
+      const enfants = arr(n.divisions?.division);
+      for (const a of auteurs) {
+        const id = txt(a.acteurRef); if (!id || vus.has(id) || (ids.size && !ids.has(id))) continue;
+        const partout = !enfants.length || enfants.every((e) => arr(e.auteurs?.auteur).some((x) => txt(x.acteur?.acteurRef) === id));
+        if (!partout) continue;
+        vus.add(id);
+        const role = type === 'ppl' || type === 'ppr' ? 'auteur' : txt(a.qualite) || 'rapporteur';
+        const uid = txt(n.uid) || base.uid;
+        dep(id).documents.push({ ...base, uid, role, partie: chemin.join(' · '), lien: enfants.length ? lienDossier(dossier) : `https://www.assemblee-nationale.fr/dyn/docs/${uid}.raw` });
+        noteTheme(dep(id), themeDe(`${base.titre} ${titreDossier} ${chemin.join(' ')}`), 'propositions');
+      }
+      for (const e of enfants) parcourir(e, [...chemin, [txt(e.denominationStructurelle), txt(e.titres?.titrePrincipalCourt)].filter(Boolean).join(' : ')]);
+    };
+    parcourir(doc, []);
+    if (type === 'ppl' || type === 'ppr') for (const c of arr(doc.coSignataires?.coSignataire)) {
+      const id = txt(c.acteur?.acteurRef); if (!id || vus.has(id) || (ids.size && !ids.has(id)) || !nul(c.dateRetraitCosignature) && txt(c.dateRetraitCosignature)) continue;
+      vus.add(id); dep(id).documents.push({ ...base, role: 'cosignataire', partie: '', lien: `https://www.assemblee-nationale.fr/dyn/docs/${base.uid}.raw` });
     }
   }
 
@@ -242,12 +285,15 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
   // Écriture : un fichier par député, plus un résumé chiffré pour toutes les fiches.
   fs.mkdirSync(path.join(out, 'activite'), { recursive: true });
   fs.mkdirSync(path.join(out, 'amendements'), { recursive: true });
+  fs.mkdirSync(path.join(out, 'documents'), { recursive: true });
   const resume = {};
   const compte = (l, role) => { const x = l.filter((a) => !role || a.role === role); const c = { total: x.length }; for (const k of ETATS) c[k] = x.filter((a) => a.etat === k).length; return c; };
   for (const [id, d] of parDep) {
     d.amendements.sort((a, b) => (a.date < b.date ? 1 : -1));
     d.questions.sort((a, b) => (a.date < b.date ? 1 : -1));
-    d.propositions.sort((a, b) => (a.date < b.date ? 1 : -1));
+    d.documents.sort((a, b) => (a.date < b.date ? 1 : -1));
+    const prem = (t) => d.documents.filter((x) => x.type === t && x.role === 'auteur');
+    d.propositions = prem('ppl').map((x) => ({ dossier: x.dossier, titre: x.titre, date: x.date }));
     // Poids : une question ou une proposition de loi compte davantage qu'un amendement isolé.
     const themes = [...d.themes].map(([theme, v]) => ({ theme, nom: THEMES.find((t) => t[0] === theme)[1], ...v, score: v.questions * 3 + v.propositions * 5 + v.amendements }))
       .sort((a, b) => b.score - a.score);
@@ -257,12 +303,17 @@ export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [],
       questionsEcrites: qe.length, questionsEcritesRepondues: qe.filter((q) => q.reponse).length,
       qosd: d.questions.filter((q) => q.type === 'QOSD').length, qag: d.questions.filter((q) => q.type === 'QG').length,
       propositions: d.propositions.length,
+      ppr: prem('ppr').length,
+      cosignees: d.documents.filter((x) => x.role === 'cosignataire').length,
+      rapports: d.documents.filter((x) => /rapport|rinf|avis/.test(x.type)).length,
+      rapportsBudget: d.documents.filter((x) => /rapport|rinf|avis/.test(x.type) && x.budget).length,
     };
     resume[id] = { ...stats, themes: themes.slice(0, 6).map((t) => ({ theme: t.theme, nom: t.nom, n: t.n, score: t.score })) };
     fs.writeFileSync(path.join(out, 'activite', `${id}.json`), JSON.stringify({
       id, genereLe: new Date().toISOString(), stats, themes,
       propositions: d.propositions,
     }));
+    fs.writeFileSync(path.join(out, 'documents', `${id}.json`), JSON.stringify({ id, titres: Object.fromEntries([...new Set(d.documents.map((x) => x.dossier))].filter(Boolean).map((k) => [k, titresDossiers.get(k) ?? ''])), documents: d.documents }));
     // Tous les amendements, sans limite : fichier séparé chargé à la demande.
     fs.writeFileSync(path.join(out, 'amendements', `${id}.json`), JSON.stringify({
       id, genereLe: new Date().toISOString(), colonnes: COLONNES,
