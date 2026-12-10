@@ -37,6 +37,14 @@ w('dossiers/json/niche.json', { export: { dossiersLegislatifs: { dossier: [3, 4]
   actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }] } } })) } } });
 w('agenda/json/reunion/RU3.json', { reunion: { uid: 'RU3', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-10T09:00:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' },
   ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion de la proposition de loi 3', dossiersLegislatifsRefs: { dossierRef: 'DLR3' } }, { objet: 'Discussion de la proposition de loi 4', dossiersLegislatifsRefs: { dossierRef: 'DLR4' } }] } } } });
+// Journée passée : un texte adopté, un texte jamais appelé.
+w('dossiers/json/jour.json', { export: { dossiersLegislatifs: { dossier: [
+  { dossierParlementaire: { uid: 'DLR5', titreDossier: { titre: 'texte adopté ce jour-là' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, actesLegislatifs: { acteLegislatif: { codeActe: 'AN1', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS', actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEBATS-SEANCE', dateActe: '2026-12-03T00:00:00+01:00' }, { codeActe: 'AN1-DEBATS-DEC', dateActe: '2026-12-03T00:00:00+01:00', statutConclusion: { libelle: 'adoptée' } }] } }] } } } } },
+  { dossierParlementaire: { uid: 'DLR6', titreDossier: { titre: 'texte jamais appelé' }, procedureParlementaire: { libelle: 'Proposition de loi ordinaire' }, actesLegislatifs: { acteLegislatif: [{ codeActe: 'AN1-DEPOT', dateActe: '2026-11-01T00:00:00+01:00' }] } } },
+] } } });
+w('agenda/json/reunion/RU4.json', { reunion: { uid: 'RU4', '@xsi:type': 'seance_type', timeStampDebut: '2026-12-03T09:00:00.000+01:00', organeReuniRef: 'PO1', cycleDeVie: { etat: 'Confirmé' },
+  ODJ: { pointsODJ: { pointODJ: [{ objet: 'Discussion 5', dossiersLegislatifsRefs: { dossierRef: 'DLR5' } }, { objet: 'Discussion 6', dossiersLegislatifsRefs: { dossierRef: 'DLR6' } }] } } } });
+fs.writeFileSync(path.join(dir, 'scrutins-direct.html'), `<div data-id="VTANR5L17V10396 / Bloc de style 'scrutin'"><p>Scrutin public n°10396 sur l&#039;ensemble de la proposition de loi relative à l&#039;encadrement des loyers (première lecture).</p><p>Première séance du mercredi 9 décembre 2026</p><p>Pour l'adoption : 56</p><p>Contre : 40</p><p>Abstention : 3</p><p>L&#039;Assemblée nationale a adopté</p></div>`);
 // Scrutin
 w('scrutins/json/VTA1.json', { scrutin: { uid: 'VTA1', numero: '12', dateScrutin: '2026-12-09', titre: "l'amendement n° 452 à l'article 3", sort: { code: 'adopté' }, objet: { libelle: 'amendement' },
   syntheseVote: { decompte: { pour: '148', contre: '121', abstentions: '9' } }, ventilationVotes: { organe: { groupes: { groupe: { organeRef: 'PO2', vote: { positionMajoritaire: 'pour', decompteNominatif: { pours: { votant: { acteurRef: 'PA1' } }, contres: null } } } } } } } });
@@ -53,11 +61,19 @@ assert.equal(d.deputes[0].nom, 'Anne Exemple');
 assert.equal(d.deputes[0].circonscription, 'Gironde, 3e circ.');
 assert.deepEqual(d.deputes[0].collaborateurs, ['Paul Aide']);
 assert.equal(d.deputes[0].groupe, 'PO2');
+const j3 = d.journees.find((j) => j.date === '2026-12-03');
+assert.deepEqual(j3.textes.map((t) => [t.id, t.resultat?.statut]), [['DLR5', 'adopte'], ['DLR6', 'nonExamine']], 'résultat des textes d\'une journée passée');
+assert.equal(j3.textes[0].lecture, 'première lecture');
+assert.deepEqual(d.scrutinsDirect.map((x) => [x.numero, x.date, x.resultat, x.pour, x.contre, x.abstention]), [[10396, '2026-12-09', 'Adopté', 56, 40, 3]]);
+const j9 = d.journees.find((j) => j.date === '2026-12-09');
+assert.equal(j9.textes.find((t) => t.id === 'DLR1').resultat.scrutin, 10396, 'scrutin sur l\'ensemble publié en direct');
+assert.equal(d.organes.PO3.type, 'permanente');
 const niche = d.agenda.find((e) => e.uid === 'RU3');
 assert.equal(niche.reserveA, 'Groupe Exemple', 'journée réservée déduite des auteurs des textes');
 assert.deepEqual(niche.textesJour.map((x) => x.id).sort(), ['DLR3', 'DLR4']);
 assert.equal(d.agenda.find((e) => e.uid === 'RU1').reserveA, undefined, 'séance ordinaire non marquée');
 d.textes = d.textes.filter((x) => x.id === 'DLR1' || x.id === 'DLR2');
+d.scrutins = d.scrutins.filter((x) => x.id === 'VTA1');
 assert.equal(d.textes.length, 2);
 const t2 = d.textes.find((x) => x.id === 'DLR2');
 assert.equal(t2.etape, 0, 'une séance programmée dans le futur ne fait pas avancer le texte');
@@ -69,7 +85,7 @@ assert.equal(d.textes[0].statut, 'En séance');
 assert.equal(d.textes[0].commission, 'PO3');
 assert.deepEqual(d.textes[0].dates, ['14 oct.', '20 nov.', '8 déc.']);
 assert.deepEqual(d.textes[0].positions.PO2[0], 'Pour');
-d.agenda = d.agenda.filter((e) => e.uid !== 'RU3');
+d.agenda = d.agenda.filter((e) => e.uid !== 'RU3' && e.uid !== 'RU4');
 assert.equal(d.agenda.length, 2, 'la réunion annulée est conservée');
 assert.equal(d.agenda.filter((e) => e.etat === 'annulee').length, 1, 'et signalée comme annulée');
 assert.ok(d.agenda.find((e) => e.etat !== 'annulee').genres.includes('seance'), 'catégorie séance');
@@ -107,7 +123,7 @@ assert.equal(d.organes.PO3.couleur, '#1B4F72', 'couleur fixe de la commission de
 assert.equal(d.organes.PO3.court, 'Lois');
 assert.equal(d.documents.DOC1, 'DLR1', 'document relié à son dossier');
 assert.ok(d.textes.find((x) => x.id === 'DLR1').derniereEtape.date === '2026-12-08');
-assert.ok(!d.fil.some((f) => f.type === 'seance'), 'une séance pas encore commencée n’est pas un flash');
+assert.ok(!d.fil.some((f) => f.type === 'seance' && f.date === '2026-12-09'), 'une séance pas encore commencée n’est pas un flash');
 assert.equal(d.deputes[0].votes, 'P', 'vote nominatif aligné sur les scrutins');
 assert.equal(d.deputes[0].contacts.mail, 'anne.exemple@assemblee-nationale.fr');
 assert.equal(d.deputes[0].contacts.x, 'anneexemple');

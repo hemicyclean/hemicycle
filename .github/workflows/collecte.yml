@@ -51,6 +51,7 @@ jobs:
           for p in 1 2 3; do curl -fsSL --retry 2 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/videos/seance-$p.html "https://videos.assemblee-nationale.fr/seance-publique.p$p" || true; done
           for p in 1 2 3 4 5 6; do curl -fsSL --retry 2 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/videos/commissions-$p.html "https://videos.assemblee-nationale.fr/commissions.p$p" || true; done
           ls -la raw/videos
+          curl -fsSL --retry 2 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/scrutins-direct.html https://www.assemblee-nationale.fr/dyn/17/scrutins || true
 
       - name: Récupérer les décryptages déjà générés
         # Les explications produites par l'IA sont conservées d'une collecte à l'autre.

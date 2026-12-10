@@ -67,11 +67,13 @@ const gp = [...organes.values()].filter((o) => o.codeType === 'GP' && actif(o));
 const groupes = gp.map((o, i) => ({ id: txt(o.uid), nom: o.libelle || o.libelleAbrege, abrege: o.libelleAbrev || o.libelleAbrege || '', couleur: /^#?[0-9a-f]{6}$/i.test(o.couleurAssociee ?? '') ? '#' + String(o.couleurAssociee).replace('#', '') : PALETTE[i % PALETTE.length] }));
 const assemblee = [...organes.values()].find((o) => o.codeType === 'ASSEMBLEE' && actif(o));
 const comper = [...organes.values()].filter((o) => o.codeType === 'COMPER' && actif(o));
-const organesSortie = { seance: { nom: 'Hémicycle · séance publique', couleur: '#C0392B' } };
+const organesSortie = { seance: { nom: 'Hémicycle · séance publique', couleur: '#C0392B', type: 'seance' } };
+// Nature de chaque organe, pour distinguer partout séance, commissions, CMP, enquêtes, groupes d'amitié…
+const TYPE_ORGANE = { COMPER: 'permanente', COMNL: 'speciale', CMP: 'cmp', CNPE: 'enquete', CNPS: 'enquete', GA: 'amitie', GE: 'etudes', DELEG: 'delegation', DELEGBUREAU: 'delegation', MISINFO: 'mission', OFFPAR: 'office', CONFPT: 'conference' };
 // Une couleur fixe par commission permanente, reconnaissable partout dans l'appli.
 const COULEUR_COMMISSION = [[/culturelles/i, '#7D3C98'], [/économiques/i, '#B7950B'], [/étrangères/i, '#16A085'], [/sociales/i, '#E67E22'], [/défense/i, '#5D6D7E'], [/développement durable/i, '#2E8B57'], [/finances/i, '#2E86C1'], [/lois/i, '#1B4F72']];
 const ABREGE_COMMISSION = [[/culturelles/i, 'Culture et éducation'], [/économiques/i, 'Affaires économiques'], [/étrangères/i, 'Affaires étrangères'], [/sociales/i, 'Affaires sociales'], [/défense/i, 'Défense'], [/développement durable/i, 'Développement durable'], [/finances/i, 'Finances'], [/lois/i, 'Lois']];
-comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, court: (ABREGE_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, o.libelleAbrege])[1], couleur: (COULEUR_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, PALETTE[(i + 1) % PALETTE.length]])[1] }; });
+comper.forEach((o, i) => { organesSortie[txt(o.uid)] = { nom: o.libelle, court: (ABREGE_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, o.libelleAbrege])[1], couleur: (COULEUR_COMMISSION.find(([re]) => re.test(o.libelle)) ?? [, PALETTE[(i + 1) % PALETTE.length]])[1], type: 'permanente' }; });
 const nomOrgane = (uid) => organesSortie[uid]?.nom ?? organes.get(uid)?.libelle ?? null;
 const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', laquo: '«', raquo: '»' };
 const decoder = (x) => x.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENTITES[n.toLowerCase()] ?? m);
@@ -156,6 +158,7 @@ const titres = new Map(); // titre de tous les dossiers, pour l'historique des s
 // Porteurs de chaque texte à l'Assemblée (auteurs députés, rapporteurs) : sert à repérer
 // les journées réservées à un groupe quand l'ordre du jour officiel ne le précise pas.
 const porteurs = new Map();
+const actesParDossier = new Map();
 for (const d of stock.dossierParlementaire) {
   const uid = txt(d.uid);
   if (!uid) continue;
@@ -169,6 +172,7 @@ for (const d of stock.dossierParlementaire) {
   if (!/loi/i.test(procedure)) continue; // on garde les projets et propositions de loi
   titres.set(uid, majuscule(d.titreDossier?.titre ?? ''));
   const liste = actes(d.actesLegislatifs?.acteLegislatif).filter((a) => a.date);
+  actesParDossier.set(uid, liste);
   for (const a of liste) for (const v of a.votes) voteVersDossier.set(v, uid);
   // Les actes datés dans le futur (séance programmée) ne font pas avancer le texte.
   const derniers = liste.filter((a) => etapeDe(a.code) >= 0 && a.date <= TODAY).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -202,7 +206,7 @@ for (const d of stock.dossierParlementaire) {
 }
 dossiers.sort((a, b) => (a.derniereActivite < b.derniereActivite ? 1 : -1));
 const textes = dossiers.slice(0, 150);
-for (const t of textes) if (t.commission && !organesSortie[t.commission]) { const o = organes.get(t.commission); if (o?.libelle) organesSortie[t.commission] = { nom: o.libelle, couleur: '#5D6D7E' }; else t.commission = ''; }
+for (const t of textes) if (t.commission && !organesSortie[t.commission]) { const o = organes.get(t.commission); if (o?.libelle) organesSortie[t.commission] = { nom: o.libelle, couleur: '#5D6D7E', type: TYPE_ORGANE[o.codeType] ?? 'autre' }; else t.commission = ''; }
 const idsTextes = new Set(textes.map((t) => t.id));
 const documents = {};
 for (const doc of stock.document) {
@@ -226,8 +230,8 @@ for (const r of reunionsBrutes) {
   if (!estSeance && !organesSortie[organe]) {
     const o = organes.get(orgUid);
     organesSortie[organe] = o?.codeType === 'CMP'
-      ? { nom: o.libelle ?? 'Commission mixte paritaire', court: 'CMP', couleur: '#14213D' }
-      : { nom: o?.libelle ?? 'Autre réunion', couleur: '#5D6D7E' };
+      ? { nom: o.libelle ?? 'Commission mixte paritaire', court: 'CMP', couleur: '#14213D', type: 'cmp' }
+      : { nom: o?.libelle ?? 'Autre réunion', couleur: '#5D6D7E', type: TYPE_ORGANE[o?.codeType] ?? (/enqu[êe]te/i.test(o?.libelle ?? '') ? 'enquete' : /amiti[ée]/i.test(o?.libelle ?? '') ? 'amitie' : 'autre') };
   }
   const points = arr(r.ODJ?.pointsODJ?.pointODJ);
   const resume = arr(r.ODJ?.resumeODJ?.item).map(txt).filter(Boolean);
@@ -265,7 +269,6 @@ agenda.forEach((e, i) => (e.id = i));
     const nom = groupes.find((x) => x.id === g)?.nom; if (!nom) continue;
     for (const e of seances) { e.reserveA = nom; e.reserveDeduite = true; e.textesJour = refs.map((r) => ({ id: r, titre: titres.get(r) ?? "" })); }
   }
-  for (const e of agenda) delete e._refs;
 }
 // Catégories pour les filtres de l'agenda.
 for (const e of agenda) {
@@ -396,12 +399,82 @@ for (const t of textes) delete t.evenements;
 const maintenant = heureParis(NOW);
 const OUTDIR = path.dirname(OUT);
 fs.mkdirSync(OUTDIR, { recursive: true });
+/* ---------- Scrutins publiés en direct (page des scrutins de l'Assemblée) ---------- */
+// L'open data des scrutins n'est publié qu'avec retard ; la page officielle les affiche dans la minute.
+const scrutinsDirect = [];
+{
+  const f = path.join(RAW, 'scrutins-direct.html');
+  const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  if (fs.existsSync(f)) {
+    const html = fs.readFileSync(f, 'utf8');
+    const vus = new Set();
+    for (const bloc of html.split(/data-id="VTANR5L17V/).slice(1)) {
+      const numero = Number(bloc.match(/^(\d+)/)?.[1]); if (!numero || vus.has(numero)) continue; vus.add(numero);
+      const t = decoder(bloc.slice(0, 6000).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+      const m = t.match(/n°\s*\d+ sur (.+?) (?:Première|Deuxième|Troisième|Quatrième|Unique )?s[ée]ance du \S+ (\d{1,2})(?:er)? (\S+) (\d{4})/i);
+      const mois = m ? MOIS_LONG.indexOf(m[3].toLowerCase()) : -1;
+      if (!m || mois < 0) continue;
+      const nb = (re) => Number(t.match(re)?.[1] ?? 0);
+      scrutinsDirect.push({ numero, objet: majuscule(m[1].trim()), date: `${m[4]}-${String(mois + 1).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`,
+        resultat: /n.a pas adopt/i.test(t) ? 'Rejeté' : /a adopt/i.test(t) ? 'Adopté' : '', pour: nb(/Pour l.adoption\s*:\s*(\d+)/i), contre: nb(/Contre\s*:\s*(\d+)/i), abstention: nb(/Abstentions?\s*:\s*(\d+)/i) });
+    }
+  }
+}
+
+/* ---------- Journées de séance : textes inscrits et résultat de chacun ---------- */
+// Résultat officiel quand il est publié (décision de la lecture, motion de rejet, scrutin sur l'ensemble) ;
+// pour un jour passé sans décision : examen interrompu, reporté ou non examiné faute de temps.
+const journees = [];
+{
+  const LECTURES = { AN1: 'première lecture', AN2: 'deuxième lecture', AN3: 'troisième lecture', ANNLEC: 'nouvelle lecture', ANLDEF: 'lecture définitive', CMP: 'texte de la CMP', ANLUNI: 'lecture unique' };
+  const ensembles = [
+    ...stock.scrutin.map((x) => ({ numero: Number(x.numero), date: String(x.dateScrutin ?? '').slice(0, 10), objet: String(x.titre ?? x.objet?.libelle ?? ''), resultat: x.sort?.code === 'adopté' ? 'Adopté' : 'Rejeté', pour: Number(x.syntheseVote?.decompte?.pour ?? 0), contre: Number(x.syntheseVote?.decompte?.contre ?? 0), abstention: Number(x.syntheseVote?.decompte?.abstentions ?? 0) })),
+    ...scrutinsDirect,
+  ].filter((x) => /^l.ensemble/i.test(x.objet.trim()));
+  const seancesParJour = new Map();
+  for (const e of agenda) if (e.organe === 'seance' && e.etat !== 'annulee' && e.date >= addDays(TODAY, -10) && e.date <= addDays(TODAY, 14)) { const l = seancesParJour.get(e.date) ?? []; l.push(e); seancesParJour.set(e.date, l); }
+  for (const [jour, seances] of [...seancesParJour].sort()) {
+    seances.sort((a, b) => a.heure.padStart(5, '0').localeCompare(b.heure.padStart(5, '0')));
+    const refs = [...new Set(seances.flatMap((e) => e._refs ?? []))].filter((r) => titres.has(r));
+    const textesJ = refs.map((id) => {
+      const titre = titres.get(id); const liste = actesParDossier.get(id) ?? [];
+      const proc = porteurs.get(id);
+      const duJour = liste.filter((a) => a.date === jour);
+      const lectureDe = (code) => { const k = Object.keys(LECTURES).find((x) => code.startsWith(x + '-')) ?? (code.startsWith('CMP') ? 'CMP' : ''); return LECTURES[k] ?? ''; };
+      const seanceAct = duJour.find((a) => /^AN.*-DEBATS-SEANCE$|^CMP-DEBATS-AN/.test(a.code));
+      const lecture = lectureDe((seanceAct ?? duJour[0] ?? liste.filter((a) => /^AN|^CMP/.test(a.code)).pop() ?? { code: '' }).code);
+      const origineSenat = liste.some((a) => /^SN1/.test(a.code)) && (liste.find((a) => /^(AN|SN)1/.test(a.code))?.code ?? '').startsWith('SN');
+      const base = { id, titre, projet: !!proc?.projet, lecture, origineSenat };
+      if (jour > TODAY) return base;
+      const dec = duJour.find((a) => /^AN.*-DEBATS-DEC$|^CMP-DEBATS-AN-DEC$/.test(a.code));
+      const motion = duJour.find((a) => /MOTION/.test(a.code) && /adopt/i.test(a.statut));
+      const tc = normT(titre);
+      const sc = tc.length > 15 ? ensembles.find((x) => x.date === jour && normT(x.objet).includes(tc)) : undefined;
+      const vote = sc ? { scrutin: sc.numero, decompte: [sc.pour, sc.contre, sc.abstention] } : {};
+      const definitif = (st) => /d[ée]finitiv|sans modification|conforme/i.test(st) || lecture === 'lecture définitive' || liste.some((a) => a.date >= jour && /^PROM|^CC-/.test(a.code));
+      if (motion) return { ...base, resultat: { statut: 'rejete', date: jour, detail: 'motion-rejet', libelle: motion.libelle || 'Motion de rejet préalable adoptée' } };
+      if (dec && /rejet/i.test(dec.statut)) return { ...base, resultat: { statut: 'rejete', date: jour, detail: 'vote', ...vote } };
+      if (dec && /adopt/i.test(dec.statut)) return { ...base, resultat: { statut: 'adopte', date: jour, detail: /consid[ée]r/i.test(dec.statut) ? '49-3' : 'vote', definitif: definitif(dec.statut), ...vote } };
+      if (sc) return { ...base, resultat: { statut: sc.resultat === 'Adopté' ? 'adopte' : 'rejete', date: jour, detail: 'scrutin', definitif: sc.resultat === 'Adopté' && definitif(''), ...vote } };
+      if (jour === TODAY) return base;
+      const report = agenda.find((e) => e.organe === 'seance' && e.date > jour && e.etat !== 'annulee' && (e._refs ?? []).includes(id));
+      if (seanceAct) return { ...base, resultat: { statut: report ? 'reporte' : 'interrompu', date: jour, suite: report?.date } };
+      if (report) return { ...base, resultat: { statut: 'reporte', date: jour, suite: report.date } };
+      return { ...base, resultat: { statut: 'nonExamine', date: jour } };
+    });
+    const r = seances.find((e) => e.reserveA);
+    journees.push({ date: jour, reserveA: r?.reserveA, reserveDeduite: r?.reserveDeduite, seances: seances.map((e) => ({ uid: e.uid, heure: e.heure })), textes: textesJ });
+  }
+}
+
+for (const e of agenda) delete e._refs;
+
 const historique = construireHistorique(stock.scrutin, { deputes, voteVersDossier, titres, outDir: OUTDIR });
 const calendriers = ecrireCalendriers(agenda, organesSortie, OUTDIR);
 const sortie = {
   aujourdhui: TODAY, maintenant, demo: false, genereLe: NOW.toISOString(),
   historique, calendriers, videosDisponibles,
-  groupes, deputes, textes, agenda, scrutins, fil: fil.slice(0, 60), filCommissions: filCommissions.slice(0, 60), documents, decryptages: [], organes: organesSortie,
+  groupes, deputes, textes, agenda, scrutins, scrutinsDirect: scrutinsDirect.filter((x) => x.date >= addDays(TODAY, -3)), journees, fil: fil.slice(0, 60), filCommissions: filCommissions.slice(0, 60), documents, decryptages: [], organes: organesSortie,
   sources: Object.fromEntries([['fil', 'agenda et scrutins'], ['agenda', 'agenda des réunions'], ['textes', 'dossiers législatifs'], ['votes', 'scrutins publics'], ['deputes', 'députés et organes']].map(([k, jeu]) => [k, { jeu, actualise: maintenant }])),
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
