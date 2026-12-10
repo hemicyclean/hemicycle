@@ -8,14 +8,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Examens et scrutins du jour
+      - name: Détail d'un scrutin du jour
         run: |
           mkdir -p sonde && cd sonde
-          A=https://eliasse.assemblee-nationale.fr/api-eliasse
-          curl -s "$A/examens" -o examens2.json
-          node -e 'const e=require("./examens2.json"); for (const x of e.filter(x=>x.organeRef==="PO838901")) console.log(x.statut, "|", x.texte.bibard, x.texte.libelle.slice(0,70), "|", Object.keys(x).join(","))'
-          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins -o scr.html
-          node -e 'const s=require("fs").readFileSync("scr.html","utf8"); const i=s.indexOf("scrutins/10396"); console.log(s.slice(i-1500,i+3500).replace(/\s+/g," "))'
+          curl -sL -A 'Mozilla/5.0' https://www.assemblee-nationale.fr/dyn/17/scrutins/10395 -o s.html; wc -c s.html
+          node -e 'const s=require("fs").readFileSync("s.html","utf8"); const t=s.replace(/<script[\s\S]*?<\/script>/g,"").replace(/<[^>]+>/g," ").replace(/\s+/g," "); const i=t.search(/Groupe|groupe/); console.log(t.slice(i-200,i+3500))'
+          grep -o 'data-[a-z-]*="[^"]*"' s.html | sort | uniq -c | sort -rn | head -20
+          grep -o 'scrutins/10395/[a-z0-9/._-]*' s.html | sort -u | head
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
