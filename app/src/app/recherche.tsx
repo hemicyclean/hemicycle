@@ -312,7 +312,7 @@ function CarteCommission({ id }: { id: string }) {
 
 /* ---------- Recherche documentaire ---------- */
 const CIBLES: [Filtres['cible'], string, keyof Resultats['total'] | null][] = [['textes', 'Textes', 'textes'], ['scrutins', 'Votes', 'scrutins'], ['questions', 'Questions', 'questions'], ['amendements', 'Amendements', 'amendements']];
-const STATUTS: [Filtres['statut'], string][] = [['tous', 'Tous'], ['promulgue', 'Devenus lois'], ['adopte', 'Adoptés'], ['rejete', 'Rejetés'], ['non-examine', 'Jamais examinés'], ['en-discussion', 'En discussion']];
+const STATUTS: [Filtres['statut'], string][] = [['tous', 'Tous'], ['seance', 'Passés en séance'], ['promulgue', 'Devenus lois'], ['adopte', 'Adoptés'], ['rejete', 'Rejetés'], ['non-examine', 'Jamais examinés'], ['en-discussion', 'En discussion']];
 
 function ResultatsRecherche({ r, chargement, filtres, setFiltres, comp, limites }: { r: Resultats | null; chargement: boolean; filtres: Filtres; setFiltres: (f: Filtres) => void; comp: Comprehension; limites: string[] }) {
   const c = useTheme();

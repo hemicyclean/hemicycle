@@ -107,8 +107,8 @@ const SIGLES: [RegExp, string][] = [
 /* Index des archives (branche « index »)                              */
 /* ------------------------------------------------------------------ */
 
-/** [leg, uid, titre, procédure, dépôt, issue, date de l'issue, loi, thème, auteur, lien Sénat, lien Légifrance] */
-export type LigneDossier = [number, string, string, string, string, string, string, string, string, string, string, string];
+/** [leg, uid, titre, procédure, dépôt, issue, date de l'issue, loi, thème, auteur, lien Sénat, lien Légifrance, premier passage en séance] */
+export type LigneDossier = [number, string, string, string, string, string, string, string, string, string, string, string, string?];
 export interface IndexDossiers { genereLe?: string; lignes: LigneDossier[] }
 /** [uid, numéro, auteur, date, rubrique, analyse, réponse, ministère, close] */
 export type LigneQuestion = [string, number | string, string, string, string, string, string, string, number];
@@ -145,7 +145,7 @@ export const ISSUES: Record<string, { libelle: string; tone: 'done' | 'live' | '
 /* ------------------------------------------------------------------ */
 
 export type Cible = 'textes' | 'amendements' | 'questions' | 'scrutins' | 'tout';
-export type Statut = 'adopte' | 'promulgue' | 'rejete' | 'non-examine' | 'en-discussion';
+export type Statut = 'adopte' | 'promulgue' | 'rejete' | 'non-examine' | 'en-discussion' | 'seance';
 export interface Periode { du?: string; au?: string; libelle: string }
 export interface Criteres {
   cible: Cible;
@@ -162,6 +162,8 @@ export interface Criteres {
   annee?: string;
   /** Territoire qui doit être nommé dans l'intitulé (« notre circonscription ») : département et communes. */
   lieu?: string; lieux?: string[];
+  /** Expression précise de la demande (« police municipale ») : prioritaire sur le sujet général. */
+  expression?: string[];
 }
 
 export type Intention =
@@ -206,6 +208,7 @@ export function lirePeriode(q: string, aujourdhui: string, depute?: Depute): Per
   const an = aujourdhui.slice(0, 4);
   if (/(meme|y compris|aussi) avant|quelle que soit la date|depuis toujours|toutes (les )?(periodes|legislatures)/.test(q)) return { libelle: 'toutes les données disponibles' };
   if (/(depuis|au) (le )?debut (de son|du|de leur|de mon|de notre) mandat/.test(q)) return depute?.depuis ? { du: depute.depuis, libelle: `depuis le début du mandat (${depute.depuis.split('-').reverse().join('/')})` } : { du: LEGISLATURES[17].du, libelle: 'depuis le début de la législature' };
+  if (/(depuis|au) (le )?debut de (la|cette) (legislature|mandature)|depuis (les )?(dernieres )?(elections|legislatives)( de 2024)?/.test(q)) return { du: LEGISLATURES[17].du, libelle: 'depuis le début de la législature (juillet 2024)' };
   let m = q.match(/entre (\d{4}) et (\d{4})/);
   if (m) return { du: `${m[1]}-01-01`, au: `${m[2]}-12-31`, libelle: `entre ${m[1]} et ${m[2]}` };
   m = q.match(/(?:depuis|apres|a partir de) (?:le |l )?(?:debut )?(?:(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre) )?(\d{4})?/);
@@ -373,6 +376,7 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
     : /(ont|a|avez|ai) vote|qui a vote|vote (contre|pour)|votes? (de|des|du)|scrutin|votants?/.test(q) && !/textes? votes/.test(q) ? 'scrutins'
     : /\btextes?\b|\blois?\b|propositions? de (loi|resolution)|projets? de loi|dossiers?/.test(q) ? 'textes' : 'tout';
   const statut: Statut | undefined = /qu ils aient|quel que soit|adoptes, rejetes|adoptes ou rejetes/.test(q) ? undefined
+    : /(passe|passes|passee|passees|examine|examines|discute|discutes|debattu|debattus|venu|venus|arrive|arrives)s? en seance|en seance( publique)?|dans l hemicycle/.test(q) ? 'seance'
     : /devenu\w* (des |une )?lois?|promulgu|entre\w* en vigueur/.test(q) ? 'promulgue'
     : /en discussion|en cours (d examen|de discussion)?|actuellement|en ce moment/.test(q) ? 'en-discussion'
     : /non examine|jamais examine|pas examine|pas ete examine|en attente/.test(q) ? 'non-examine'
@@ -385,7 +389,8 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   const legislatures = leg ? [{ xiv: 14, xv: 15, xvi: 16, xvii: 17 }[leg[1] as 'xiv'] ?? Number(leg[1])] : /(cette|l actuelle|la presente) legislature/.test(q) ? [17] : undefined;
   const annee = q.match(/\b(?:pour |)(20\d\d)\b/)?.[1];
   const mots = motsDe(q).filter((w) => !VIDES.has(w) && !OUTILS.has(w) && !SUJETS.some((s) => sujets.includes(s.cle) && s.mots.test(w)) && !/^\d{4}$/.test(w) && !(nomme && motsDe(nomme.d.nom).includes(w)) && !['mon', 'nos', 'notre'].includes(w));
-  const criteres: Criteres = { cible, sujets, mots, periode, legislatures, statut, typeDoc, deputes, position, nature, annee };
+  const expression = motsDe(q).filter((w) => !VIDES.has(w) && !OUTILS.has(w) && !/^\d{4}$/.test(w) && !(nomme && motsDe(nomme.d.nom).includes(w)) && !['mon', 'nos', 'notre', 'seance', 'publique', 'hemicycle', 'passe', 'passes', 'debut', 'texte'].includes(w));
+  const criteres: Criteres = { cible, sujets, mots, periode, legislatures, statut, typeDoc, deputes, position, nature, annee, expression: expression.length >= 2 && expression.length <= 5 ? expression : undefined };
   // « Textes qui concernent notre circonscription » : textes dont l'intitulé nomme le département.
   if (/circonscription|departement|territoire/.test(q) && depute?.departement && !/^(depute|qui est)/.test(q)) {
     criteres.lieu = depute.departement; criteres.deputes = [];
@@ -398,7 +403,8 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   if (sujets.length) compris.push(`Sujet : ${sujets.map((s) => SUJETS.find((x) => x.cle === s)!.libelle).join(', ')}`);
   if (nomme) compris.push(`Député : ${nomme.d.nom}`);
   else if (pourMoi && profilDeps.length) compris.push(profilDeps.length === 1 ? `Votre député : ${data.deputes.find((d) => d.id === profilDeps[0])?.nom ?? ''}` : `Vos ${profilDeps.length} députés`);
-  if (statut) compris.push(`Statut : ${{ adopte: 'adoptés', promulgue: 'devenus des lois', rejete: 'rejetés', 'non-examine': 'jamais examinés', 'en-discussion': 'en discussion' }[statut]}`);
+  if (criteres.expression && sujets.length) compris.push(`Expression : « ${criteres.expression.join(' ')} »`);
+  if (statut) compris.push(`Statut : ${{ adopte: 'adoptés', promulgue: 'devenus des lois', rejete: 'rejetés', 'non-examine': 'jamais examinés', 'en-discussion': 'en discussion', seance: 'passés en séance publique' }[statut]}`);
   if (typeDoc) compris.push(`Type : ${{ proposition: 'propositions de loi', projet: 'projets de loi', resolution: 'propositions de résolution' }[typeDoc]}`);
   if (position) compris.push(`Vote : ${{ C: 'contre', P: 'pour', A: 'abstention' }[position]}`);
   compris.push(`Période : ${legislatures ? LEGISLATURES[legislatures[0]].nom : periode.libelle}`);
@@ -520,10 +526,16 @@ export interface Sources {
   acteurs?: Record<string, string> | null;
 }
 
+/** L'expression précise figure-t-elle dans l'intitulé (pluriels tolérés) ? */
+export function contientExpression(titre: string, expr: string[]) {
+  const t = ` ${norm(titre).replace(/[^a-z0-9]+/g, ' ')} `;
+  return new RegExp(` ${expr.map((w) => w.replace(/s$/, '') + 's?').join(' (?:\\w+ )?')} `).test(t);
+}
 /** Score de pertinence d'un intitulé pour les critères. 0 = hors sujet. */
 export function pertinence(titre: string, c: Criteres): number {
   const n = norm(titre);
   let s = 0;
+  if (c.expression && (c as Criteres & { strict?: boolean }).strict) { if (!contientExpression(titre, c.expression)) return 0; s += 8; }
   if (c.lieu) { const t = ` ${n.replace(/[^a-z0-9]+/g, ' ')} `; if (!(c.lieux ?? [norm(c.lieu)]).some((l) => t.includes(` ${l.replace(/[^a-z0-9]+/g, ' ')} `))) return 0; s += 4; }
   if (c.sujets.length) {
     const ok = c.sujets.map((k) => SUJETS.find((x) => x.cle === k)!).filter((x) => x.motif.test(titre));
@@ -541,13 +553,19 @@ export function pertinence(titre: string, c: Criteres): number {
 }
 const dansPeriode = (d: string, p: Periode) => (!p.du || d >= p.du) && (!p.au || d <= p.au);
 const recence = (d: string) => (d ? (Number(d.slice(0, 4)) - 2012) / 30 : 0);
-const statutOk = (etat: string, s?: Statut) => !s || (s === 'adopte' ? /^(promulgue|adopte)/.test(etat) : s === 'promulgue' ? etat === 'promulgue' : s === 'rejete' ? /^rejete/.test(etat) : s === 'non-examine' ? /^(depose|commission)$/.test(etat) : true);
+const statutOk = (etat: string, s?: Statut, seance?: string) => !s || (s === 'seance' ? !!seance || /^(promulgue|adopte-an|rejete-an|adopte-definitif)$/.test(etat) : s === 'adopte' ? /^(promulgue|adopte)/.test(etat) : s === 'promulgue' ? etat === 'promulgue' : s === 'rejete' ? /^rejete/.test(etat) : s === 'non-examine' ? /^(depose|commission)$/.test(etat) : true);
 
 export function executer(comp: Comprehension, src: Sources, data: Donnees): Resultats {
-  const c = comp.criteres;
+  // Si l'expression précise (« police municipale ») apparaît dans des intitulés, on s'y tient :
+  // le sujet général (« sécurité ») ne sert qu'à défaut.
+  const c: Criteres & { strict?: boolean } = { ...comp.criteres };
+  if (c.expression) {
+    const titres = [...data.textes.map((t) => t.titre), ...(src.dossiers?.lignes.map((l) => l[2]) ?? []), ...Object.values(src.scrutins ?? {}).flatMap((f) => f?.lignes.map((l) => `${l[3]} ${l[10]}`) ?? []), ...Object.values(src.questions ?? {}).flatMap((f) => f?.lignes.map((l) => `${l[4]} ${l[5]}`) ?? [])];
+    if (titres.some((t) => contientExpression(t, c.expression!))) { c.strict = true; c.sujets = []; c.mots = []; }
+  }
   const r: Resultats = { textes: [], amendements: [], questions: [], scrutins: [], total: { textes: 0, amendements: 0, questions: 0, scrutins: 0 }, parIssue: [], parAnnee: [], couverture: '', limites: [] };
   const legOk = (l: number) => !c.legislatures || c.legislatures.includes(l);
-  const sansCritere = !c.sujets.length && !c.mots.length && !c.annee && !c.lieu;
+  const sansCritere = !c.sujets.length && !c.mots.length && !c.annee && !c.lieu && !c.strict;
   const legsCouvertes = new Set<number>();
 
   // Textes : dossiers en cours (données du jour) puis index des archives.
@@ -571,8 +589,8 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
         if (c.deputes.length && !c.deputes.includes(l[9])) continue;
         if (c.typeDoc && !new RegExp(c.typeDoc === 'projet' ? '^projet' : c.typeDoc === 'resolution' ? 'r[ée]solution' : '^proposition de loi', 'i').test(procedure)) continue;
         if (!c.typeDoc && /r[ée]solution|commission d.enqu[êe]te|rapport/i.test(procedure) && c.statut) continue;
-        if (!statutOk(etat, c.statut)) continue;
-        const dRef = c.statut ? dateEtat || depot : depot || dateEtat;
+        if (!statutOk(etat, c.statut, l[12])) continue;
+        const dRef = c.statut === 'seance' ? l[12] || dateEtat : c.statut ? dateEtat || depot : depot || dateEtat;
         if (!dansPeriode(dRef, c.periode)) continue;
         const sc = pertinence(titre, c); if (!sc && !sansCritere) continue;
         const enCours = data.textes.find((t) => t.id === uid);
@@ -669,7 +687,8 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
   if (legs.length > 1) r.couverture = `législatures ${legs.map((l) => ['XIV', 'XV', 'XVI', 'XVII'][l - 14]).join(', ')} (depuis ${LEGISLATURES[legs[0]].du.slice(0, 4)})`;
   else if (legs.length === 1) r.couverture = `${LEGISLATURES[legs[0]].nom} (${LEGISLATURES[legs[0]].du.slice(0, 4)}${legs[0] === 17 ? ' à aujourd’hui' : `-${LEGISLATURES[legs[0]].au.slice(0, 4)}`})`;
   if (c.lieu) r.limites.push(`Textes dont l’intitulé nomme le département (${c.lieu}) ou une commune de la circonscription : un texte qui concerne ce territoire sans le nommer n’apparaît pas.`);
-  if (c.sujets.length || c.mots.length) r.limites.push('Repérage d’après les intitulés officiels : un texte qui ne mentionne pas le sujet dans son titre peut manquer.');
+  if (c.strict) r.limites.push(`Textes dont l’intitulé contient « ${c.expression!.join(' ')} ».`);
+  else if (c.sujets.length || c.mots.length) r.limites.push('Repérage d’après les intitulés officiels : un texte qui ne mentionne pas le sujet dans son titre peut manquer.');
   return r;
 }
 
