@@ -17,7 +17,7 @@ import { F, useTheme } from '@/theme';
 /** Importance éditoriale d'un événement (hiérarchie fixe, sans jugement politique). */
 function importance(f: Flash) {
   if (/^49\.3/.test(f.titre)) return 100;
-  if (/censure/i.test(f.titre)) return 95;
+  if (/motions? de censure/i.test(f.titre) && !/constructive|proposition de loi/i.test(f.titre)) return 95;
   if (/commission mixte paritaire|CMP/i.test(f.titre)) return 80;
   if (/adopt.*d[ée]finitiv|lecture d[ée]finitive/i.test(f.titre)) return 78;
   if (/loi de finances|financement de la s[ée]curit[ée] sociale|PLF/i.test(f.titre)) return 70;

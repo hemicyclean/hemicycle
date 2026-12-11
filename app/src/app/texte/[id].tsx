@@ -60,7 +60,8 @@ export default function FicheTexte() {
   const aVerti = suivi && (notifs[`textes:${t.id}`]?.votes ?? true);
   const auteurs = (t.origine?.auteurs ?? []).map((a) => data.deputes.find((d) => d.id === a)).filter((d): d is NonNullable<typeof d> => !!d);
   const promulgue = (t.chronologie ?? []).some((a) => a.code.startsWith('PROM'));
-  const sit = situationTexte(t);
+  const sit = situationTexte(t, data.journees ?? []);
+  const retire = /^Retiré/.test(sit.ou);
   const NonDispo = ({ quoi }: { quoi: string }) => <T3>{`${quoi} : analyse non encore disponible. Elle sera rédigée automatiquement à partir du texte officiel dès l’activation des décryptages ; en attendant, consultez le dossier officiel.`}</T3>;
 
   return (
@@ -70,7 +71,7 @@ export default function FicheTexte() {
         <Kicker>{t.type}{t.procedureAcceleree ? ' · procédure accélérée' : ''}</Kicker>
         <Title size={27}>{t.titre}</Title>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Pill tone={t.tone}>{t.statut}</Pill>
+          <Pill tone={retire ? 'neutral' : t.tone}>{retire ? 'Retiré de l’ordre du jour' : t.statut}</Pill>
           <Pill tone={promulgue ? 'done' : sit.niveau === 'definitif' ? 'live' : 'neutral'}>{promulgue ? 'Loi promulguée' : sit.niveau === 'definitif' ? 'Adopté définitivement · pas encore promulgué' : 'Pas encore applicable'}</Pill>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

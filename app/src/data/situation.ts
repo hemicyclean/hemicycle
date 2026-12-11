@@ -2,14 +2,29 @@
  * Où en est un texte, en distinguant clairement : examen en commission, adoption par l'Assemblée,
  * adoption définitive par le Parlement, promulgation. Uniquement d'après les actes officiels.
  */
-import type { Texte } from './types';
+import type { Journee, Texte } from './types';
 
 const fr = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const LECTURE: Record<string, string> = { AN1: 'en première lecture', AN2: 'en deuxième lecture', ANNLEC: 'en nouvelle lecture', ANLDEF: 'en lecture définitive', ANLUNI: 'en lecture unique' };
 
 export interface Situation { ou: string; vote: string; applicable: string; niveau: 'depose' | 'commission' | 'an' | 'senat' | 'definitif' | 'promulgue' }
 
-export function situationTexte(t: Texte): Situation {
+export function situationTexte(t: Texte, journees: Journee[] = []): Situation {
+  const s = situationActes(t);
+  // Un retrait ou une fin de niche plus récents que les actes officiels publiés priment.
+  const jr = journees.filter((j) => j.textes.some((x) => x.id === t.id && x.resultat)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const r = jr?.textes.find((x) => x.id === t.id)?.resultat;
+  const derniereDate = [...(t.chronologie ?? [])].map((a) => a.date).sort().pop() ?? '';
+  if (r && jr && jr.date >= derniereDate && s.niveau !== 'promulgue' && s.niveau !== 'definitif') {
+    const niche = jr.reserveA ? ` (journée réservée du groupe ${jr.reserveA.replace(/^groupe /i, '')})` : '';
+    if (r.statut === 'retire') return { ...s, niveau: 'commission', ou: `Retiré de l’ordre du jour le ${fr(jr.date)}${niche}, après le début de son examen en séance.`, vote: 'Aucun vote sur l’ensemble : le texte n’est ni adopté ni rejeté. Il peut être inscrit de nouveau.' };
+    if (r.statut === 'nonExamine') return { ...s, ou: `Inscrit le ${fr(jr.date)}${niche}, mais pas examiné faute de temps. Aucune reprise n’est annoncée.`, vote: 'Aucun vote pour l’instant.' };
+    if (r.statut === 'interrompu') return { ...s, ou: `Examen commencé le ${fr(jr.date)}${niche}, interrompu avant le vote final.`, vote: 'Pas encore de vote sur l’ensemble du texte.' };
+  }
+  return s;
+}
+
+function situationActes(t: Texte): Situation {
   const actes = [...(t.chronologie ?? [])].filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1));
   const dernier = (re: RegExp) => [...actes].reverse().find((a) => re.test(a.code));
   const adopte = (a?: { statut?: string }) => !!a && /adopt|consid[ée]r/i.test(a.statut ?? '') && !/rejet|non adopt/i.test(a.statut ?? '');
