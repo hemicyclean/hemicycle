@@ -134,7 +134,7 @@ export const legDeDate = (d: string) => (d >= '2024-07-18' ? 17 : d >= '2022-06-
 export const ISSUES: Record<string, { libelle: string; tone: 'done' | 'live' | 'senat' | 'com' | 'neutral' | 'rejet' }> = {
   'promulgue': { libelle: 'Devenu loi', tone: 'done' },
   'adopte-definitif': { libelle: 'Adopté définitivement', tone: 'done' },
-  'adopte-an': { libelle: 'Adopté par l’Assemblée', tone: 'live' },
+  'adopte-an': { libelle: 'Adopté par l’Assemblée', tone: 'com' },
   'adopte-senat': { libelle: 'Adopté par le Sénat', tone: 'senat' },
   'rejete-an': { libelle: 'Rejeté par l’Assemblée', tone: 'rejet' },
   'rejete-senat': { libelle: 'Rejeté par le Sénat', tone: 'rejet' },
