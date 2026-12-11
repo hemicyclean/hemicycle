@@ -10,6 +10,7 @@ import { dateLongue, useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
 import { useDetailLive } from '@/data/scrutinsLive';
+import { HemicycleReel, votesDepuisDetail } from '@/components/HemicycleReel';
 
 /** Résultats d'un scrutin public : chiffres clés, hémicycle, vue par groupe avec les députés. */
 export default function FicheScrutin() {
@@ -41,6 +42,7 @@ export default function FicheScrutin() {
   const sel = groupes.find((g) => g.id === groupe);
   const adopte = s.resultat === 'Adopté';
   const nom = (id: string) => data.deputes.find((d) => d.id === id)?.nom ?? id;
+  const aPlaces = data.deputes.filter((d) => d.place).length > 500;
 
   return (
     <Screen back>
@@ -87,9 +89,10 @@ export default function FicheScrutin() {
       <Section>
         <H2>Qui a voté quoi</H2>
         <Card style={{ padding: 12 }}>
-          <Hemicycle groupes={groupes} onGroupe={(id) => setGroupe(groupe === id ? null : id)} selection={groupe} />
+          <HemicycleReel nominatifs={votesDepuisDetail(s)} selection={groupe} date={s.date} />
+          <Hemicycle groupes={groupes} onGroupe={(id) => setGroupe(groupe === id ? null : id)} selection={groupe} legendeSeule={aPlaces} />
         </Card>
-        <T3>Chaque point est un député, coloré selon son vote : vert pour, rouge contre, jaune abstention, gris non-votant, clair n’a pas voté. Représentation schématique : les points ne correspondent pas aux places réelles dans l’hémicycle. Touchez un groupe pour le détail.</T3>
+        <T3>{aPlaces ? 'Chaque point est un siège de l’hémicycle, à sa place réelle, coloré selon le vote du député qui l’occupe : vert pour, rouge contre, jaune abstention, gris non-votant, clair n’a pas voté. Touchez un groupe pour le mettre en évidence.' : 'Chaque point est un député, coloré selon son vote : vert pour, rouge contre, jaune abstention, gris non-votant, clair n’a pas voté. Schéma par groupe : les places réelles ne sont pas encore disponibles pour ce scrutin. Touchez un groupe pour le détail.'}</T3>
       </Section>
 
       {sel ? (

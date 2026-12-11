@@ -12,6 +12,7 @@
 //   couverture.json            ce que contient l'index, période par période (affiché dans l'appli)
 //   dossiers.json              tous les dossiers législatifs, avec leur issue
 //   acteurs.json, organes.json noms des députés et des groupes de toutes ces législatures
+//   places.json             siège de chaque député dans l'hémicycle, par législature
 //   <L>/scrutins.json          scrutins publics d'une législature passée, avec la position des groupes
 //   <L>/votes/<PA>.json        vote de chaque député, une lettre par scrutin (même format que la XVIIe)
 //   <L>/detail/<n>.json        votes nominatifs d'un scrutin, par groupe
@@ -63,19 +64,25 @@ const LEGISLATURES = { 14: ['2012-06-20', '2017-06-20'], 15: ['2017-06-21', '202
 
 /* ---------- Acteurs et organes ---------- */
 export function lireActeurs(dir) {
-  const acteurs = {}; const organes = {};
+  const acteurs = {}; const organes = {}; const places = {};
   for (const p of fichiers(dir)) {
     const j = lire(p); if (!j) continue;
     if (j.acteur) {
       const a = j.acteur; const id = txt(a.uid);
       const ec = a.etatCivil?.ident;
       if (id && ec) acteurs[id] = `${txt(ec.prenom)} ${txt(ec.nom)}`.trim();
+      // Siège dans l'hémicycle pour chaque mandat de député (dernière place connue du mandat).
+      for (const m of arr(a.mandats?.mandat)) {
+        const place = Number(txt(m?.mandature?.placeHemicycle));
+        const leg = txt(m?.legislature);
+        if (txt(m?.typeOrgane) === 'ASSEMBLEE' && place && leg) (places[leg] ??= {})[id] = place;
+      }
     } else if (j.organe) {
       const o = j.organe;
       if (['GP', 'COMPER', 'CONFPT', 'ASSEMBLEE'].includes(o.codeType)) organes[txt(o.uid)] = [txt(o.libelleAbrev) || txt(o.libelleAbrege), txt(o.libelle), o.codeType, txt(o.legislature)];
     }
   }
-  return { acteurs, organes };
+  return { acteurs, organes, places };
 }
 
 /* ---------- Dossiers législatifs ---------- */
@@ -205,7 +212,7 @@ export function indexQuestions(leg, dir) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   fs.mkdirSync(OUT, { recursive: true });
   const couverture = { genereLe: new Date().toISOString(), legislatures: {}, limites: [] };
-  const { acteurs, organes } = lireActeurs(path.join(RAW, 'amo'));
+  const { acteurs, organes, places } = lireActeurs(path.join(RAW, 'amo'));
   console.log(`Acteurs : ${Object.keys(acteurs).length}, organes : ${Object.keys(organes).length}`);
 
   const legs = [14, 15, 16, 17].filter((l) => fs.existsSync(path.join(RAW, `d${l}`)));
@@ -240,6 +247,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   ecrire('acteurs.json', Object.fromEntries([...auteurs].filter((id) => acteurs[id]).map((id) => [id, acteurs[id]])));
   ecrire('organes.json', organes);
+  ecrire('places.json', places);
 
   const collab = lire(path.join(RAW, 'collaborateurs.json'));
   if (collab) { ecrire('collaborateurs.json', collab); couverture.collaborateurs = Object.keys(collab.parDepute ?? {}).length; }

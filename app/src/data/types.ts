@@ -16,6 +16,8 @@ export interface Depute {
   civ?: string; departement?: string; numDepartement?: string; numCirco?: string;
   qualiteCommission?: string; qualiteGroupe?: string;
   depuis?: string; naissance?: string; profession?: string;
+  /** Numéro de siège dans l'hémicycle (données ouvertes, mandature.placeHemicycle). */
+  place?: number;
   photo?: string; page?: string;
   contacts?: { mail?: string; site?: string; x?: string; facebook?: string; instagram?: string; linkedin?: string };
   /** Une lettre par scrutin de `Donnees.scrutins` : P pour, C contre, A abstention, N non-votant, - absent. */

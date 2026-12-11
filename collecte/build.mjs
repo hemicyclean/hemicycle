@@ -113,6 +113,8 @@ for (const a of stock.acteur) {
     qualiteCommission: com?.infosQualite?.libQualite && !/^membre/i.test(com.infosQualite.libQualite) ? com.infosQualite.libQualite : '',
     qualiteGroupe: gpM?.infosQualite?.libQualite && !/^membre/i.test(gpM.infosQualite.libQualite) ? gpM.infosQualite.libQualite : '',
     depuis: (an.mandature?.datePriseFonction ?? an.dateDebut ?? '').slice(0, 10),
+    // Numéro de siège dans l'hémicycle (plan officiel) : sert au schéma des votes place par place.
+    place: Number(an.mandature?.placeHemicycle) || undefined,
     naissance: (a.etatCivil?.infoNaissance?.dateNais ?? '').slice(0, 10),
     profession: a.profession?.libelleCourant ?? '',
     photo: `https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/${num}.jpg`,

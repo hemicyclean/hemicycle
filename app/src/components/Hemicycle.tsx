@@ -32,7 +32,7 @@ function sieges(n: number) {
  * En mode « vote », chaque point prend la couleur du vote du député (dans le secteur de son groupe).
  * C'est une représentation statistique : les points ne reflètent pas la place réelle des députés.
  */
-export function Hemicycle({ groupes, mode = 'vote', taille = 340, onGroupe, selection }: { groupes: GroupeHemicycle[]; mode?: 'vote' | 'groupes'; taille?: number; onGroupe?: (id: string) => void; selection?: string | null }) {
+export function Hemicycle({ groupes, mode = 'vote', taille = 340, onGroupe, selection, legendeSeule }: { groupes: GroupeHemicycle[]; mode?: 'vote' | 'groupes'; taille?: number; onGroupe?: (id: string) => void; selection?: string | null; legendeSeule?: boolean }) {
   const c = useTheme();
   const ordonnes = useMemo(() => [...groupes].sort((a, b) => {
     const ia = ORDRE.indexOf(a.abrege), ib = ORDRE.indexOf(b.abrege);
@@ -51,13 +51,13 @@ export function Hemicycle({ groupes, mode = 'vote', taille = 340, onGroupe, sele
   const rayon = Math.max(2.2, (taille / 2) * 0.026);
   return (
     <View style={{ alignItems: 'center', gap: 10 }}>
-      <Svg width={taille} height={h} accessibilityLabel="Schéma de l'hémicycle">
+      {legendeSeule ? null : <Svg width={taille} height={h} accessibilityLabel="Schéma de l'hémicycle">
         {pts.map((p, i) => {
           const k = couleurs[i];
           const att = selection && k?.groupe !== selection;
           return <Circle key={i} cx={taille / 2 + p.x * (taille / 2 - 6)} cy={h - 4 - p.y * (taille / 2 - 6)} r={rayon} fill={k?.couleur ?? c.line} opacity={att ? 0.18 : 1} />;
         })}
-      </Svg>
+      </Svg>}
       {onGroupe ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
           {ordonnes.map((g) => (

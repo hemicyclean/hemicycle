@@ -18,6 +18,7 @@ const hmEst = (m: number) => `${Math.floor(m / 60) % 24}h${String(Math.round(m %
 import { normaliser, useData, useFichier } from '@/data/store';
 import { F, useTheme, lisible } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
+import { HemicycleReel, votesDepuisDetail } from '@/components/HemicycleReel';
 
 interface FichierScrutins { colonnes: string[]; lignes: (string | number)[][] }
 const COULEUR_LIEU: Record<string, string> = { AN: '#1F3A93', SN: '#C0392B', CMP: '#7D3C98', CC: '#5D6D7E', JO: '#1E8449', '': '#5D6D7E' };
@@ -206,7 +207,8 @@ export default function FicheTexte() {
             <Card style={{ padding: 14, gap: 10 }}>
               <Kicker>{`Vote constaté · ${(NATURES[detail.donnees.categorie] ?? NATURES.autre)[0]} · ${fr(detail.donnees.date)}`}</Kicker>
               <T1 style={{ fontSize: 15 }} numberOfLines={3}>{detail.donnees.objet.charAt(0).toUpperCase() + detail.donnees.objet.slice(1)}</T1>
-              <Hemicycle taille={300} groupes={detail.donnees.groupes.map((g) => { const i = data.groupes.find((x) => x.id === g.groupe); return { id: g.groupe, abrege: i?.abrege || g.groupe, nom: i?.nom ?? g.groupe, couleur: i?.couleur ?? '#999', sieges: g.membres || g.pour + g.contre + g.abstention + g.nonVotants, votes: { pour: g.pour, contre: g.contre, abstention: g.abstention, nonVotant: g.nonVotants } }; })} />
+              <HemicycleReel taille={300} nominatifs={votesDepuisDetail(detail.donnees)} date={detail.donnees.date} />
+              {data.deputes.filter((d) => d.place).length > 500 ? null : <Hemicycle taille={300} groupes={detail.donnees.groupes.map((g) => { const i = data.groupes.find((x) => x.id === g.groupe); return { id: g.groupe, abrege: i?.abrege || g.groupe, nom: i?.nom ?? g.groupe, couleur: i?.couleur ?? '#999', sieges: g.membres || g.pour + g.contre + g.abstention + g.nonVotants, votes: { pour: g.pour, contre: g.contre, abstention: g.abstention, nonVotant: g.nonVotants } }; })} />}
               <BarreVotes votes={{ pour: detail.donnees.pour, contre: detail.donnees.contre, abstention: detail.donnees.abstention }} total={detail.donnees.pour + detail.donnees.contre + detail.donnees.abstention} />
               <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>{`${detail.donnees.resultat} · voir le détail par groupe et par député →`}</Text>
             </Card>

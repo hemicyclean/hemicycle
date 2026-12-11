@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { issueDossier, indexScrutins, indexQuestions, indexDossiers, categorieScrutin } from '../index.mjs';
+import { issueDossier, indexScrutins, indexQuestions, indexDossiers, categorieScrutin, lireActeurs } from '../index.mjs';
 import { extraire } from '../collaborateurs.mjs';
 
 // Issue d'un dossier
@@ -50,4 +50,10 @@ assert.equal(indexDossiers([[14, path.join(tmp, 'd14')]]).lignes[0][7], 'Loi n°
 
 // Collaborateurs
 assert.deepEqual(extraire('<span class="h5">Collaborateurs</span><ul class="pipe-list"><li>\n<span>Albéric Ferrand</span></li><li><span>Adrien Thi&eacute;baut</span></li></ul>'), ['Albéric Ferrand', 'Adrien Thiébaut']);
+// Sièges dans l'hémicycle, par législature
+ecr('amo/acteur/PA9.json', { acteur: { uid: { '#text': 'PA9' }, etatCivil: { ident: { prenom: 'Ada', nom: 'Martin' } }, mandats: { mandat: [
+  { typeOrgane: 'ASSEMBLEE', legislature: '16', mandature: { placeHemicycle: '120' } }, { typeOrgane: 'ASSEMBLEE', legislature: '17', mandature: { placeHemicycle: '045' } }, { typeOrgane: 'GP', legislature: '17' }] } } });
+const la = lireActeurs(path.join(tmp, 'amo'));
+assert.equal(la.acteurs.PA9, 'Ada Martin');
+assert.deepEqual(la.places, { 16: { PA9: 120 }, 17: { PA9: 45 } });
 console.log('Tests de l’index : OK');

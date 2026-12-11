@@ -6,6 +6,7 @@ import { Empty, go } from '@/components/items';
 import { Card, Chip, H2, Kicker, Pill, Screen, Section, Stat, T1, T2, T3, Title } from '@/components/ui';
 import { LEGISLATURES, type IndexScrutins } from '@/data/moteur';
 import { dateLongue, useFichier } from '@/data/store';
+import { HemicycleReel, votesDepuisArchive } from '@/components/HemicycleReel';
 import { F, useTheme } from '@/theme';
 
 const POS: Record<string, string> = { P: 'Pour', C: 'Contre', A: 'Abstention', N: 'Non-votant' };
@@ -54,6 +55,11 @@ export default function ScrutinArchive() {
             ))}
           </Card>
         </Section>
+      ) : null}
+      {det ? (
+        <Card style={{ padding: 12 }}>
+          <HemicycleReel leg={L} nominatifs={votesDepuisArchive(det)} date={date} />
+        </Card>
       ) : null}
       {det ? (
         <Section>
