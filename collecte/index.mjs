@@ -109,7 +109,10 @@ export function issueDossier(liste) {
     if (/adopt|considéré/.test(s)) return { etat: /définitiv/.test(s) ? 'adopte-definitif' : `adopte-${ou}`, date: der.date };
   }
   const depot = tri.find((a) => /DEPOT/.test(a.code));
-  return { etat: tri.some((a) => /-COM/.test(a.code)) ? 'commission' : 'depose', date: depot?.date ?? tri[0]?.date ?? '' };
+  // « Examiné en commission » seulement si la commission a rendu son rapport : le simple renvoi
+  // en commission, automatique au dépôt, ne veut pas dire que le texte a été examiné.
+  const rapport = tri.find((a) => /^AN[0-9A-Z]*-COM-FOND-RAPPORT/.test(a.code));
+  return { etat: rapport ? 'commission' : 'depose', date: rapport?.date ?? depot?.date ?? tri[0]?.date ?? '' };
 }
 
 export function indexDossiers(dirs) {
@@ -123,14 +126,16 @@ export function indexDossiers(dirs) {
       const depot = liste.filter((a) => /DEPOT/.test(a.code) && a.date).map((a) => a.date).sort()[0] ?? '';
       const iss = issueDossier(liste);
       const init = arr(d.initiateur?.acteurs?.acteur).map((a) => txt(a.acteurRef)).filter(Boolean)[0] ?? '';
-      lignes.push([Number(leg), uid, titre, txt(d.procedureParlementaire?.libelle), depot, iss.etat, iss.date, iss.loi ?? '', themeDe(titre) ?? '', init, txt(d.titreDossier?.senatChemin), iss.url ?? '']);
+      // Premier passage en séance publique à l'Assemblée (discussion ou vote), s'il y en a eu un.
+      const seance = liste.filter((a) => a.date && (/^AN[0-9A-Z]*-DEBATS-(SEANCE|DEC)/.test(a.code) || /^CMP-DEBATS-AN/.test(a.code))).map((a) => a.date).sort()[0] ?? '';
+      lignes.push([Number(leg), uid, titre, txt(d.procedureParlementaire?.libelle), depot, iss.etat, iss.date, iss.loi ?? '', themeDe(titre) ?? '', init, txt(d.titreDossier?.senatChemin), iss.url ?? '', seance]);
     }
   }
   // Un même dossier peut figurer dans deux législatures (navette) : on garde la plus récente.
   const parUid = new Map();
   for (const l of lignes) { const p = parUid.get(l[1]); if (!p || l[0] > p[0]) parUid.set(l[1], l); }
   const res = [...parUid.values()].sort((a, b) => (a[4] < b[4] ? 1 : -1));
-  return { colonnes: ['leg', 'uid', 'titre', 'procedure', 'depot', 'etat', 'dateEtat', 'loi', 'theme', 'auteur', 'senat', 'legifrance'], lignes: res, voteVersDossier };
+  return { colonnes: ['leg', 'uid', 'titre', 'procedure', 'depot', 'etat', 'dateEtat', 'loi', 'theme', 'auteur', 'senat', 'legifrance', 'seance'], lignes: res, voteVersDossier };
 }
 
 /* ---------- Scrutins d'une législature passée ---------- */

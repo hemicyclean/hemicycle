@@ -9,7 +9,8 @@ import { extraire } from '../collaborateurs.mjs';
 // Issue d'un dossier
 assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-23', statut: '' }, { code: 'PROM-PUB', date: '2023-04-15', titreLoi: 'LOI n° 2023-270 du 14 avril 2023 de financement rectificative de la sécurité sociale pour 2023', loi: '', url: 'https://www.legifrance.gouv.fr/x' }]).loi, 'Loi n° 2023-270');
 assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-01', statut: '' }, { code: 'AN1-DEBATS-DEC', date: '2023-02-01', statut: 'rejeté' }]).etat, 'rejete-an');
-assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-01', statut: '' }, { code: 'AN1-COM-FOND-SAISIE', date: '2023-01-02', statut: '' }]).etat, 'commission');
+assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-01', statut: '' }, { code: 'AN1-COM-FOND-SAISIE', date: '2023-01-02', statut: '' }]).etat, 'depose', 'simple renvoi en commission : pas examiné');
+assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-01', statut: '' }, { code: 'AN1-COM-FOND-RAPPORT', date: '2023-01-09', statut: '' }]).etat, 'commission');
 assert.equal(issueDossier([{ code: 'AN1-DEPOT', date: '2023-01-01', statut: '' }]).etat, 'depose');
 assert.equal(issueDossier([{ code: 'AN1-DEBATS-DEC', date: '2023-02-01', statut: 'adopté' }, { code: 'SN1-DEBATS-DEC', date: '2023-03-01', statut: 'adopté' }]).etat, 'adopte-senat');
 assert.equal(categorieScrutin("l'ensemble du projet de loi relatif à l'immigration", 'Scrutin solennel'), 'ensemble');
@@ -27,6 +28,7 @@ const dos = indexDossiers([[16, path.join(tmp, 'd16')]]);
 assert.equal(dos.lignes.length, 1);
 assert.equal(dos.lignes[0][5], 'adopte-an');
 assert.equal(dos.lignes[0][8], 'immigration');
+assert.equal(dos.lignes[0][12], '2023-12-19', 'date du premier passage en séance');
 const s = indexScrutins(16, path.join(tmp, 's16'), dos.voteVersDossier);
 assert.equal(s.lignes[0][9], 'DLR1');
 assert.equal(s.lignes[0][12], 'ensemble');
