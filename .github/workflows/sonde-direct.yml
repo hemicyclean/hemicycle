@@ -6,32 +6,17 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Dérouleur (phases et annonces)
+      - name: Places dans l'hémicycle (données ouvertes)
         run: |
-          curl -s https://www.assemblee-nationale.fr/local/derouleur/derouleur.json -o d.json
-          python3 - <<'PY'
-          import json
-          d = json.load(open('d.json'))['racine']
-          print(d['jaune'])
-          ph = d['contenu']['phase']; ph = ph if isinstance(ph, list) else [ph]
-          for p in ph:
-              print('PHASE', p.get('phase_type'), '|', p.get('phase_libelle'))
-              l = p.get('ligne', []); l = l if isinstance(l, list) else [l]
-              for x in l:
-                  if p.get('phase_type') == 'IS' or '49' in str(x) or 'censure' in str(x).lower():
-                      print('   ', x.get('ligne_type'), repr((x.get('ligne_libelle_1') or '')[:300]), repr((x.get('ligne_libelle_2') or '')[:200]))
-          PY
-      - name: Page officielle 49.3 et motions de censure
+          curl --http1.1 -fsSL https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip -o a.zip && unzip -q a.zip -d a
+          grep -rho '"placeHemicycle": *"[^"]*"' a | head -5; echo "nb: $(grep -rho '"placeHemicycle": *"[0-9]*"' a | sort -u | wc -l)"
+          grep -rh -o '"placeHemicycle": *[^,]*' a | sort | uniq -c | sort -rn | head -3
+      - name: Plan de l'hémicycle (site)
         run: |
-          for u in https://www.assemblee-nationale.fr/dyn/engagements_responsabilite-motions_censures/motions-de-censure https://www.assemblee-nationale.fr/dyn/engagements_responsabilite-motions_censures/engagements-de-responsabilite; do
+          for u in "https://www.assemblee-nationale.fr/dyn/vos-deputes/hemicycle" "https://www.assemblee-nationale.fr/dyn/deputes/PA840781"; do
             echo "=== $u"; curl -sL -A "Mozilla/5.0" "$u" -o p.html; wc -c p.html
-            python3 - <<'PY'
-          import re, html
-          s = open('p.html', encoding='utf-8', errors='ignore').read()
-          s = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', s, flags=re.S)
-          t = html.unescape(re.sub(r'<[^>]+>', '\n', s))
-          lignes = [l.strip() for l in t.split('\n') if l.strip()]
-          i = next((k for k, l in enumerate(lignes) if '2026' in l), 0)
-          print('\n'.join(lignes[max(0, i - 40): i + 120]))
-          PY
+            grep -o '<svg[^>]*>' p.html | head -5
+            grep -oE '(id|data-place|data-siege|data-seat)="[^"]*"' p.html | grep -iE 'siege|seat|place|hemicycle|s[0-9]+' | head -15
+            grep -oE '<(path|circle|rect|use)[^>]{0,200}' p.html | head -8
+            grep -oiE '[^"]*hemicycle[^"]*\.(svg|json|js)' p.html | sort -u | head
           done
