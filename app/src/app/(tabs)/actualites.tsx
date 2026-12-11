@@ -12,8 +12,8 @@ import { F, useTheme } from '@/theme';
 
 type Vue = 'aujourdhui' | 'hier' | 'semaine' | 'archives';
 const VUES: [Vue, string][] = [['aujourdhui', 'Aujourd’hui'], ['hier', 'Hier'], ['semaine', 'Cette semaine'], ['archives', 'Archives']];
-const COULEUR: Record<Evenement['type'], string> = { niche: '#8E44AD', censure: '#C0392B', budget: '#1F3A93', seance: '#5D6D7E' };
-const ICONE: Record<Evenement['type'], string> = { niche: 'users', censure: 'bolt', budget: 'doc', seance: 'hemi' };
+const COULEUR: Record<Evenement['type'], string> = { niche: '#8E44AD', censure: '#C0392B', budget: '#1F3A93', seance: '#5D6D7E', '493': '#C0392B' };
+const ICONE: Record<Evenement['type'], string> = { niche: 'users', censure: 'bolt', budget: 'doc', seance: 'hemi', '493': 'bolt' };
 const ajouter = (iso: string, n: number) => { const d = versDate(iso); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
 const jourLong = (iso: string) => versDate(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -82,7 +82,17 @@ function CarteEvenement({ e, direct }: { e: Evenement; direct?: boolean }) {
           <Kicker color={coul}>{e.date === data.aujourdhui ? 'Aujourd’hui' : jourLong(e.date)}</Kicker>
         </View>
         <Text style={{ fontFamily: F.serifX, fontSize: 22, lineHeight: 27, color: c.ink }}>{e.titre}</Text>
-        <T2>{e.phrase}</T2>
+        {e.phrase ? <T2>{e.phrase}</T2> : null}
+        {e.faits?.length ? (
+          <View style={{ gap: 6 }}>
+            {e.faits.map((f) => (
+              <Pressable key={f.id} accessibilityRole="link" onPress={() => go(f.lien)} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 10, borderRadius: 12, backgroundColor: f.type === '493' || f.type === 'depot' ? '#C0392B1A' : c.soft }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 13, color: '#C0392B' }}>⚡</Text>
+                <Text style={{ flex: 1, fontFamily: F.ui7, fontSize: 14, lineHeight: 19, color: c.ink }}>{`${f.titre}${f.heure ? ` · ${f.heure}` : ''}`}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         {e.date <= data.aujourdhui && comptes.length ? (
           <>
             <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: c.line2 }}>

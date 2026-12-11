@@ -108,7 +108,7 @@ export function compte(lignes, colonnes, role) {
 /* ---------- 4. Actualités ---------- */
 const NOMBRES = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq'];
 /** Un événement parlementaire par journée de séance, avec un titre court et une phrase. */
-export function evenement(j, agendaDuJour, scrutins = []) {
+export function evenement(j, agendaDuJour, scrutins = [], fil = []) {
   const points = agendaDuJour.flatMap((e) => e.points?.length ? e.points : [e.objet]);
   const motions = points.filter((p) => /motions? de censure/i.test(p));
   const disc = motions.filter((p) => !/^vote/i.test(p)); const nbMotions = disc.length ? disc.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0) : motions.length;
@@ -129,7 +129,10 @@ export function evenement(j, agendaDuJour, scrutins = []) {
   } else {
     phrase = `${j.textes.length} texte${j.textes.length > 1 ? 's' : ''} à l’ordre du jour.`;
   }
-  return { date: j.date, type, titre, phrase, reserveA: j.reserveA, nbTextes: j.textes.length, compte: compteT,
+  // Faits marquants publiés dans le fil officiel (49.3, motion déposée, résultat), conservés dans l'archive.
+  const faits = (fil ?? []).filter((f) => f.date === j.date && (/^49\.3/.test(f.titre) || /^Motion de censure (déposée|rejetée|adoptée)/i.test(f.titre)))
+    .map((f) => ({ id: f.id, date: f.date, heure: f.heure, type: /^49\.3/.test(f.titre) ? '493' : /déposée/i.test(f.titre) ? 'depot' : 'vote', titre: f.titre.replace(/^49\.3\s*:\s*le Gouvernement engage sa responsabilit[ée] sur le texte\s*:\s*/i, '49.3 sur : ').replace(/^Motion de censure déposée\s*:\s*/i, 'Motion de censure déposée contre : ').replace(/\s*:\s*La motion de censure.*$/, ''), lien: f.texte ? `/texte/${f.texte}` : f.lien }));
+  return { date: j.date, type, titre, phrase, reserveA: j.reserveA, nbTextes: j.textes.length, compte: compteT, faits,
     amendements: j.textes.reduce((a, t) => { const s = t.amendements?.sorts ?? {}; a.examines += Object.values(s).reduce((x, y) => x + y, 0); a.adoptes += s['Adopté'] ?? 0; return a; }, { examines: 0, adoptes: 0 }),
     verifie: !!j.verifie };
 }
@@ -216,7 +219,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (fs.existsSync(prec)) for (const f of fs.readdirSync(prec)) if (!fs.existsSync(path.join(dirJ, f))) fs.copyFileSync(path.join(prec, f), path.join(dirJ, f));
   for (const j of data.journees ?? []) if (j.date <= aujourdhui) {
     const agendaDuJour = (data.agenda ?? []).filter((e) => e.organe === 'seance' && e.date === j.date && e.etat !== 'annulee');
-    ecrire(path.join(dirJ, `${j.date}.json`), { ...j, evenement: evenement(j, agendaDuJour, data.scrutins ?? []), points: agendaDuJour.map((e) => ({ heure: e.heure, objet: e.objet, points: e.points ?? [] })), verifieLe: data.genereLe ?? new Date().toISOString() });
+    ecrire(path.join(dirJ, `${j.date}.json`), { ...j, evenement: evenement(j, agendaDuJour, data.scrutins ?? [], data.fil ?? []), points: agendaDuJour.map((e) => ({ heure: e.heure, objet: e.objet, points: e.points ?? [] })), verifieLe: data.genereLe ?? new Date().toISOString() });
   }
   const evenements = fs.readdirSync(dirJ).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse()
     .map((f) => lire(path.join(dirJ, f))?.evenement).filter(Boolean);
