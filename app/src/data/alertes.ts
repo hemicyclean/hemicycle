@@ -35,6 +35,19 @@ export function useAlertes(): Alerte[] {
         }
       }
     }
+    // 1 bis. Annonce de la prochaine séance : une motion de censure « art. 49, al. 3 » y est inscrite,
+    // donc le Gouvernement vient d'engager sa responsabilité (c'est ainsi que l'Assemblée l'annonce).
+    if (r) {
+      const info = liste(r.contenu?.phase).filter((p) => p.phase_type === 'IS').flatMap((p) => liste(p.ligne));
+      const motion = info.find((l) => l.ligne_type === 'LIBRE' && /motions? de censure/i.test(l.ligne_libelle_1 ?? '') && RE_493.test(l.ligne_libelle_1 ?? ''));
+      if (motion) {
+        const quand = info.filter((l) => /^NEXTSEANCEL[23]/.test(l.ligne_type)).map((l) => (l.ligne_libelle_1 ?? '').toLowerCase()).join(' ').replace(/heures?/, 'h');
+        const jour = String(r.jaune?.jaune_date_time ?? '').slice(0, 10);
+        out.push({ id: `493-annonce-${r.jaune?.id ?? jour}`, gravite: 'majeure', date: n.date, lien: `/journee/${jour}`,
+          titre: '49.3 : le Gouvernement a engagé sa responsabilité',
+          texte: `Une motion de censure est inscrite à l’ordre du jour${quand ? ` : ${quand}` : ''}. Le texte sera adopté sans vote si elle est rejetée.` });
+      }
+    }
     // 2. Fil publié (données ouvertes) : 49.3 et motions de censure récents.
     for (const f of data.fil ?? []) {
       if (!recent(f.date)) continue;
