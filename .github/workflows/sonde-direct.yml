@@ -8,20 +8,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Exposé des motifs
+      - name: Dérouleur et 49.3
         run: |
           mkdir -p sonde && cd sonde
-          for u in PIONANR5L17B3414 PRJLANR5L17B2147; do
-            curl -sL -A 'Mozilla/5.0' "https://www.assemblee-nationale.fr/dyn/docs/$u.raw" -o $u.html; echo "== $u $(wc -c < $u.html)"
-            python3 - "$u.html" <<'PY'
-          import re, sys, html
-          h = open(sys.argv[1], encoding='utf-8', errors='ignore').read()
-          i = h.upper().find('EXPOS')
-          print('index', i)
-          t = re.sub(r'<[^>]+>', '\n', h[i:i+6000]); t = html.unescape(re.sub(r'\n\s*\n+', '\n', t))
-          print(t[:1500])
+          curl -s https://www.assemblee-nationale.fr/local/derouleur/derouleur.json -o d.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('d.json'))['racine']
+          print(d['jaune'])
+          ph = d['contenu']['phase']; ph = ph if isinstance(ph, list) else [ph]
+          for p in ph:
+              print('PHASE', p.get('phase_type'), '|', p.get('phase_libelle'))
+              l = p.get('ligne', []); l = l if isinstance(l, list) else [l]
+              for x in l:
+                  t = (x.get('ligne_libelle_1') or '') + ' || ' + (x.get('ligne_libelle_2') or '')
+                  if '49' in t or 'responsabilit' in t.lower() or x.get('ligne_video_highlighted'): print('   ', x.get('ligne_type'), x.get('ligne_video_highlighted'), t[:250])
           PY
-          done
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A

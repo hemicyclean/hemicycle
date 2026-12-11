@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, t
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useProgramme } from '@/data/programme';
+import { useAlertes } from '@/data/alertes';
 import { useData } from '@/data/store';
 import { F, HEMI, useTheme, lisible } from '@/theme';
 
@@ -196,6 +197,7 @@ export function Screen({ children, back, right, entete, refreshControl }: { chil
           </View>
         </View>
       </View>
+      <AlerteInfo />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {entete ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center', borderBottomWidth: 1, borderBottomColor: c.line }}>{entete}</View> : null}
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" refreshControl={refreshControl}
@@ -258,6 +260,28 @@ function AvatarProgramme() {
           <Icon name="gear" size={19} color={c.ink2} />
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+/** Bandeau « Alerte info » : 49.3, motions de censure… visible sur tous les écrans jusqu'à ce qu'on le ferme. */
+function AlerteInfo() {
+  const { prefs, reglerPref } = useData();
+  const alertes = useAlertes();
+  const fermees = (prefs.alertesFermees as string[] | undefined) ?? [];
+  const a = alertes.find((x) => !fermees.includes(x.id));
+  if (!a) return null;
+  const fond = a.gravite === 'majeure' ? '#C0392B' : '#1F3A93';
+  return (
+    <View style={{ backgroundColor: fond, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Alerte info : ${a.titre}. ${a.texte}`} onPress={() => router.navigate(a.lien as never)} style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 1.2, color: '#FFD7D2' }}>{`⚡ ALERTE INFO${alertes.length > 1 ? ` · 1/${alertes.filter((x) => !fermees.includes(x.id)).length}` : ''}`}</Text>
+        <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 20, color: '#FFFFFF' }}>{a.titre}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 18, color: '#F4F2EC' }}>{a.texte}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Fermer l’alerte" hitSlop={10} onPress={() => reglerPref('alertesFermees', [...fermees.slice(-50), a.id])}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 20, color: '#FFFFFF' }}>×</Text>
+      </Pressable>
     </View>
   );
 }
