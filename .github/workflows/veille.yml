@@ -65,6 +65,8 @@ jobs:
       - name: Vérifier que la veille tourne
         run: |
           # Une adresse workers.dev toute neuve peut mettre quelques minutes à répondre.
+          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/hemicycle-veille/schedules"; echo
+          sleep 20; echo "Vérification à la demande :"; curl -sS "$URL/verifier"; echo
           OK=non
           for i in $(seq 1 16); do
             E=$(curl -sS "$URL/etat" || true); echo "$(date -u +%H:%M:%S) $E"

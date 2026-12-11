@@ -118,6 +118,12 @@ export default {
     const { pathname } = new URL(req.url);
     if (pathname === '/alertes') return json({ alertes: (await env.VEILLE.get('alertes', 'json')) ?? [] });
     if (pathname === '/etat') return json((await env.VEILLE.get('etat', 'json')) ?? { verifieLe: null }, 5);
+    if (pathname === '/verifier') {
+      // Vérification à la demande (diagnostic) : au plus une toutes les 30 secondes.
+      const precedent = await env.VEILLE.get('etat', 'json');
+      if (precedent?.verifieLe && Date.now() - new Date(precedent.verifieLe) < 30_000) return json(precedent, 5);
+      try { const r = await verifier(env); return json(r.etat, 5); } catch (e) { return json({ erreur: String(e?.stack ?? e) }, 0); }
+    }
     if (pathname === '/' ) return json({ service: 'Veille d’Hémicycle', routes: ['/alertes', '/etat'] }, 300);
     return new Response('Introuvable', { status: 404, headers: CORS });
   },
