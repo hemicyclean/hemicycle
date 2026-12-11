@@ -141,6 +141,7 @@ export default function DossierActu() {
               <Card style={{ padding: 14, gap: 4 }}>
                 <Kicker>Provenance des informations</Kicker>
                 <T3>{`Événement : ${r.engagement ? `${jourEnClair(r.engagement.date, auj, true)}${r.engagement.moment ? `, ${r.engagement.moment}` : ''} (heure exacte non publiée)` : 'date non publiée'}`}</T3>
+                <T3>{`Partie du texte : ${r.objet ?? 'non publiée'}${r.sourceObjet ? ` (source : ${r.sourceObjet})` : ''}`}</T3>
                 <T3>Publication officielle : heure non indiquée par l’Assemblée.</T3>
                 <T3>{`Lu par Hémicycle : ${h(r.recupereLe) ?? 'non enregistré'}`}</T3>
                 <T3>{`Dernière synchronisation de l’appli : ${h(derniereSynchro?.toISOString()) ?? 'pas encore'}`}</T3>

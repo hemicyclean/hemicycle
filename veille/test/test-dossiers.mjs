@@ -155,4 +155,19 @@ assert.ok(!JSON.stringify(h.tous).includes('289'), 'aucun 289 quand 574 député
 const deputes577 = Array.from({ length: 577 }, (_, k) => ({ id: `PA${k}`, nom: `Député ${k}`, groupe: 'PO1' }));
 h = construireDossiers({ ...soir, deputes: deputes577 }, [], annonces, '2026-12-11', [], false, engs);
 assert.match(h.une[0].resume, /289 voix sont nécessaires/);
+// Dérouleur mis à jour à 20 h 21 : « (article liminaire et première partie du projet de loi de finances pour 2027) ».
+// Plus précis que l'actualité (« la première partie ») et compatible avec elle : il l'emporte, avec sa source.
+const der2021 = JSON.parse(JSON.stringify(der));
+for (const l of der2021.racine.contenu.phase[0].ligne) if (/première partie du projet de loi de finances/.test(l.ligne_libelle_1)) l.ligne_libelle_1 = '(article liminaire et première partie du projet de loi de finances pour 2027)';
+der2021.racine.jaune.extract_date_time = '2026-12-11T20:21:11.000+01:00';
+h = construireDossiers(soir, [], lireAnnonces(der2021), '2026-12-11', [], false, engs);
+const plfSoir = h.tous.find((d) => d.id === 'censure-DLR5L17N54629').recours[0];
+assert.equal(plfSoir.objet, 'l’article liminaire et la première partie');
+assert.match(plfSoir.sourceObjet, /dérouleur de la séance, mis à jour le 11\/12 à 20 h 21/);
+assert.equal(h.tous.find((d) => d.id === 'censure-DLR5L17N54951').recours[1].objet, 'la deuxième partie et l’article liminaire (coordination)', 'PLFSS : l’actualité, plus complète, est gardée');
+assert.equal(plfSoir.id, '493-DLR5L17N54629-ANNLEC-2026-12-11-2026-12-14', 'identifiant stable, indépendant du libellé');
+// Deux descriptions incompatibles : on garde la première et l'écart est signalé, jamais tranché au hasard.
+import { plusPrecise } from '../../app/src/data/dossiersActu.ts';
+assert.deepEqual(plusPrecise('la première partie', 'la seconde partie'), { objet: 'la première partie', ecart: true });
+assert.deepEqual(plusPrecise('la première partie', 'l’article liminaire et la première partie'), { objet: 'l’article liminaire et la première partie', ecart: false });
 console.log('dossiers d’actualité : tous les tests passent');

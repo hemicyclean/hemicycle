@@ -62,6 +62,8 @@ export interface Recours {
   engagement?: { date: string; moment?: string; source: 'acte' | 'officiel' | 'annonce' };
   /** Actualité officielle de l'Assemblée qui décrit ce recours, et heure à laquelle Hémicycle l'a lue. */
   url?: string; recupereLe?: string;
+  /** Source de la description de la partie, et écarts entre sources officielles. */
+  sourceObjet?: string; ecarts?: string[];
   discussion?: { date: string; heure?: string; nombre: number; source: 'ordre-du-jour' | 'actualite' | 'derouleur' };
   motions: MotionCensure[];
   depots: string[];
@@ -144,8 +146,19 @@ export function lienAnnonce(a: AnnonceMotions, textes: Texte[]): string {
   return t ? `/actualite/censure-${t.id}` : `/journee/${a.date}`;
 }
 
-interface Discussion { texte?: string; date: string; publieLe?: string; heure?: string; nombre: number; objet?: string; source: 'ordre-du-jour' | 'actualite' | 'derouleur'; auteurs: { texte: string; signataires: number }[]; officielles?: MotionDeposee[]; engagementOfficiel?: { date: string; moment?: string }; lecture?: string; url?: string; recupereLe?: string }
+interface Discussion { texte?: string; date: string; publieLe?: string; heure?: string; nombre: number; objet?: string; source: 'ordre-du-jour' | 'actualite' | 'derouleur'; auteurs: { texte: string; signataires: number }[]; officielles?: MotionDeposee[]; engagementOfficiel?: { date: string; moment?: string }; lecture?: string; url?: string; recupereLe?: string; sourceObjet?: string; ecarts?: string[] }
 interface ScrutinMotion { numero: number; date: string; objet: string; pour: number; adoptee: boolean }
+
+/** Mots significatifs d'une description de partie (sans articles ni accents). */
+const motsPartie = (x: string) => new Set(x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').split(/[^a-z0-9]+/).filter((w) => w && !['la', 'le', 'les', 'l', 'du', 'de', 'des', 'et', 'd'].includes(w)));
+/** Choisit la description la plus précise quand l'une contient l'autre ; sinon signale l'écart. */
+export function plusPrecise(a?: string, b?: string): { objet?: string; ecart: boolean } {
+  if (!a) return { objet: b, ecart: false }; if (!b) return { objet: a, ecart: false };
+  const A = motsPartie(a), B = motsPartie(b);
+  if ([...B].every((w) => A.has(w))) return { objet: a, ecart: false };
+  if ([...A].every((w) => B.has(w))) return { objet: b, ecart: false };
+  return { objet: a, ecart: true };
+}
 
 const objetDe = (p: string) => {
   const m = p.match(/\(([^()]*?)(?:…|\)|$)/);
@@ -183,7 +196,7 @@ function discussions(data: Donnees, annonces: AnnonceMotions[], engagements: Eng
     if (e.examen) {
       const deja = out.find((d) => d.date === e.examen!.date && d.texte === t?.id);
       const infos = { objet: e.partie, officielles: e.motions, engagementOfficiel: e.engagement, lecture: e.lecture, url: e.url, recupereLe: e.recupereLe };
-      if (deja) Object.assign(deja, { ...infos, nombre: Math.max(deja.nombre, e.motions.length) });
+      if (deja) Object.assign(deja, { ...infos, objet: plusPrecise(e.partie, deja.objet).objet, nombre: Math.max(deja.nombre, e.motions.length) });
       else out.push({ texte: t?.id, date: e.examen.date, heure: e.examen.heure, nombre: e.motions.length, source: 'actualite', auteurs: [], ...infos });
     }
     // Le recours précédent décrit sur la même page : sa partie exacte et l'heure de ses dépôts.
@@ -196,8 +209,17 @@ function discussions(data: Donnees, annonces: AnnonceMotions[], engagements: Eng
     if (a.article === '49-2') continue;
     const t = texteDepuis(nomTexteVise(a) ?? a.objet, data.textes);
     const deja = out.find((d) => d.date === a.date && (d.texte === t?.id || (!d.texte && !t)));
-    if (deja) { deja.objet = deja.objet ?? a.objet.replace(/ du projet de loi.*$/, ''); deja.publieLe = deja.publieLe ?? a.publieLe; continue; }
-    out.push({ texte: t?.id, date: a.date, publieLe: a.publieLe, heure: a.heure, nombre: a.nombre, objet: a.objet.replace(/ du projet de loi.*$/, ''), source: 'derouleur', auteurs: [] });
+    const objetDer = a.objet.replace(/ du projet de loi.*$/, '');
+    if (deja) {
+      // Deux sources officielles décrivent la partie du texte : la plus complète l'emporte si elle contient
+      // l'autre (le dérouleur mis à jour peut préciser « l'article liminaire et la première partie ») ;
+      // si elles divergent vraiment, on garde la première et on signale l'écart.
+      const p = plusPrecise(deja.objet, objetDer);
+      if (p.ecart) deja.ecarts = [...(deja.ecarts ?? []), `Périmètre différent selon les sources : « ${deja.objet} » (actualité de l’Assemblée) / « ${objetDer} » (dérouleur${a.majLe ? ` mis à jour le ${a.majLe.slice(8, 10)}/${a.majLe.slice(5, 7)} à ${a.majLe.slice(11, 16).replace(':', ' h ')}` : ''}).`];
+      else if (p.objet !== deja.objet) { deja.objet = p.objet; deja.sourceObjet = `dérouleur de la séance${a.majLe ? `, mis à jour le ${a.majLe.slice(8, 10)}/${a.majLe.slice(5, 7)} à ${a.majLe.slice(11, 16).replace(':', ' h ')}` : ''}`; }
+      deja.publieLe = deja.publieLe ?? a.publieLe; continue;
+    }
+    out.push({ texte: t?.id, date: a.date, publieLe: a.publieLe, heure: a.heure, nombre: a.nombre, objet: objetDer, source: 'derouleur', auteurs: [], sourceObjet: 'dérouleur de la séance' });
   }
   return out;
 }
@@ -226,7 +248,7 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
     const motionsBrutes: Partial<MotionCensure>[] = d.auteurs.length
       ? d.auteurs.map((x) => { const o = off.find((m) => famille(m.auteurs) === famille(x.texte)); return { auteurs: x.texte, signataires: x.signataires, autres: x.signataires - x.texte.split(/,\s*| et /).length, depot: o?.date, depotHeure: o?.heure, document: o?.document, scrutinOfficiel: o?.scrutin }; })
       : off.map((o) => ({ auteurs: o.auteurs, signataires: o.signataires, autres: o.autres, depot: o.date, depotHeure: o.heure, document: o.document, scrutinOfficiel: o.scrutin }));
-    rs.push({ objet: d.objet, lecture: a ? LECTURES[a.code.replace(/-DGVT$/, '')] : d.lecture, lectureCode: a?.code.replace(/-DGVT$/, ''), url: d.url, recupereLe: d.recupereLe,
+    rs.push({ objet: d.objet, lecture: a ? LECTURES[a.code.replace(/-DGVT$/, '')] : d.lecture, lectureCode: a?.code.replace(/-DGVT$/, ''), url: d.url, recupereLe: d.recupereLe, sourceObjet: d.sourceObjet ?? (d.url ? 'actualité de l’Assemblée' : undefined), ecarts: d.ecarts,
       engagement: a ? { date: a.date, source: 'acte', ...(d.engagementOfficiel?.date === a.date && d.engagementOfficiel.moment ? { moment: d.engagementOfficiel.moment } : {}) } : d.engagementOfficiel ? { ...d.engagementOfficiel, source: 'officiel' } : d.publieLe && d.publieLe <= d.date ? { date: d.publieLe, source: 'annonce' } : undefined,
       discussion: { date: d.date, heure: d.heure, nombre: d.nombre, source: d.source },
       motions: motionsBrutes, depots: depots.filter((x) => x >= (a?.date ?? d.engagementOfficiel?.date ?? d.publieLe ?? d.date) && x <= d.date) });
@@ -269,7 +291,9 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
   }
   const slug = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   return rs.map((r, k) => {
-    const id = `493-${t.id}-${r.lectureCode ?? 'lecture'}-${r.objet ? slug(r.objet) : r.engagement?.date ?? r.discussion!.date}`;
+    // Identifiant stable : texte, lecture, date d'engagement, date d'examen (indépendant du libellé de la partie).
+    const id = `493-${t.id}-${r.lectureCode ?? 'lecture'}-${r.engagement?.date ?? 'engagement-inconnu'}-${r.discussion?.date ?? 'sans-examen'}`;
+    void slug;
     const d = r.discussion;
     // Une motion par motion attendue, même quand ses auteurs ne sont pas encore publiés.
     const brutes = [...r.motions];
@@ -474,7 +498,7 @@ function situationCensure(enfants: Dossier[], auj: string, seuil: number): Dossi
  * et la raison est conservée pour être affichée.
  */
 export function controlerRecours(rs: Recours[]): string[] {
-  const pb: string[] = [];
+  const pb: string[] = rs.flatMap((r) => r.ecarts ?? []);
   const ids = new Set<string>(); const scr = new Set<number>();
   for (const r of rs) {
     if (ids.has(r.id)) pb.push(`Deux recours avec le même identifiant (${r.id}) : vérifiez la partie du texte.`);
