@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { useSeuilCensure } from '@/data/useSeuil';
 import { F, lisible, useTheme } from '@/theme';
 
 /** Schémas pédagogiques des procédures (dessinés, sans données). */
@@ -59,6 +60,7 @@ export function SchemaCMP() {
 }
 
 export function Schema493() {
+  const seuil = useSeuilCensure();
   return (
     <View style={{ gap: 4 }}>
       <Boite titre="Conseil des ministres" texte="Il autorise le Premier ministre à engager la responsabilité du Gouvernement." />
@@ -68,8 +70,8 @@ export function Schema493() {
       <Boite titre="… sauf si une motion de censure est déposée" texte="Signée par au moins 58 députés (un dixième)." />
       <Fleche libelle="vote au plus tôt 48 heures après" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Boite titre="Motion rejetée" texte="Moins de 289 voix : le texte est adopté à cette lecture, le Gouvernement reste." couleur="#1E8449" />
-        <Boite titre="Motion adoptée" texte="289 voix ou plus : le texte est rejeté et le Gouvernement doit démissionner." couleur="#C0392B" />
+        <Boite titre="Motion rejetée" texte={`Moins de ${seuil} voix : le texte est adopté à cette lecture, le Gouvernement reste.`} couleur="#1E8449" />
+        <Boite titre="Motion adoptée" texte={`${seuil} voix ou plus : le texte est rejeté et le Gouvernement doit démissionner.`} couleur="#C0392B" />
       </View>
     </View>
   );
@@ -91,14 +93,15 @@ export function SchemaNavette() {
 }
 
 export function SchemaCensure() {
+  const seuil = useSeuilCensure();
   return (
     <View style={{ gap: 4 }}>
       <Boite titre="Dépôt de la motion" texte="Au moins 58 députés la signent." />
       <Fleche libelle="48 heures au moins" />
       <Boite titre="Vote" texte="Seuls les votes pour sont comptés." couleur="#1F3A93" />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-        <Boite titre="Moins de 289 voix" texte="Rejetée : le Gouvernement reste en place." couleur="#1E8449" />
-        <Boite titre="289 voix ou plus" texte="Adoptée : le Gouvernement doit démissionner." couleur="#C0392B" />
+        <Boite titre={`Moins de ${seuil} voix`} texte="Rejetée : le Gouvernement reste en place." couleur="#1E8449" />
+        <Boite titre={`${seuil} voix ou plus`} texte="Adoptée : le Gouvernement doit démissionner." couleur="#C0392B" />
       </View>
     </View>
   );

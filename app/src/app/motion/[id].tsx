@@ -3,6 +3,7 @@
  * déposants, dates, statut, résultat et conséquences. Chaque donnée indique si elle est
  * officielle ou seulement annoncée ; ce qui n'est pas publié est dit comme tel.
  */
+import { useSeuilCensure } from '@/data/useSeuil';
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
@@ -12,12 +13,15 @@ import { Card, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { jourEnClair, STATUTS_MOTION } from '@/data/dossiersActu';
 import { useDossiersActu } from '@/data/useDossiersActu';
+import { useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
 export default function FicheMotion() {
   const c = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tous } = useDossiersActu();
+  const seuil = useSeuilCensure();
+  const nbDeputes = useData().data.deputes.length;
   const auj = maintenantParis().date;
   const cle = decodeURIComponent(String(id));
   const d = tous.find((x) => x.recours.some((r) => r.motions.some((m) => m.id === cle)));
@@ -31,12 +35,12 @@ export default function FicheMotion() {
     ['Déposants', m.auteurs ? `${m.auteurs}${m.groupes?.length ? ` (${m.groupes.join(', ')})` : ''}${m.signataires ? ` · ${m.signataires} signataires` : ''}` : 'Pas encore publiés dans l’ordre du jour officiel.'],
     ['Dépôt', m.depot ? `${jour(m.depot)}${m.depotHeure ? ` à ${m.depotHeure.replace('h00', ' h')}` : ''} (officiel)` : m.statut === 'annoncee' ? 'Annoncée en séance ; dépôt officiel pas encore publié.' : 'Date pas encore publiée.', m.document ? () => WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/textes/${m.document}_motion-censure`) : undefined],
     ['Examen', m.examen ? `${jour(m.examen.date)}${m.examen.heure ? `, séance de ${m.examen.heure.replace('h00', ' h')}` : ''} · ${m.examen.confirme ? 'inscrit à l’ordre du jour officiel' : 'annoncé par l’Assemblée, pas encore inscrit à l’ordre du jour officiel'}` : 'Pas encore programmé.'],
-    ['Seuil', '289 voix « pour » (majorité absolue des 577 sièges). Seuls les votes favorables à la motion sont comptés.'],
-    ['Résultat', m.scrutin ? `${m.scrutin.adoptee ? 'Adoptée' : 'Rejetée'} : ${m.scrutin.pour} voix pour, ${m.scrutin.adoptee ? 'au moins' : 'moins que'} les 289 nécessaires` : 'Le vote n’a pas encore eu lieu.', m.scrutin ? () => go(`/scrutin/${m.scrutin!.numero}`) : undefined],
+    ['Seuil', `${seuil} voix « pour » : majorité absolue des ${nbDeputes} députés en exercice (sièges vacants exclus). Seuls les votes favorables à la motion sont comptés.`],
+    ['Résultat', m.scrutin ? `${m.scrutin.adoptee ? 'Adoptée' : 'Rejetée'} : ${m.scrutin.pour} voix pour, ${m.scrutin.adoptee ? 'au moins' : 'moins que'} les ${seuil} nécessaires` : 'Le vote n’a pas encore eu lieu.', m.scrutin ? () => go(`/scrutin/${m.scrutin!.numero}`) : undefined],
   ];
   const consequences = m.statut === 'adoptee' ? 'La motion est adoptée : le Premier ministre doit remettre la démission du Gouvernement, et le texte (ou la partie) sur lequel il avait engagé sa responsabilité est rejeté.'
     : m.statut === 'rejetee' ? `La motion est rejetée : le Gouvernement reste en place${r.motions.every((x) => x.statut === 'rejetee') ? `, et ${r.objet ? `${r.objet} du texte est considérée comme adoptée` : 'le texte est considéré comme adopté'}${r.lecture ? ` en ${r.lecture}` : ''}` : ''}.`
-    : 'Si elle obtient au moins 289 voix (majorité absolue des membres de l’Assemblée), le Gouvernement doit démissionner et le texte est rejeté. Sinon, le Gouvernement reste en place et le texte est considéré comme adopté. Seuls les votes « pour » sont comptés.';
+    : `Si elle obtient au moins ${seuil} voix (majorité absolue des membres de l’Assemblée), le Gouvernement doit démissionner et le texte est rejeté. Sinon, le Gouvernement reste en place et le texte est considéré comme adopté. Seuls les votes « pour » sont comptés.`;
   return (
     <Screen back>
       <Section gap={8}>

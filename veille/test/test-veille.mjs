@@ -26,9 +26,9 @@ assert.ok(a.some((x) => x.id.startsWith('493-2026-12-14')));
 const an = a.filter((x) => x.id.startsWith('annonce-'));
 assert.equal(an.length, 2);
 assert.equal(an[0].titre, 'Projet de loi de financement de la sécurité sociale 2027 : deux motions de censure annoncées pour lundi 14 décembre');
-assert.equal(an[0].texte, 'Le Gouvernement a engagé sa responsabilité (49.3) sur la deuxième partie du texte. Examen annoncé à la séance de 9 h, à confirmer par l’ordre du jour officiel. Il faut 289 voix pour renverser le Gouvernement.');
+assert.equal(an[0].texte, 'Le Gouvernement a engagé sa responsabilité (49.3) sur la deuxième partie du texte. Examen annoncé à la séance de 9 h, à confirmer par l’ordre du jour officiel.');
 assert.deepEqual([an[0].annonce.texte, an[1].annonce.texte, an[1].annonce.annee, an[0].annonce.nombre], ['plfss', 'plf', '2027', 2]);
-assert.ok(a.find((x) => x.id === 'censure-812').texte.startsWith('Motion de Mme Mathilde Panot : 250 voix pour, moins que'));
+assert.ok(a.find((x) => x.id === 'censure-812').texte.startsWith('Motion de Mme Mathilde Panot : 250 voix pour : majorité absolue non atteinte'));
 assert.equal(detecter({ derouleur: { racine: { ...derouleur.racine, jaune: { jaune_date_time: '2026-12-01T10:00' }, contenu: { phase: [] } } }, scrutins: [] }, '2026-12-11').length, 0);
 
 // Boucle complète avec sources et KV simulées.

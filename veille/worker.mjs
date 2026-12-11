@@ -75,7 +75,7 @@ export function detecter({ derouleur, scrutins, engagements = [] }, aujourdhui) 
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: `/journee/${a.date}`, annonce: a,
         source: 'Dérouleur officiel : annonce de la prochaine séance',
         titre: `${nomTexteVise(a) ?? (a.article === '49-3' ? '49.3' : 'Censure')} : ${nb.toLowerCase()} annoncée${a.nombre > 1 ? 's' : ''} pour ${quand}`,
-        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel. Il faut 289 voix pour renverser le Gouvernement.` });
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel.` });
     }
   }
   // Résultats des motions de censure (page officielle des scrutins).
@@ -85,7 +85,7 @@ export function detecter({ derouleur, scrutins, engagements = [] }, aujourdhui) 
     const adoptee = /adopt/i.test(x.resultat);
     out.push({ id: `censure-${x.numero}`, gravite: adoptee ? 'majeure' : 'importante', date: x.date, lien: `/scrutin/${x.numero}`, source: `Scrutin public n° ${x.numero}`,
       titre: adoptee ? 'Motion de censure adoptée : le Gouvernement est renversé' : 'Motion de censure rejetée',
-      texte: `${auteur ? `Motion de ${auteur} : ` : ''}${x.pour} voix pour, ${adoptee ? 'au moins' : 'moins que'} les 289 nécessaires.` });
+      texte: `${auteur ? `Motion de ${auteur} : ` : ''}${x.pour} voix pour : ${adoptee ? 'majorité absolue atteinte' : 'majorité absolue non atteinte'}.` });
   }
   return out;
 }

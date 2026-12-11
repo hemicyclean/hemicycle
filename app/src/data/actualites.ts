@@ -30,7 +30,7 @@ export function evenementDe(j: Journee, agenda: Reunion[], scrutins: { date: str
   const n = j.textes.length; const s = n > 1 ? 's' : '';
   if (g) return { date: j.date, type: 'niche', titre: `Niche parlementaire · ${g}`, phrase: `Journée réservée au groupe ${g} : ${n} texte${s} inscrit${s}.`, reserveA: j.reserveA, nbTextes: n, compte };
   const votes = scrutins.filter((x) => x.date === j.date && /motion de censure/i.test(x.objet));
-  const bilan = votes.length ? ` ${votes.length > 1 ? 'Toutes deux' : 'Elle'} ${votes.every((x) => /rejet/i.test(x.resultat)) ? (votes.length > 1 ? 'ont été rejetées' : 'a été rejetée') : 'ont été votées'} : ${votes.map((x) => `${x.decompte?.[0] ?? '?'} voix pour`).join(' et ')} (289 requises).` : '';
+  const bilan = votes.length ? ` ${votes.length > 1 ? 'Toutes deux' : 'Elle'} ${votes.every((x) => /rejet/i.test(x.resultat)) ? (votes.length > 1 ? 'ont été rejetées' : 'a été rejetée') : 'ont été votées'} : ${votes.map((x) => `${x.decompte?.[0] ?? '?'} voix pour`).join(' et ')} (majorité absolue requise).` : '';
   if (nb) return { date: j.date, type: 'censure', titre: `${NOMBRES[nb] ?? nb} motion${nb > 1 ? 's' : ''} de censure`, nbTextes: n, compte,
     phrase: bilan ? `Après le recours au 49.3, les députés ont examiné ${nb > 1 ? `${(NOMBRES[nb] ?? String(nb)).toLowerCase()} motions` : 'une motion'} de censure.${bilan}` : /49[, ]*al(?:inéa|\.)? ?3|49\.3/i.test(motions.join(' ')) ? `Après le recours au 49.3${budget ? ` sur ${/s[ée]curit[ée] sociale/i.test(budget.titre) ? 'le budget de la Sécurité sociale' : 'le budget de l’État'}` : ''}, les députés examinent ${nb > 1 ? `${(NOMBRES[nb] ?? String(nb)).toLowerCase()} motions` : 'une motion'} de censure.` : 'Les députés examinent une motion de censure contre le Gouvernement.' };
   if (budget) return { date: j.date, type: 'budget', titre: /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Projet de loi de financement de la sécurité sociale' : 'Projet de loi de finances', phrase: `${n} texte${s} à l’ordre du jour, dont le budget.`, nbTextes: n, compte };
@@ -47,7 +47,7 @@ export function faitsDuFil(fil: { id: string; date: string; heure: string; titre
     const dep = f.titre.match(/^Motion de censure déposée\s*:\s*(.+)$/i);
     if (dep) { out.push({ id: f.id, date: f.date, heure: f.heure, type: 'depot', titre: `Motion de censure déposée contre ${court(dep[1])}`, lien: f.texte ? `/texte/${f.texte}` : f.lien }); continue; }
     const vote = f.titre.match(/^Motion de censure (rejetée|adoptée) \((\d+) pour/i);
-    if (vote) out.push({ id: f.id, date: f.date, heure: f.heure, type: 'vote', titre: `Motion de censure ${vote[1]} : ${vote[2]} voix pour (289 requises)`, lien: f.lien });
+    if (vote) out.push({ id: f.id, date: f.date, heure: f.heure, type: 'vote', titre: `Motion de censure ${vote[1]} : ${vote[2]} voix pour (majorité absolue requise)`, lien: f.lien });
   }
   return out;
 }

@@ -146,3 +146,12 @@ jobs:
           git add -A
           git commit -q -m "Données du $(TZ=Europe/Paris date '+%d/%m/%Y %Hh%M')"
           git push -f origin HEAD:donnees
+      - name: Contrôle de cohérence de l'actualité sur les données publiées
+        # Recalcule les actualités exactement comme l'appli et vérifie les invariants (48 heures entre
+        # engagement et vote, aucun vote rattaché deux fois, tout nouveau 49.3 à la une, seuil de censure).
+        # Un échec rend ce passage rouge dans GitHub : l'incohérence est visible immédiatement.
+        run: |
+          git switch -q main 2>/dev/null || git checkout -q main
+          sleep 20
+          npx --yes esbuild@0.25 veille/test/controle-donnees.mjs --bundle --platform=node --format=esm --outfile=/tmp/controle.mjs --log-level=warning
+          node /tmp/controle.mjs "$(node -e 'console.log(require("./config/veille.json").url || "")')"

@@ -125,4 +125,34 @@ const lplf = h.tous.find((d) => d.id === 'censure-DLR5L17N54629').recours[0].mot
 assert.deepEqual(lss.map((m) => m.scrutin?.numero), [10500, undefined], 'Chatelain départagée par le nombre de cosignataires, Vallaud non rattachée');
 assert.deepEqual(lplf.map((m) => m.scrutin?.numero), [10502, undefined]);
 assert.ok(h.tous.every((d) => d.recours.every((r) => new Set(r.motions.map((m) => m.scrutin?.numero).filter(Boolean)).size === r.motions.filter((m) => m.scrutin).length)));
+// ===== Régressions signalées le 11 décembre au soir (ne doivent jamais revenir) =====
+// Données ouvertes du soir : les actes du 2e 49.3 (11 déc.) sont publiés à côté de ceux du 8 déc.
+const PLFSSsoir = { ...PLFSS, chronologie: [...PLFSS.chronologie, { date: '2026-12-11', code: 'ANNLEC-MOTION-VOTE', libelle: 'Décision sur une motion de censure', statut: 'Motion rejetée' }, { date: '2026-12-11', code: 'ANNLEC-DGVT', libelle: 'Dépôt d’une déclaration du gouvernement' }, { date: '2026-12-11', code: 'ANNLEC-MOTION', libelle: 'Motion de censure' }] };
+const PLFsoir = { ...PLF, chronologie: [...PLF.chronologie, { date: '2026-12-11', code: 'ANNLEC-DGVT', libelle: 'Dépôt d’une déclaration du gouvernement' }, { date: '2026-12-11', code: 'ANNLEC-MOTION', libelle: 'Motion de censure' }] };
+const soir = { ...data, textes: [PLFSSsoir, PLFsoir] };
+for (const [nom, e] of [['avec actualités officielles', engs], ['sans actualités officielles', []]]) {
+  h = construireDossiers(soir, [], annonces, '2026-12-11', [], false, e);
+  const ps = h.tous.find((d) => d.id === 'censure-DLR5L17N54951');
+  // Erreur n° 2 : le recours dont les motions ont été votées le 11 est celui du MARDI 8 décembre.
+  assert.equal(ps.recours[0].engagement.date, '2026-12-08', `${nom} : 1er recours engagé le 8`);
+  assert.equal(ps.recours[0].discussion.date, '2026-12-11');
+  assert.equal(ps.recours[1].engagement.date, '2026-12-11', `${nom} : 2e recours engagé le 11`);
+  assert.equal(ps.recours[1].discussion.date, '2026-12-14');
+  assert.ok(ps.recours[1].motions.every((m) => !m.scrutin), `${nom} : aucun ancien vote sur le nouveau recours`);
+  assert.match(h.plusTot[0].contexte, /^Après le recours au 49\.3 du mardi 8 décembre/, nom);
+  // Erreur n° 1 : les DEUX nouveaux recours sont à la une, dans une seule actualité.
+  assert.equal(h.une[0].id, 'situation-censure', nom);
+  assert.deepEqual([...h.une[0].enfants].sort(), ['censure-DLR5L17N54629', 'censure-DLR5L17N54951'], nom);
+  // Invariant constitutionnel : toute motion est votée au moins 48 heures après l'engagement.
+  for (const d of h.tous) for (const r of d.recours) if (r.engagement && r.discussion) assert.ok(r.discussion.date >= r.engagement.date && (Date.parse(r.discussion.date) - Date.parse(r.engagement.date)) / 864e5 >= 2, `${nom} : 48 heures`);
+}
+assert.equal(h.tous.find((d) => d.id === 'censure-DLR5L17N54951').recours[1].engagement.source, 'acte');
+// Erreur n° 3 : le seuil dépend des députés en exercice (574 → 288), jamais une valeur fixe.
+const deputes574 = Array.from({ length: 574 }, (_, k) => ({ id: `PA${k}`, nom: `Député ${k}`, groupe: 'PO1' }));
+h = construireDossiers({ ...soir, deputes: [...data.deputes, ...deputes574.slice(2)] }, [], annonces, '2026-12-11', [], false, engs);
+assert.match(h.une[0].resume, /288 voix sont nécessaires/);
+assert.ok(!JSON.stringify(h.tous).includes('289'), 'aucun 289 quand 574 députés sont en exercice');
+const deputes577 = Array.from({ length: 577 }, (_, k) => ({ id: `PA${k}`, nom: `Député ${k}`, groupe: 'PO1' }));
+h = construireDossiers({ ...soir, deputes: deputes577 }, [], annonces, '2026-12-11', [], false, engs);
+assert.match(h.une[0].resume, /289 voix sont nécessaires/);
 console.log('dossiers d’actualité : tous les tests passent');

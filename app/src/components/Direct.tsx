@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { maintenantParis, useDirect, useScrutinsRecents, useStatutSeance, type EnDirect } from '@/data/direct';
 import { useDetailLive } from '@/data/scrutinsLive';
+import { useSeuilCensure } from '@/data/useSeuil';
 import { DEROULEUR_PAGE, directPour, PAGE_DIRECTS } from '@/data/seance';
 import { useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
@@ -214,6 +215,8 @@ export function deposantsMotions(points: string[], data: ReturnType<typeof useDa
 
 export function QuestionsCensure({ date }: { date?: string }) {
   const { data } = useData();
+  const seuil = useSeuilCensure();
+  const nbDeputes = data.deputes.length;
   const recents = useScrutinsRecents();
   const [ouverte, setOuverte] = useState<number | null>(null);
   const auj = date ?? maintenantParis().date;
@@ -235,7 +238,7 @@ export function QuestionsCensure({ date }: { date?: string }) {
     ['Qui les a déposées ?', deposants.length ? `${deposants.map((d) => `• ${d}`).join('\n')}\nUne motion doit être signée par au moins 58 députés (un dixième de l’Assemblée).` : 'Les auteurs ne sont pas encore publiés dans l’ordre du jour officiel. Une motion doit être signée par au moins 58 députés.'],
     ['Qui soutient quoi ?', scrutins.length ? 'Seuls les votes « pour » sont comptés. Le détail par groupe est affiché dans le résultat ci-dessus ; touchez une motion pour la liste des députés.' : 'Seuls les votes « pour » sont comptés. Les positions de chaque groupe seront connues au moment du vote, par scrutin public : Hémicycle les affichera dès leur publication.'],
     [scrutins.length ? 'Quand ont-elles été votées ?' : passe ? 'Quand ont-elles été votées ?' : 'Quand seront-elles votées ?', `${passe ? 'Le vote était prévu' : 'Aujourd’hui'} ${passe ? quandJ + ', ' : ''}à l’issue de la discussion (séance de ${(votes[0] ?? discussion).heure}).`],
-    ['Et si elles sont adoptées ou rejetées ?', 'Adoptée par au moins 289 députés : le Gouvernement doit démissionner et le texte est rejeté. Rejetée : le Gouvernement reste en place et le texte est considéré comme adopté pour cette lecture.'],
+    ['Et si elles sont adoptées ou rejetées ?', `Adoptée par au moins ${seuil} députés : le Gouvernement doit démissionner et le texte est rejeté. Rejetée : le Gouvernement reste en place et le texte est considéré comme adopté pour cette lecture.`],
   ];
   return (
     <View style={{ gap: 6 }}>
@@ -244,7 +247,7 @@ export function QuestionsCensure({ date }: { date?: string }) {
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Résultat des votes</Text>
           {scrutins.map((x) => <ResultatMotion key={x.numero} numero={x.numero} objet={x.objet} pour={x.pour} resultat={x.resultat} />)}
-          <Text style={{ fontFamily: F.ui6, fontSize: 12, color: '#8C96B4' }}>Majorité requise : 289 voix (la moitié des sièges plus un). Seuls les votes « pour » sont comptés.</Text>
+          <Text style={{ fontFamily: F.ui6, fontSize: 12, color: '#8C96B4' }}>{`Majorité requise : ${seuil} voix (majorité absolue des ${nbDeputes} députés en exercice).`} Seuls les votes « pour » sont comptés.</Text>
         </View>
       ) : null}
       {deposants.length && !scrutins.length ? (
@@ -265,6 +268,7 @@ export function QuestionsCensure({ date }: { date?: string }) {
 
 /** Résultat d'une motion de censure : voix pour, issue, et d'où viennent ces voix (par groupe). */
 function ResultatMotion({ numero, objet, pour, resultat }: { numero: number; objet: string; pour: number; resultat: string }) {
+  const seuil = useSeuilCensure();
   const { data } = useData();
   const f = useFichier<{ groupes: { groupe: string; pour: number; membres: number }[] }>(`scrutins/${numero}.json`);
   const live = useDetailLive(numero, !f.chargement && !f.donnees);
@@ -278,7 +282,7 @@ function ResultatMotion({ numero, objet, pour, resultat }: { numero: number; obj
       <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFFFFF' }}>{`Motion de ${auteur?.[1] ?? '…'}`}</Text>
       <Text style={{ fontFamily: F.serifX, fontSize: 20, color: adoptee ? '#FF8A80' : '#FFFFFF' }}>{`${pour} voix pour · ${adoptee ? 'adoptée : le Gouvernement est renversé' : 'rejetée'}`}</Text>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: '#ffffff22' }}>
-        <View style={{ width: `${Math.min(100, (pour / 289) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: adoptee ? '#FF8A80' : '#FFB74D' }} />
+        <View style={{ width: `${Math.min(100, (pour / seuil) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: adoptee ? '#FF8A80' : '#FFB74D' }} />
       </View>
       {groupes.length ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#C9D1E6' }}>{`Voix pour : ${groupes.join(' · ')}`}</Text> : null}
       <Text style={{ fontFamily: F.ui7, fontSize: 13, color: '#9FB3FF' }}>Qui a voté quoi →</Text>

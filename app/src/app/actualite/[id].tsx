@@ -2,6 +2,7 @@
  * Un dossier d'actualité : l'essentiel en haut, les questions qu'on se pose, la frise,
  * chaque recours au 49.3 avec ses propres motions, et les sources.
  */
+import { useSeuilCensure } from '@/data/useSeuil';
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -29,6 +30,7 @@ export default function DossierActu() {
   const { tous } = useDossiersActu();
   const auj = maintenantParis().date;
   const [ouverte, setOuverte] = useState<number | null>(null);
+  const seuil = useSeuilCensure();
   const d = tous.find((x) => x.id === id);
   if (!d) return <Screen back><Empty>Ce dossier n’est plus d’actualité. Retrouvez-le dans les actualités précédentes.</Empty></Screen>;
   const notions = d.notions.map((k) => NOTIONS.find((n) => n.cle === k)).filter((n): n is NonNullable<typeof n> => !!n);
@@ -99,7 +101,7 @@ export default function DossierActu() {
                     {m.groupes?.length || m.signataires ? <T3>{[m.groupes?.join(', '), m.signataires ? `${m.signataires} signataires` : ''].filter(Boolean).join(' · ')}</T3> : null}
                     <PastilleMotion statut={m.statut} />
                   </View>
-                  {m.scrutin ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: m.scrutin.adoptee ? '#1E8449' : '#C0392B' }}>{`${m.scrutin.pour} / 289`}</Text> : <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>}
+                  {m.scrutin ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: m.scrutin.adoptee ? '#1E8449' : '#C0392B' }}>{`${m.scrutin.pour} / ${seuil}`}</Text> : <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>}
                 </Pressable>
               ))}
               {r.motions[0] && !r.motions[0].scrutin ? <T3>{STATUTS_MOTION[r.motions[0].statut].explication}</T3> : null}

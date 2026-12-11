@@ -10,6 +10,7 @@ import { maintenantParis, useDirect, useScrutinsRecents } from './direct';
 import { useData } from './store';
 import { titreCourt } from './titres';
 import { useAlertesVeille, useEngagementsVeille } from './veille';
+import { useSeuilCensure } from './useSeuil';
 import type { EngagementOfficiel } from './engagements';
 import { lireAnnonces, nomTexteVise, type AnnonceMotions } from './annonces';
 import { jourEnClair, lienAnnonce } from './dossiersActu';
@@ -26,6 +27,7 @@ export function useAlertes(): Alerte[] {
   const n = maintenantParis();
   const recents = useScrutinsRecents();
   const veille = useAlertesVeille();
+  const seuil = useSeuilCensure();
   const engagements = useEngagementsVeille();
   return useMemo(() => {
     // 0. Serveur de veille (sources officielles lues chaque minute) : prioritaire, car il garde
@@ -53,7 +55,7 @@ export function useAlertes(): Alerte[] {
       const nb = a.nombre > 1 ? `${['', 'une', 'deux', 'trois', 'quatre', 'cinq'][a.nombre] ?? a.nombre} motions de censure` : 'une motion de censure';
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: lienAnnonce(a, data.textes), source: 'Dérouleur officiel : annonce de la prochaine séance',
         titre: `${nom ?? '49.3'} : ${nb} annoncée${a.nombre > 1 ? 's' : ''} pour ${jourEnClair(a.date, n.date)}`,
-        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel. Il faut 289 voix pour renverser le Gouvernement.` });
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel. Il faut ${seuil} voix pour renverser le Gouvernement.` });
     }
     // 2. Fil publié (données ouvertes) : 49.3 et motions de censure récents.
     for (const f of data.fil ?? []) {
@@ -69,7 +71,7 @@ export function useAlertes(): Alerte[] {
       const adoptee = /adopt/i.test(x.resultat);
       out.push({ id: `censure-${x.numero}`, gravite: adoptee ? 'majeure' : 'importante', date: x.date, lien: `/scrutin/${x.numero}`,
         titre: adoptee ? 'Motion de censure adoptée : le Gouvernement est renversé' : 'Motion de censure rejetée',
-        texte: `${auteur ? `Motion de ${auteur} : ` : ''}${x.pour} voix pour, ${adoptee ? 'plus que' : 'moins que'} les 289 nécessaires.` });
+        texte: `${auteur ? `Motion de ${auteur} : ` : ''}${x.pour} voix pour, ${adoptee ? 'plus que' : 'moins que'} les ${seuil} nécessaires.` });
     }
     // 4. Motions de censure inscrites à l'ordre du jour (aujourd'hui ou demain).
     const demain = (() => { const [y, m, dd] = n.date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + 1)).toISOString().slice(0, 10); })();
@@ -77,11 +79,11 @@ export function useAlertes(): Alerte[] {
       if (e.organe !== 'seance' || e.etat === 'annulee' || (e.date !== n.date && e.date !== demain)) continue;
       const p = (e.points?.length ? e.points : [e.objet]).find((x) => /motions? de censure/i.test(x) && !/^vote|proposition de loi/i.test(x));
       if (p && !out.some((a) => a.id.startsWith('censure-') && a.date === e.date)) out.push({ id: `motions-${e.date}`, gravite: 'importante', date: e.date, lien: `/journee/${e.date}`,
-        titre: `${titreCourt(p).titre} ${e.date === n.date ? 'aujourd’hui' : 'demain'}`, texte: `Discussion à la séance de ${e.heure}, puis vote. Il faut 289 voix pour renverser le Gouvernement.` });
+        titre: `${titreCourt(p).titre} ${e.date === n.date ? 'aujourd’hui' : 'demain'}`, texte: `Discussion à la séance de ${e.heure}, puis vote. Il faut ${seuil} voix pour renverser le Gouvernement.` });
     }
     // Une alerte par événement, la plus grave d'abord.
     const uniques = new Map<string, Alerte>();
     for (const a of out) if (!uniques.has(a.id)) uniques.set(a.id, a);
     return [...uniques.values()].sort((a, b) => (a.gravite === b.gravite ? (a.date < b.date ? 1 : -1) : a.gravite === 'majeure' ? -1 : 1));
-  }, [d.derouleur, data, n.date, recents, veille, engagements]);
+  }, [d.derouleur, data, n.date, recents, veille, engagements, seuil]);
 }

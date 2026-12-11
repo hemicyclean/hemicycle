@@ -79,6 +79,10 @@ jobs:
           curl -sS "$URL/alertes"; echo
           curl -sS "$URL/engagements" | head -c 1500; echo
           test "$OK" = oui
+      - name: Contrôle sur les données réellement publiées
+        run: |
+          npx --yes esbuild@0.25 veille/test/controle-donnees.mjs --bundle --platform=node --format=esm --outfile=veille/test/.controle.mjs --log-level=warning
+          node veille/test/.controle.mjs "$URL"
       - name: Publier l'adresse pour l'appli
         run: |
           printf '{"url":"%s"}\n' "$URL" > config/veille.json

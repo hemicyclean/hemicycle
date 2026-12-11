@@ -9,7 +9,7 @@ export const NATURES: Record<string, [string, string]> = {
   article: ['Vote sur un article', 'Les députés adoptent ou suppriment un article du texte. Ce n’est pas le vote sur le texte entier.'],
   amendement: ['Vote sur un amendement', 'Les députés se prononcent sur une proposition de modification. Voter contre un amendement n’est pas voter contre le texte.'],
   motion: ['Vote sur une motion de procédure', 'Par exemple une motion de rejet préalable ou de renvoi en commission.'],
-  censure: ['Motion de censure', 'Seuls les votes pour la censure sont comptés ; il en faut 289 pour renverser le Gouvernement.'],
+  censure: ['Motion de censure', 'Seuls les votes pour la censure sont comptés ; il faut la majorité absolue des députés en exercice pour renverser le Gouvernement.'],
   autre: ['Autre vote', 'Résolution, déclaration du Gouvernement ou vote de procédure.'],
 };
 

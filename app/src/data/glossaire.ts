@@ -129,13 +129,13 @@ export const NOTIONS: Notion[] = [
     detail: [
       'Après une délibération du Conseil des ministres, le Premier ministre « engage la responsabilité » du Gouvernement sur un texte. Le débat s’arrête et le texte est considéré comme adopté, sauf si une motion de censure est déposée dans les 24 heures puis votée.',
       'Depuis la révision constitutionnelle de 2008, le 49.3 peut être utilisé sans limite pour les budgets de l’État et de la Sécurité sociale, et pour un seul autre texte par session.',
-      'La motion de censure doit être signée par au moins un dixième des députés, et elle ne peut être votée que 48 heures après son dépôt. Elle n’est adoptée que si une majorité absolue des membres de l’Assemblée (289 députés) la vote.',
+      'La motion de censure doit être signée par au moins un dixième des députés, et elle ne peut être votée que 48 heures après son dépôt. Elle n’est adoptée que si une majorité absolue des membres de l’Assemblée (289 députés quand les 577 sièges sont pourvus, un peu moins quand des sièges sont vacants : 288 avec 574 députés en exercice) la vote.',
     ],
     sources: [S.constitution, S.art493, S.f64],
   },
   {
     cle: 'motion-censure', titre: 'La motion de censure', motif: /motion de censure|censure/i,
-    express: 'Les députés peuvent renverser le Gouvernement en votant une motion de censure. Il faut la majorité absolue des membres de l’Assemblée, soit 289 voix.',
+    express: 'Les députés peuvent renverser le Gouvernement en votant une motion de censure. Il faut la majorité absolue des membres de l’Assemblée, soit 289 voix quand les 577 sièges sont pourvus ; le seuil baisse quand des sièges sont vacants.',
     detail: [
       'Une motion de censure peut être déposée à l’initiative des députés (article 49, alinéa 2) ou en réponse à un 49.3 (article 49, alinéa 3). Elle doit être signée par au moins un dixième des députés et le vote a lieu au moins 48 heures après le dépôt.',
       'Seuls les votes pour la censure sont comptés. Si elle est adoptée, le Premier ministre doit remettre la démission du Gouvernement au Président de la République.',

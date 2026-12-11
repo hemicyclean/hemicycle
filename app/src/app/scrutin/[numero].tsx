@@ -1,4 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
+import { useSeuilCensure } from '@/data/useSeuil';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -25,6 +26,8 @@ export default function FicheScrutin() {
   const erreur = !s ? f.erreur : null;
   const [groupe, setGroupe] = useState<string | null>(null);
   const [vote, setVote] = useState<'pours' | 'contres' | 'abstentions' | null>(null);
+  const seuil = useSeuilCensure();
+  const nbDeputes = data.deputes.length;
   if (chargement) return <Screen back><ActivityIndicator /></Screen>;
   if (!s || erreur) return (
     <Screen back>
@@ -84,7 +87,7 @@ export default function FicheScrutin() {
           <T3>Délégations de vote comprises. Touchez un nom pour ouvrir la fiche du député.</T3>
         </Card>
       ) : <T3>Touchez « Pour », « Contre » ou « Abstentions » pour voir la liste des députés.</T3>}
-      <T3>{s.categorie === 'censure' ? `Majorité requise : 289 voix (majorité absolue des membres de l’Assemblée).` : `${s.votants} votants, ${s.exprimes} suffrages exprimés ; majorité requise : ${s.requis}. Les abstentions ne comptent pas dans les suffrages exprimés.`}</T3>
+      <T3>{s.categorie === 'censure' ? `Majorité requise : ${s.requis || seuil} voix (majorité absolue des membres de l’Assemblée${s.requis ? ', chiffre officiel du scrutin' : `, soit ${nbDeputes} députés en exercice`}).` : `${s.votants} votants, ${s.exprimes} suffrages exprimés ; majorité requise : ${s.requis}. Les abstentions ne comptent pas dans les suffrages exprimés.`}</T3>
 
       <Section>
         <H2>Qui a voté quoi</H2>
