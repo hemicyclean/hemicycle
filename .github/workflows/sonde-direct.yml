@@ -1,22 +1,30 @@
 name: Sonde (diagnostic)
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Places dans l'hémicycle (données ouvertes)
+      - name: Plan de l'hémicycle (site officiel) et places (données ouvertes)
         run: |
+          mkdir s && cd s
+          curl -sL -A "Mozilla/5.0" "https://www.assemblee-nationale.fr/dyn/vos-deputes/hemicycle" -o hemicycle.html
+          curl -sL -A "Mozilla/5.0" "https://www.assemblee-nationale.fr/assets/build/hemicycle_page.js" -o hemicycle_page.js
           curl --http1.1 -fsSL https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip -o a.zip && unzip -q a.zip -d a
-          grep -rho '"placeHemicycle": *"[^"]*"' a | head -5; echo "nb: $(grep -rho '"placeHemicycle": *"[0-9]*"' a | sort -u | wc -l)"
-          grep -rh -o '"placeHemicycle": *[^,]*' a | sort | uniq -c | sort -rn | head -3
-      - name: Plan de l'hémicycle (site)
-        run: |
-          for u in "https://www.assemblee-nationale.fr/dyn/vos-deputes/hemicycle" "https://www.assemblee-nationale.fr/dyn/deputes/PA840781"; do
-            echo "=== $u"; curl -sL -A "Mozilla/5.0" "$u" -o p.html; wc -c p.html
-            grep -o '<svg[^>]*>' p.html | head -5
-            grep -oE '(id|data-place|data-siege|data-seat)="[^"]*"' p.html | grep -iE 'siege|seat|place|hemicycle|s[0-9]+' | head -15
-            grep -oE '<(path|circle|rect|use)[^>]{0,200}' p.html | head -8
-            grep -oiE '[^"]*hemicycle[^"]*\.(svg|json|js)' p.html | sort -u | head
-          done
+          python3 - <<'PY'
+          import json, glob
+          out = {}
+          for f in glob.glob('a/**/acteur/*.json', recursive=True):
+              a = json.load(open(f))['acteur']; uid = a['uid']['#text'] if isinstance(a['uid'], dict) else a['uid']
+              m = a['mandats']['mandat']; m = m if isinstance(m, list) else [m]
+              for x in m:
+                  if x.get('typeOrgane') == 'ASSEMBLEE' and not x.get('dateFin'):
+                      p = (x.get('mandature') or {}).get('placeHemicycle')
+                      if p: out[uid] = p
+          json.dump(out, open('places.json', 'w'))
+          print(len(out))
+          PY
+          rm -rf a a.zip
+          git init -q -b sonde && git add -A && git -c user.name=sonde -c user.email=sonde@users.noreply.github.com commit -qm sonde
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sonde
