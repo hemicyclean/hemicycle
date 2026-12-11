@@ -8,6 +8,8 @@ import { Icon } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { contexteJournee, expliquerTexte, libelleCompte, STATUTS_TEXTE, type StatutTexte, type TexteDuJour } from '@/data/journee';
 import { useProgramme, type Diapo } from '@/data/programme';
+import { useDossiersActu } from '@/data/useDossiersActu';
+import { jourCourt } from '@/data/dossiersActu';
 import { formatJour, minutes, useData, versDate } from '@/data/store';
 import { useAmendements } from '@/data/activite';
 import { useFocusCollaborateur } from '@/data/profil';
@@ -58,6 +60,18 @@ export default function Programme() {
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const pro = profil?.type === 'depute' || profil?.type === 'collaborateur';
+  // L'essentiel : exactement la même information que l'accueil et les actualités (data/dossiersActu.ts).
+  const essentiel = useDossiersActu().une[0];
+  const diapoEssentiel: Diapositive | null = essentiel ? { cle: 'essentiel', contenu: (
+    <>
+      <Sur couleur={doux}>{`L’essentiel · ${essentiel.nom}`}</Sur>
+      <Gros taille={30}>{essentiel.titre}</Gros>
+      <Sur>{essentiel.statut}</Sur>
+      <Corps>{essentiel.resume}</Corps>
+      {essentiel.prochaine ? <Petit>{`Prochaine étape : ${essentiel.prochaine.libelle.charAt(0).toLowerCase() + essentiel.prochaine.libelle.slice(1)}, ${jourCourt(essentiel.prochaine.date, n.date)}${essentiel.prochaine.heure ? ` à ${essentiel.prochaine.heure.replace('h00', ' h')}` : ''}`}</Petit> : null}
+      <Bouton plein onPress={() => router.push(essentiel.lien as never)}>Le détail</Bouton>
+    </>
+  ) } : null;
   const { deputes: mesDeputes, actifs, focus, choisir } = useFocusCollaborateur();
   const slidesPro = useMemo<Diapositive[]>(() => {
     if (!pro) return [];
@@ -305,7 +319,7 @@ export default function Programme() {
     ) });
     return l;
   }, [pro, data, journee, diapos, n.date, profil, suivis, changement]); // eslint-disable-line react-hooks/exhaustive-deps
-  const slides = pro ? slidesPro : slidesPublic;
+  const slides = [...(diapoEssentiel ? [diapoEssentiel] : []), ...(pro ? slidesPro : slidesPublic)];
 
   const [i, setI] = useState(0);
   const [pause, setPause] = useState(false);

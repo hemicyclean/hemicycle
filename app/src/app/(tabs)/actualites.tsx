@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CarteUne, LigneDossier, LigneInfo } from '@/components/Actu';
+import { CarteTermine, CarteUne, LigneDossier, LigneInfo } from '@/components/Actu';
 import { go } from '@/components/items';
 import { BadgeStatut } from '@/components/Journee';
 import { Card, Chip, H2, Icon, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
@@ -25,7 +25,7 @@ const jourLong = (iso: string) => versDate(iso).toLocaleDateString('fr-FR', { we
 export default function Actualites() {
   const { data, profil } = useData();
   const auj = maintenantParis().date;
-  const { une, enCours, infos, tous } = useDossiersActu();
+  const { une, enCours, infos, tous, plusTot } = useDossiersActu();
   const { evenements } = useActualites();
   const [tout, setTout] = useState(false);
   // Pour un député ou un collaborateur : ce qui touche ses textes suivis, à part de l'actualité générale.
@@ -37,7 +37,8 @@ export default function Actualites() {
   const infosJour = infos.filter((x) => x.date === auj);
   const infosAvant = infos.filter((x) => x.date < auj);
   const precedentes = evenements.filter((e) => e.date < auj);
-  const jourAujourdhui = evenements.find((e) => e.date === auj);
+  // La journée d'aujourd'hui n'est pas répétée en carte quand ses motions de censure sont déjà présentées.
+  const jourAujourdhui = evenements.find((e) => e.date === auj && !((e.type === 'censure' || e.type === '493') && plusTot.length));
   const aVenir = evenements.filter((e) => e.date > auj).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 3);
   return (
     <Screen>
@@ -51,6 +52,13 @@ export default function Actualites() {
         {une.length ? une.map((d, k) => <CarteUne key={d.id} d={d} auj={auj} premiere={k === 0} enfants={tous.filter((x) => d.enfants?.includes(x.id))} />) : <Card style={{ padding: 16 }}><T2>Pas d’événement majeur en ce moment.</T2></Card>}
       </Section>
 
+      {plusTot.length ? (
+        <Section gap={10}>
+          <H2>Plus tôt dans la journée</H2>
+          {plusTot.map((t) => <CarteTermine key={t.id} t={t} />)}
+        </Section>
+      ) : null}
+
       {pourVous.length ? (
         <Section gap={0}>
           <H2>Pour votre activité</H2>
@@ -59,11 +67,11 @@ export default function Actualites() {
         </Section>
       ) : null}
 
-      <Section gap={10}>
+      {infosJour.length || jourAujourdhui || !plusTot.length ? <Section gap={10}>
         <H2>Aujourd’hui</H2>
         {infosJour.length ? <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{infosJour.map((x, k) => <LigneInfo key={x.id} i={x} auj={auj} derniere={k === infosJour.length - 1} />)}</Card> : null}
-        {jourAujourdhui ? <CarteEvenement e={jourAujourdhui} /> : !infosJour.length ? <Card style={{ padding: 16 }}><T2>Pas de séance publique aujourd’hui.</T2></Card> : null}
-      </Section>
+        {jourAujourdhui ? <CarteEvenement e={jourAujourdhui} /> : !infosJour.length && !plusTot.length ? <Card style={{ padding: 16 }}><T2>Pas d’autre événement aujourd’hui.</T2></Card> : null}
+      </Section> : null}
 
       {aVenir.length || enCoursAffiches.length ? (
         <Section gap={10}>

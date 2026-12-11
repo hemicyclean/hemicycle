@@ -59,8 +59,8 @@ export interface Recours {
   objet?: string;
   lecture?: string; lectureCode?: string;
   engagement?: { date: string; moment?: string; source: 'acte' | 'officiel' | 'annonce' };
-  /** Actualité officielle de l'Assemblée qui décrit ce recours. */
-  url?: string;
+  /** Actualité officielle de l'Assemblée qui décrit ce recours, et heure à laquelle Hémicycle l'a lue. */
+  url?: string; recupereLe?: string;
   discussion?: { date: string; heure?: string; nombre: number; source: 'ordre-du-jour' | 'actualite' | 'derouleur' };
   motions: MotionCensure[];
   depots: string[];
@@ -76,6 +76,10 @@ export interface Dossier {
   /** Sujet, en surtitre (« Projet de loi de finances 2027 »). */
   nom: string;
   titre: string; resume: string; etat: EtatDossier;
+  /** Statut explicite, jamais un « en cours » générique (« En attente de vote · lundi 14 déc. à 9 h »). */
+  statut: string;
+  /** Contrôles de cohérence avant publication : ce qui a été écarté ou reste à confirmer. */
+  controles?: string[];
   /** Date du dernier développement (ou de l'échéance à venir). */
   date: string;
   prochaine?: Etape;
@@ -104,6 +108,15 @@ export function jourEnClair(iso: string, auj: string, avecArticle = false) {
   const [y, m, d] = iso.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d));
   return `${avecArticle ? 'le ' : ''}${e > 1 && e < 7 ? JOURS[dt.getUTCDay()] + ' ' : ''}${d === 1 ? '1er' : d} ${MOIS[m - 1]}`;
 }
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+/** « aujourd’hui », « demain », « lundi 14 déc. » */
+export function jourCourt(iso: string, auj: string) {
+  const e = ecart(iso, auj);
+  if (e === 0) return 'aujourd’hui'; if (e === 1) return 'demain'; if (e === -1) return 'hier';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${e > 1 && e < 7 ? JOURS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' : ''}${d === 1 ? '1er' : d} ${MOIS_COURTS[m - 1]}`;
+}
+const jourSemaine = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${JOURS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d === 1 ? '1er' : d} ${MOIS[m - 1]}`; };
 const rang = (n: number) => (n === 1 ? '1er' : `${n}e`);
 const LECTURES: Record<string, string> = { AN1: 'première lecture', ANNLEC: 'nouvelle lecture', ANLDEF: 'lecture définitive', AN2: 'deuxième lecture', AN3: 'troisième lecture' };
 
@@ -130,7 +143,7 @@ export function lienAnnonce(a: AnnonceMotions, textes: Texte[]): string {
   return t ? `/actualite/censure-${t.id}` : `/journee/${a.date}`;
 }
 
-interface Discussion { texte?: string; date: string; publieLe?: string; heure?: string; nombre: number; objet?: string; source: 'ordre-du-jour' | 'actualite' | 'derouleur'; auteurs: { texte: string; signataires: number }[]; officielles?: MotionDeposee[]; engagementOfficiel?: { date: string; moment?: string }; lecture?: string; url?: string }
+interface Discussion { texte?: string; date: string; publieLe?: string; heure?: string; nombre: number; objet?: string; source: 'ordre-du-jour' | 'actualite' | 'derouleur'; auteurs: { texte: string; signataires: number }[]; officielles?: MotionDeposee[]; engagementOfficiel?: { date: string; moment?: string }; lecture?: string; url?: string; recupereLe?: string }
 interface ScrutinMotion { numero: number; date: string; objet: string; pour: number; adoptee: boolean }
 
 const objetDe = (p: string) => {
@@ -168,7 +181,7 @@ function discussions(data: Donnees, annonces: AnnonceMotions[], engagements: Eng
     const t = texteDepuis(nomTexteVise(e) ?? e.intitule, data.textes);
     if (e.examen) {
       const deja = out.find((d) => d.date === e.examen!.date && d.texte === t?.id);
-      const infos = { objet: e.partie, officielles: e.motions, engagementOfficiel: e.engagement, lecture: e.lecture, url: e.url };
+      const infos = { objet: e.partie, officielles: e.motions, engagementOfficiel: e.engagement, lecture: e.lecture, url: e.url, recupereLe: e.recupereLe };
       if (deja) Object.assign(deja, { ...infos, nombre: Math.max(deja.nombre, e.motions.length) });
       else out.push({ texte: t?.id, date: e.examen.date, heure: e.examen.heure, nombre: e.motions.length, source: 'actualite', auteurs: [], ...infos });
     }
@@ -189,13 +202,13 @@ function discussions(data: Donnees, annonces: AnnonceMotions[], engagements: Eng
 }
 
 /** Les recours au 49.3 d'un texte, chacun avec ses propres motions. */
-function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[], auj: string, enExamen = false): Recours[] {
+function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[], auj: string, enExamen = false, scrutinsPris: Set<number> = new Set()): Recours[] {
   const actes = t.chronologie ?? [];
   const dgvt = actes.filter((a) => /-DGVT$/.test(a.code)).sort((a, b) => (a.date < b.date ? -1 : 1));
   const depots = actes.filter((a) => /-MOTION$/.test(a.code)).map((a) => a.date);
   const ds = disc.filter((d) => d.texte === t.id).sort((a, b) => (a.date < b.date ? -1 : 1));
   const pris = new Set<number>();
-  type Brouillon = Omit<Recours, 'id' | 'texteId' | 'rang' | 'issue' | 'motions'> & { motions: Partial<MotionCensure>[] };
+  type Brouillon = Omit<Recours, 'id' | 'texteId' | 'rang' | 'issue' | 'motions'> & { motions: (Partial<MotionCensure> & { autres?: number; scrutinOfficiel?: number })[] };
   const rs: Brouillon[] = [];
   for (const d of ds) {
     // L'engagement officiel le plus récent, publié avant la discussion et pas encore rattaché.
@@ -206,9 +219,9 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
     const famille = (x: string) => x.split(/,\s*| et /)[0].replace(/^(M\.|Mme|MM\.|Mmes)\s*/, '').trim().toLowerCase().split(' ').pop() ?? '';
     const off = d.officielles ?? [];
     const motionsBrutes: Partial<MotionCensure>[] = d.auteurs.length
-      ? d.auteurs.map((x) => { const o = off.find((m) => famille(m.auteurs) === famille(x.texte)); return { auteurs: x.texte, signataires: x.signataires, depot: o?.date, depotHeure: o?.heure, document: o?.document }; })
-      : off.map((o) => ({ auteurs: o.auteurs, signataires: o.signataires, depot: o.date, depotHeure: o.heure, document: o.document }));
-    rs.push({ objet: d.objet, lecture: a ? LECTURES[a.code.replace(/-DGVT$/, '')] : d.lecture, lectureCode: a?.code.replace(/-DGVT$/, ''), url: d.url,
+      ? d.auteurs.map((x) => { const o = off.find((m) => famille(m.auteurs) === famille(x.texte)); return { auteurs: x.texte, signataires: x.signataires, autres: x.signataires - x.texte.split(/,\s*| et /).length, depot: o?.date, depotHeure: o?.heure, document: o?.document, scrutinOfficiel: o?.scrutin }; })
+      : off.map((o) => ({ auteurs: o.auteurs, signataires: o.signataires, autres: o.autres, depot: o.date, depotHeure: o.heure, document: o.document, scrutinOfficiel: o.scrutin }));
+    rs.push({ objet: d.objet, lecture: a ? LECTURES[a.code.replace(/-DGVT$/, '')] : d.lecture, lectureCode: a?.code.replace(/-DGVT$/, ''), url: d.url, recupereLe: d.recupereLe,
       engagement: a ? { date: a.date, source: 'acte' } : d.engagementOfficiel ? { ...d.engagementOfficiel, source: 'officiel' } : d.publieLe && d.publieLe <= d.date ? { date: d.publieLe, source: 'annonce' } : undefined,
       discussion: { date: d.date, heure: d.heure, nombre: d.nombre, source: d.source },
       motions: motionsBrutes, depots: depots.filter((x) => x >= (a?.date ?? d.engagementOfficiel?.date ?? d.publieLe ?? d.date) && x <= d.date) });
@@ -218,19 +231,35 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
     rs.push({ lecture: LECTURES[a.code.replace(/-DGVT$/, '')], lectureCode: a.code.replace(/-DGVT$/, ''), engagement: { date: a.date, source: 'acte' }, motions: [], depots: depots.filter((x) => x >= a.date) });
   });
   rs.sort((a, b) => ((a.engagement?.date ?? a.discussion!.date) < (b.engagement?.date ?? b.discussion!.date) ? -1 : 1));
-  // Votes : scrutins du jour de la discussion, rattachés par le nom des auteurs.
-  const utilises = new Set<number>();
+  // Votes : rattachement certain seulement.
+  //  1. lien officiel motion → scrutin publié par l'Assemblée ;
+  //  2. sinon, nom du premier signataire, à condition qu'aucune autre motion votée le même jour (tous textes
+  //     confondus) n'ait le même premier signataire ; en cas d'homonymie, le nombre de cosignataires départage ;
+  //  3. sinon, aucun rattachement (le résultat reste « en attente de confirmation »).
+  const fam = (x?: string) => (x ?? '').split(/,\s*| et /)[0].replace(/^(M\.|Mme|MM\.|Mmes)\s*/, '').trim().toLowerCase().split(' ').pop() ?? '';
+  const autresDe = (objet: string) => Number(objet.match(/ et (\d+) (?:autres )?députés/i)?.[1] ?? NaN);
   for (const r of rs) {
     if (!r.discussion) continue;
-    const duJour = scrutins.filter((s) => s.date === r.discussion!.date && !utilises.has(s.numero));
-    const autresDiscussionsCeJour = disc.filter((d) => d.date === r.discussion!.date).length;
+    const jour = r.discussion.date;
+    const duJour = scrutins.filter((s) => s.date === jour);
+    const motionsDuJour = disc.filter((x) => x.date === jour).flatMap((x) => (x.auteurs.length ? x.auteurs.map((a) => ({ f: fam(a.texte), n: a.signataires - a.texte.split(/,\s*| et /).length })) : (x.officielles ?? []).map((o) => ({ f: fam(o.auteurs), n: o.autres }))));
     for (const m of r.motions) {
-      const nomFamille = (m.auteurs ?? '').split(/,\s*| et /)[0].replace(/^(M\.|Mme|MM\.|Mmes)\s*/, '').trim().toLowerCase();
-      const s = duJour.find((x) => !utilises.has(x.numero) && nomFamille && x.objet.toLowerCase().includes(nomFamille));
-      if (s) { m.scrutin = { numero: s.numero, pour: s.pour, adoptee: s.adoptee }; utilises.add(s.numero); }
+      let s: ScrutinMotion | undefined;
+      if (m.scrutinOfficiel) s = scrutins.find((x) => x.numero === m.scrutinOfficiel);
+      else if (m.auteurs) {
+        const f = fam(m.auteurs);
+        const homonymes = motionsDuJour.filter((x) => x.f === f);
+        const cands = duJour.filter((x) => !scrutinsPris.has(x.numero) && f && x.objet.toLowerCase().includes(f));
+        if (homonymes.length <= 1 && cands.length === 1) s = cands[0];
+        else if (m.autres != null && homonymes.filter((x) => x.n === m.autres).length === 1) {
+          const c2 = cands.filter((x) => autresDe(x.objet) === m.autres);
+          if (c2.length === 1) s = c2[0];
+        }
+      }
+      if (s && !scrutinsPris.has(s.numero)) { m.scrutin = { numero: s.numero, pour: s.pour, adoptee: s.adoptee }; scrutinsPris.add(s.numero); }
     }
-    if (!r.motions.length && autresDiscussionsCeJour === 1) {
-      for (const s of duJour) { r.motions.push({ auteurs: s.objet.match(/par (.+?)(?: et \d+ (?:autres )?députés)?\.?$/i)?.[1], scrutin: { numero: s.numero, pour: s.pour, adoptee: s.adoptee } }); utilises.add(s.numero); }
+    if (!r.motions.length && disc.filter((x) => x.date === jour).length === 1) {
+      for (const s of duJour.filter((x) => !scrutinsPris.has(x.numero))) { r.motions.push({ auteurs: s.objet.match(/par (.+?)(?: et \d+ (?:autres )?députés)?\.?$/i)?.[1], scrutin: { numero: s.numero, pour: s.pour, adoptee: s.adoptee } }); scrutinsPris.add(s.numero); }
     }
   }
   const slug = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -242,7 +271,9 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
     while (d && brutes.length < d.nombre) brutes.push({});
     const depots = [...r.depots].sort();
     const motions: MotionCensure[] = brutes.map((m, i) => {
-      const depot = m.depot ?? (m.auteurs ? depots[i] ?? depots[0] : undefined);
+      // Date de dépôt : seulement celle publiée pour CETTE motion (jamais déduite d'un acte non nominatif).
+      const depot = m.depot;
+      void depots; void i;
       // Déposée = dépôt confirmé par une source officielle (acte, actualité de l'Assemblée, ordre du jour nominatif).
       const deposee = !!(depot || m.auteurs);
       const statut: StatutMotion = m.scrutin ? (m.scrutin.adoptee ? 'adoptee' : 'rejetee')
@@ -250,14 +281,15 @@ function recoursDuTexte(t: Texte, disc: Discussion[], scrutins: ScrutinMotion[],
         : !deposee ? 'annoncee'
         : d?.source === 'ordre-du-jour' ? 'examen-programme'
         : d ? 'examen-annonce' : 'deposee';
-      return { ...m, id: `${id}-m${i + 1}`, rang: i + 1, statut, depot, examen: d ? { date: d.date, heure: d.heure, confirme: d.source === 'ordre-du-jour' } : undefined };
+      const { autres: _a, scrutinOfficiel: _s, ...propre } = m as typeof m & { autres?: number; scrutinOfficiel?: number }; void _a; void _s;
+      return { ...propre, id: `${id}-m${i + 1}`, rang: i + 1, statut, depot, examen: d ? { date: d.date, heure: d.heure, confirme: d.source === 'ordre-du-jour' } : undefined };
     });
     const votes = motions.filter((m) => m.scrutin);
     const attendues = d?.nombre ?? 0;
     let issue: IssueRecours;
     if (votes.some((m) => m.scrutin!.adoptee)) issue = 'adoptee';
     else if (d && votes.length && votes.length >= attendues) issue = 'rejetees';
-    else if (d && votes.length) issue = 'votes-en-cours';
+    else if (d && votes.length) issue = d.date === auj && enExamen ? 'votes-en-cours' : 'resultat-attendu';
     else if (d && motions.length && motions.every((m) => m.statut === 'annoncee')) issue = 'depot-annonce';
     else if (d && d.date >= auj) issue = 'motions-a-voter';
     else if (d) issue = 'resultat-attendu';
@@ -297,41 +329,46 @@ function dossierCensure(t: Texte, rs: Recours[], data: Donnees, auj: string, pro
   const nouveau = rs.length > 1 ? 'Nouveau 49.3' : '49.3';
   const d = der.discussion;
   const quand = d ? jourEnClair(d.date, auj) : '';
-  let titre = ''; let resume = ''; let etat: EtatDossier = 'en-cours';
+  let titre = ''; let resume = ''; let etat: EtatDossier = 'a-venir'; let statut = '';
+  const hd = d?.heure ? ` à ${d.heure.replace('h00', ' h')}` : '';
+  const quandCourt = d ? jourCourt(d.date, auj) : '';
   const nbPrec = prec?.motions.filter((m) => m.scrutin).length ?? 0;
   const rappelPrec = prec && prec.issue === 'rejetees' ? ` ${nbPrec > 1 ? `Les ${NB[nbPrec]} motions précédentes ont été rejetées` : 'La motion précédente a été rejetée'}${prec.discussion ? ` ${jourEnClair(prec.discussion.date, auj, true)}` : ''}.` : '';
   switch (der.issue) {
     case 'depot-annonce':
       titre = `${nouveau} : ${nbMotions(d!.nombre)} annoncée${d!.nombre > 1 ? 's' : ''}`;
       resume = `Le Gouvernement a engagé sa responsabilité${surQuoi(der)}${der.objet ? ' du texte' : ''}. Examen annoncé ${quand}${d!.heure ? ` à ${d!.heure.replace('h00', ' h')}` : ''}, à confirmer par l’ordre du jour officiel.${rappelPrec}`;
-      etat = 'a-venir'; break;
+      etat = 'a-venir'; statut = `Motions annoncées · dépôt à confirmer`; break;
     case 'motions-a-voter': {
       const dep = der.motions.filter((m) => m.statut !== 'annoncee').length;
       const confirme = d!.source === 'ordre-du-jour';
       const h = d!.heure ? ` à ${d!.heure.replace('h00', ' h')}` : '';
       titre = d!.date === auj ? `${nouveau} : ${nbMotions(dep || d!.nombre)} votée${(dep || d!.nombre) > 1 ? 's' : ''} aujourd’hui` : `${nouveau} : ${dep ? `${nbMotions(dep)} déposée${dep > 1 ? 's' : ''}` : nbMotions(d!.nombre)}`;
       resume = `Le Gouvernement a engagé sa responsabilité${surQuoi(der)}${der.objet ? ' du texte' : ''}${der.lecture ? ` (${der.lecture})` : ''}. ${confirme ? `Vote ${quand}${h}` : `Vote annoncé ${quand}${h}`} : 289 voix sont nécessaires pour renverser le Gouvernement.${rappelPrec}`;
-      etat = d!.date === auj ? 'en-cours' : 'a-venir'; break;
+      const enExam = der.motions.some((m) => m.statut === 'en-examen');
+      etat = enExam ? 'en-cours' : 'a-venir';
+      statut = enExam ? 'Motions en cours d’examen' : `${confirme ? 'Examen programmé' : 'En attente de vote'} · ${confirme ? '' : 'annoncé '}${quandCourt}${hd}`;
+      break;
     }
     case 'votes-en-cours':
-      titre = 'Motions de censure : vote en cours'; resume = `${resultatPhrase(der)} Les autres résultats arrivent.`; break;
+      titre = 'Motions de censure : vote en cours'; resume = `${resultatPhrase(der)} Les autres résultats arrivent.`; etat = 'en-cours'; statut = 'Vote en cours'; break;
     case 'resultat-attendu':
-      titre = 'Motions de censure : résultat en attente'; resume = `Les motions ont été discutées ${jourEnClair(d!.date, auj, true)}. Le résultat officiel n’est pas encore publié.`; break;
+      titre = 'Motions de censure : résultat en attente de confirmation'; resume = `${resultatPhrase(der) ? `${resultatPhrase(der)} ` : ''}${der.motions.filter((m) => !m.scrutin).length} résultat${der.motions.filter((m) => !m.scrutin).length > 1 ? 's' : ''} pas encore rattaché${der.motions.filter((m) => !m.scrutin).length > 1 ? 's' : ''} avec certitude à sa motion.`; statut = 'Information en attente de confirmation'; break;
     case 'rejetees':
       titre = `Motion${(d?.nombre ?? 1) > 1 ? 's' : ''} de censure rejetée${(d?.nombre ?? 1) > 1 ? 's' : ''} : le Gouvernement reste en place`;
       resume = `${resultatPhrase(der)} ${der.objet ? `${maj(der.objet)} du texte est donc considérée comme adoptée` : 'Le texte est donc considéré comme adopté'}${der.lecture ? ` en ${der.lecture}` : ''}.`;
-      etat = ecart(auj, d!.date) <= 1 ? 'en-cours' : 'termine'; break;
+      etat = 'termine'; statut = 'Motions rejetées · texte considéré comme adopté à cette étape'; break;
     case 'adoptee':
       titre = 'Motion de censure adoptée : le Gouvernement est renversé';
-      resume = `${resultatPhrase(der)} Le Premier ministre doit remettre la démission du Gouvernement et le texte est rejeté.`; break;
+      resume = `${resultatPhrase(der)} Le Premier ministre doit remettre la démission du Gouvernement et le texte est rejeté.`; etat = 'en-cours'; statut = 'Motion adoptée · Gouvernement renversé'; break;
     case 'motions-deposees':
       titre = `${nouveau} : motion de censure déposée`;
-      resume = `Le Gouvernement a engagé sa responsabilité${der.engagement ? ` ${jourEnClair(der.engagement.date, auj, true)}` : ''}. Une motion de censure a été déposée : la date du vote n’est pas encore publiée.`; break;
+      resume = `Le Gouvernement a engagé sa responsabilité${der.engagement ? ` ${jourEnClair(der.engagement.date, auj, true)}` : ''}. Une motion de censure a été déposée : la date du vote n’est pas encore publiée.`; statut = 'Motion déposée · date d’examen à venir'; break;
     case 'delai-depot':
       titre = `${nouveau} : le Gouvernement engage sa responsabilité`;
-      resume = 'Les députés ont 24 heures pour déposer une motion de censure. Sans motion adoptée, le texte sera considéré comme adopté.'; break;
+      resume = 'Les députés ont 24 heures pour déposer une motion de censure. Sans motion adoptée, le texte sera considéré comme adopté.'; statut = 'Délai de dépôt des motions ouvert'; break;
     case 'sans-motion':
-      titre = '49.3 : pas de motion de censure'; resume = 'Aucune motion de censure n’a été publiée : le texte est considéré comme adopté.'; etat = 'termine'; break;
+      titre = '49.3 : pas de motion de censure'; resume = 'Aucune motion de censure n’a été publiée : le texte est considéré comme adopté.'; etat = 'termine'; statut = 'Texte considéré comme adopté à cette étape'; break;
   }
 
   // Frise : grandes étapes du texte, puis chaque recours au 49.3 et ses motions.
@@ -356,7 +393,7 @@ function dossierCensure(t: Texte, rs: Recours[], data: Donnees, auj: string, pro
       frise.push({ date: r.discussion.date, heure: r.discussion.heure, marque: true,
         libelle: fini ? `${maj(nbMotions(r.motions.filter((m) => m.scrutin).length || r.discussion.nombre))} : ${r.issue === 'adoptee' ? 'adoptée' : r.motions.length > 1 ? 'rejetées' : 'rejetée'}` : `Discussion et vote de ${nbMotions(r.discussion.nombre)}`,
         detail: fini ? resultatPhrase(r) : r.discussion.source === 'ordre-du-jour' ? 'Inscrit à l’ordre du jour officiel' : 'Date annoncée par l’Assemblée, pas encore inscrite à l’ordre du jour officiel',
-        etat: fini ? 'fait' : r.discussion.date > auj ? 'a-venir' : 'en-cours', lien: r.motions.find((m) => m.scrutin) ? `/scrutin/${r.motions.find((m) => m.scrutin)!.scrutin!.numero}` : `/journee/${r.discussion.date}` });
+        etat: fini ? 'fait' : r.motions.some((m) => m.statut === 'en-examen') ? 'en-cours' : 'a-venir', lien: r.motions.find((m) => m.scrutin) ? `/scrutin/${r.motions.find((m) => m.scrutin)!.scrutin!.numero}` : `/journee/${r.discussion.date}` });
     }
   }
   if (prochaineSeance && !frise.some((f) => f.etat !== 'fait' && f.date === prochaineSeance.date)) frise.push({ date: prochaineSeance.date, heure: prochaineSeance.heure, libelle: 'Suite de l’examen en séance', etat: 'a-venir', lien: `/journee/${prochaineSeance.date}` });
@@ -378,7 +415,7 @@ function dossierCensure(t: Texte, rs: Recours[], data: Donnees, auj: string, pro
   const dateRef = prochaine && ecart(prochaine.date, auj) <= 3 ? prochaine.date : [...frise].reverse().find((f) => f.etat === 'fait')?.date ?? auj;
   const base = der.issue === 'adoptee' ? 200 : der.issue === 'motions-a-voter' || der.issue === 'votes-en-cours' || der.issue === 'depot-annonce' ? 100 : der.issue === 'delai-depot' || der.issue === 'motions-deposees' ? 90 : der.issue === 'rejetees' ? 80 : 50;
   return {
-    id: `censure-${t.id}`, type: 'censure', nom, ...courtBudget(t), titre, resume, etat, date: dateRef, prochaine, frise, recours: rs, questions, texteId: t.id, lien: `/actualite/censure-${t.id}`,
+    id: `censure-${t.id}`, type: 'censure', nom, ...courtBudget(t), titre, statut, resume, etat, date: dateRef, prochaine, frise, recours: rs, questions, texteId: t.id, lien: `/actualite/censure-${t.id}`,
     notions: ['49-3', 'motion-censure', ...(estBudget(t) ? ['plf-plfss'] : [])],
     sources: [...rs.filter((r) => r.url).reverse().map((r) => ({ titre: `Assemblée nationale : ${rang(r.rang)} recours au 49.3 et dépôt des motions`, url: r.url! })), { titre: 'Dossier législatif (Assemblée nationale)', url: t.source ?? `https://www.assemblee-nationale.fr/dyn/17/dossiers/${t.id}` }, { titre: 'Scrutins publics (Assemblée nationale)', url: 'https://www.assemblee-nationale.fr/dyn/17/scrutins' }, { titre: 'Dérouleur de la séance (Assemblée nationale)', url: 'https://www.assemblee-nationale.fr/dyn/seance-publique' }],
     score: Math.round(base * fraicheur(dateRef, auj) + (prochaine && ecart(prochaine.date, auj) >= 0 && ecart(prochaine.date, auj) <= 3 ? 20 : 0)),
@@ -412,6 +449,7 @@ function situationCensure(enfants: Dossier[], auj: string): Dossier {
   return {
     id: 'situation-censure', type: 'situation', nom: 'Motions de censure', titre, resume, enfants: tries.map((d) => d.id),
     etat: tries.some((d) => d.etat === 'en-cours') ? 'en-cours' : tries.some((d) => d.etat === 'a-venir') ? 'a-venir' : 'termine',
+    statut: fini ? 'Motions rejetées' : derniers.some((r) => r.issue === 'adoptee') ? 'Motion adoptée' : deposees ? `${deposees} motion${deposees > 1 ? 's' : ''} en attente de vote${memeJour ? ` · ${confirme ? '' : 'annoncé '}${jourCourt(memeJour, auj)}${heure ? ` à ${heure}` : ''}` : ''}` : 'Motions annoncées · dépôt à confirmer',
     date: tries[0].date, prochaine: prochaines[0] && memeJour && !fini ? { ...prochaines[0], libelle: `Discussion et vote de ${nbMotions(total)}` } : prochaines[0], frise: [], recours: [], lien: '/actualite/situation-censure',
     questions: [
       { q: 'Que s’est-il passé ?', r: `${titre}. ${resume}` },
@@ -423,6 +461,29 @@ function situationCensure(enfants: Dossier[], auj: string): Dossier {
     sources: [...tries.flatMap((d) => d.recours[d.recours.length - 1].url ? [{ titre: `Assemblée nationale : dépôt des motions (${d.sigle ?? d.nom})`, url: d.recours[d.recours.length - 1].url! }] : []), ...tries.flatMap((d) => d.sources.slice(0, 1))], notions: ['49-3', 'motion-censure', 'plf-plfss'],
     score: Math.max(...tries.map((d) => d.score)) + 5,
   };
+}
+
+/**
+ * Contrôles avant publication : une association douteuse est retirée (jamais « corrigée » au hasard),
+ * et la raison est conservée pour être affichée.
+ */
+export function controlerRecours(rs: Recours[]): string[] {
+  const pb: string[] = [];
+  const ids = new Set<string>(); const scr = new Set<number>();
+  for (const r of rs) {
+    if (ids.has(r.id)) pb.push(`Deux recours avec le même identifiant (${r.id}) : vérifiez la partie du texte.`);
+    ids.add(r.id);
+    if (r.engagement && r.discussion && r.discussion.date < r.engagement.date) { pb.push(`${rang(r.rang)} recours : examen daté avant l’engagement ; date d’engagement écartée.`); r.engagement = undefined; }
+    for (const m of r.motions) {
+      if (m.depot && r.engagement && m.depot < r.engagement.date) { pb.push(`Dépôt daté avant l’engagement (${m.auteurs ?? 'motion'}) : date écartée.`); m.depot = undefined; m.depotHeure = undefined; }
+      if (m.scrutin && r.discussion && m.depot && m.depot > r.discussion.date) { pb.push(`Scrutin antérieur au dépôt (${m.auteurs ?? 'motion'}) : rattachement retiré.`); m.scrutin = undefined; m.statut = 'deposee'; }
+      if (m.scrutin) { if (scr.has(m.scrutin.numero)) { pb.push(`Scrutin n° ${m.scrutin.numero} rattaché deux fois : rattachement retiré.`); m.scrutin = undefined; m.statut = 'deposee'; } else scr.add(m.scrutin.numero); }
+    }
+    const n = r.motions.length;
+    const parStatut = ['annoncee', 'deposee', 'examen-annonce', 'examen-programme', 'en-examen', 'rejetee', 'adoptee'].reduce((t, k) => t + r.motions.filter((m) => m.statut === k).length, 0);
+    if (parStatut !== n) pb.push(`${rang(r.rang)} recours : décompte des motions incohérent.`);
+  }
+  return pb;
 }
 
 /** Plus un événement est proche d'aujourd'hui (passé ou à venir), plus il compte. */
@@ -438,7 +499,7 @@ function dossierNiche(j: Journee, auj: string, compte: { adoptes: number; total:
     id: `niche-${j.date}`, type: 'niche', nom: `Niche parlementaire · ${g}`, date: j.date, lien: `/journee/${j.date}`,
     titre: fini ? `Niche ${g} : ${compte.adoptes} texte${compte.adoptes > 1 ? 's' : ''} adopté${compte.adoptes > 1 ? 's' : ''} sur ${compte.total}` : j.date === auj ? `Niche ${g} : ${compte.total} textes en débat aujourd’hui` : `Niche ${g} ${jourEnClair(j.date, auj)}`,
     resume: fini ? `Journée réservée au groupe ${g}. ${compte.examines} texte${compte.examines > 1 ? 's' : ''} examiné${compte.examines > 1 ? 's' : ''} sur ${compte.total} avant minuit, heure de fin de la journée.` : `Journée réservée au groupe ${g} : c’est lui qui choisit les textes. L’examen s’arrête à minuit, même si tous les textes ne sont pas examinés.`,
-    etat: fini ? 'termine' : j.date === auj ? 'en-cours' : 'a-venir', frise: [], recours: [], questions: [], sources: [], notions: ['journee-reservee'],
+    etat: fini ? 'termine' : 'a-venir', statut: fini ? 'Niche terminée' : j.date === auj ? 'Niche aujourd’hui' : `Niche ${jourEnClair(j.date, auj)}`, frise: [], recours: [], questions: [], sources: [], notions: ['journee-reservee'],
     score: Math.round(50 * fraicheur(j.date, auj)),
   };
 }
@@ -450,7 +511,7 @@ function dossierTexte(t: Texte, seances: Reunion[], data: Donnees, auj: string):
   const dateRef = prochaine && ecart(prochaine.date, auj) <= 3 ? prochaine.date : passees[passees.length - 1]?.date ?? auj;
   return {
     id: `texte-${t.id}`, type: 'texte', nom: t.type, titre: nomTexte(t), resume: s.ou, date: dateRef, lien: `/texte/${t.id}`, texteId: t.id,
-    etat: prochaine ? (prochaine.date === auj ? 'en-cours' : 'a-venir') : 'en-cours',
+    etat: prochaine ? 'a-venir' : 'termine', statut: prochaine ? `Examen en séance · ${jourCourt(prochaine.date, auj)}` : 'Pas de séance programmée',
     prochaine: prochaine ? { date: prochaine.date, heure: prochaine.heure, libelle: 'Examen en séance', etat: prochaine.date === auj ? 'en-cours' : 'a-venir', lien: `/journee/${prochaine.date}` } : undefined,
     frise: [], recours: [], questions: [], sources: [{ titre: 'Dossier législatif (Assemblée nationale)', url: t.source ?? `https://www.assemblee-nationale.fr/dyn/17/dossiers/${t.id}` }], notions: estBudget(t) ? ['plf-plfss'] : [],
     score: Math.round((estBudget(t) ? 45 : 30) * fraicheur(dateRef, auj)),
@@ -469,7 +530,9 @@ export function titreInfo(t: string) {
   return t;
 }
 
-export interface Hierarchie { une: Dossier[]; enCours: Dossier[]; infos: Info[]; tous: Dossier[] }
+/** Procédure terminée aujourd'hui, rappelée sous la une (« Plus tôt dans la journée »). */
+export interface Termine { id: string; titre: string; contexte: string; motions: MotionCensure[]; lien: string; date: string }
+export interface Hierarchie { une: Dossier[]; enCours: Dossier[]; infos: Info[]; tous: Dossier[]; plusTot: Termine[] }
 
 /** Construit et hiérarchise les dossiers à partir des données ; testable sans React. */
 export function construireDossiers(data: Donnees, scrutinsDirect: { numero: number; date: string; objet: string; pour: number; resultat: string }[], annonces: AnnonceMotions[], auj: string, alertes: { id: string; titre: string; texte: string; date: string; lien: string; detecteLe?: string }[] = [], motionEnDiscussion = false, engagements: EngagementOfficiel[] = []): Hierarchie {
@@ -483,13 +546,15 @@ export function construireDossiers(data: Donnees, scrutinsDirect: { numero: numb
   const dossiers: Dossier[] = [];
   const seancesDe = (id: string) => data.agenda.filter((e) => e.organe === 'seance' && e.etat !== 'annulee' && (e.textes ?? [e.texte]).includes(id)).sort((a, b) => (a.date + a.heure < b.date + b.heure ? -1 : 1));
   const avecCensure = new Set<string>();
+  const scrutinsPris = new Set<number>();
   for (const t of data.textes) {
     const recent = (t.chronologie ?? []).some((a) => /-(DGVT|MOTION)$/.test(a.code) && ecart(auj, a.date) <= 45) || disc.some((d) => d.texte === t.id && ecart(auj, d.date) <= 45);
     if (!recent) continue;
-    const rs = recoursDuTexte(t, disc, scrutins, auj, motionEnDiscussion);
+    const rs = recoursDuTexte(t, disc, scrutins, auj, motionEnDiscussion, scrutinsPris);
     if (!rs.length) continue;
     avecCensure.add(t.id);
-    dossiers.push(dossierCensure(t, rs, data, auj, seancesDe(t.id).find((e) => e.date > auj)));
+    const controles = controlerRecours(rs);
+    dossiers.push({ ...dossierCensure(t, rs, data, auj, seancesDe(t.id).find((e) => e.date > auj)), controles });
   }
   // Niches parlementaires récentes ou imminentes.
   for (const j of data.journees ?? []) {
@@ -522,15 +587,11 @@ export function construireDossiers(data: Donnees, scrutinsDirect: { numero: numb
   // Dernières informations : fil horodaté, sans ce qui est déjà à la une.
   const texteUne = new Set<string>();
   const infos: Info[] = [];
-  for (const a of alertes) {
-    if (ecart(auj, a.date) > 2 && ecart(a.date, auj) > 7) continue;
-    const h = a.detecteLe ? new Date(a.detecteLe).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : undefined;
-    const jour = a.detecteLe ? new Date(a.detecteLe).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) : a.date;
-    infos.push({ id: a.id, date: jour, heure: h, titre: a.titre, lien: a.lien, marque: true });
-  }
+  void alertes; // les alertes décrivent des dossiers déjà présents : jamais répétées dans le fil.
   // Ce qui fait la une n'est pas répété ; les motions d'un recours précédent restent dans le fil.
   const dossiersUne = [...une, ...dossiers.filter((d) => une.some((u) => u.enfants?.includes(d.id)))];
-  const scrutinsUne = new Set(dossiersUne.flatMap((d) => (d.recours.length ? d.recours[d.recours.length - 1].motions.map((m) => m.scrutin?.numero) : [])).filter(Boolean));
+  // Les votes sur les motions de censure appartiennent à leur recours au 49.3 (dossier ou « Plus tôt dans la journée »).
+  const scrutinsUne = new Set(dossiers.filter((d) => d.type === 'censure').flatMap((d) => d.recours.flatMap((r) => r.motions.map((m) => m.scrutin?.numero))).filter(Boolean));
   for (const f of data.fil ?? []) {
     if (ecart(auj, f.date) > 2 || f.date > auj) continue;
     if (!f.important) continue;
@@ -540,8 +601,13 @@ export function construireDossiers(data: Donnees, scrutinsDirect: { numero: numb
   }
   const vus = new Set<string>();
   const infosUniques = infos.filter((i) => { const k = i.titre.toLowerCase().slice(0, 60); if (vus.has(k) || vus.has(i.id)) return false; vus.add(k); vus.add(i.id); return true; })
-    .filter((i) => !dossiersUne.some((d) => d.type === 'censure' && i.marque && (i.lien === d.lien || i.lien === `/journee/${d.recours[d.recours.length - 1]?.discussion?.date}`)))
     .sort((a, b) => (a.date + (a.heure ?? '') < b.date + (b.heure ?? '') ? 1 : -1)).slice(0, 12);
-  return { une, enCours, infos: infosUniques, tous: dossiers };
+  // Plus tôt dans la journée : recours dont les motions ont été votées aujourd'hui, distincts du nouveau recours.
+  const plusTot: Termine[] = dossiers.filter((d) => d.type === 'censure').flatMap((d) => d.recours.filter((r) => r.discussion?.date === auj && (r.issue === 'rejetees' || r.issue === 'adoptee')).map((r) => ({
+    id: r.id, date: auj, lien: d.lien, motions: r.motions,
+    titre: `${maj(nbMotions(r.motions.length))} ${r.issue === 'adoptee' ? (r.motions.length > 1 ? 'votées : une adoptée' : 'adoptée') : r.motions.length > 1 ? 'rejetées' : 'rejetée'}`,
+    contexte: `Après le recours au 49.3 ${r.engagement ? `du ${jourSemaine(r.engagement.date)} ` : ''}${r.objet ? `sur ${r.objet} ` : ''}du ${d.sigle ?? d.nom}`,
+  })));
+  return { une, enCours, infos: infosUniques, tous: dossiers, plusTot };
 }
 

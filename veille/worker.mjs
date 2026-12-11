@@ -115,9 +115,12 @@ export async function verifier(env, maintenant = new Date()) {
       const lus = [];
       for (const url of liensDepotsMotions(hub).slice(0, 8)) { const e = lireActualiteMotions(await lire(url, 'text'), url); if (e) lus.push(e); }
       sources.actualites = 'ok';
-      if (lus.length && JSON.stringify(lus) !== JSON.stringify(engagements)) {
+      const sansHeure = (l) => JSON.stringify(l.map(({ recupereLe, ...e }) => e));
+      const connus = new Map(engagements.map((e) => [e.url, e]));
+      if (lus.length && sansHeure(lus) !== sansHeure(lus.map((e) => connus.get(e.url) ?? {}))) {
         // On garde aussi les engagements déjà connus qui ont quitté la page d'accueil des actualités.
-        const parUrl = new Map(engagements.map((e) => [e.url, e])); for (const e of lus) parUrl.set(e.url, e);
+        // recupereLe : heure à laquelle Hémicycle a lu l'information pour la première fois (jamais l'heure de l'événement).
+        const parUrl = new Map(connus); for (const e of lus) parUrl.set(e.url, { ...e, recupereLe: connus.get(e.url)?.recupereLe ?? maintenant.toISOString() });
         engagements = [...parUrl.values()].filter((e) => e.engagement.date >= decaler(n.date, -60));
         await env.VEILLE.put('engagements', JSON.stringify(engagements));
       }

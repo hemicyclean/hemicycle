@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -270,11 +270,13 @@ function AvatarProgramme() {
  */
 function AlerteInfo() {
   const { prefs, reglerPref } = useData();
+  const chemin = usePathname();
   const alertes = useAlertes().filter((x) => x.gravite === 'majeure');
   const fermees = (prefs.alertesFermees as string[] | undefined) ?? [];
   const ouvertes = alertes.filter((x) => !fermees.includes(x.id));
   const a = ouvertes[0];
-  if (!a) return null;
+  // Sur l'accueil et les actualités, l'événement est déjà en tête de page : pas de doublon.
+  if (!a || chemin === '/' || chemin === '/actualites') return null;
   const fermer = () => reglerPref('alertesFermees', [...fermees.slice(-50), a.id]);
   return (
     <View style={{ backgroundColor: '#C0392B', paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>

@@ -13,6 +13,7 @@ import { maintenantParis } from '@/data/direct';
 import { jourEnClair, STATUTS_MOTION } from '@/data/dossiersActu';
 import { NOTIONS } from '@/data/glossaire';
 import { useDossiersActu } from '@/data/useDossiersActu';
+import { derniereSynchro } from '@/data/veille';
 import { F, useTheme } from '@/theme';
 
 const RANG = (n: number) => (n === 1 ? '1er' : `${n}e`);
@@ -35,7 +36,7 @@ export default function DossierActu() {
     <Screen back>
       <Section gap={8}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <PastilleEtat etat={d.etat} />
+          <PastilleEtat etat={d.etat} libelle={d.statut} />
           <Kicker style={{ flex: 1 }}>{d.nom}</Kicker>
         </View>
         <Title size={26}>{d.titre}</Title>
@@ -131,7 +132,21 @@ export default function DossierActu() {
               </Pressable>
             ))}
           </Card>
-          <T3>Titre, résumé et ordre des sujets sont mis à jour automatiquement à partir de ces sources. Rien n’est ajouté qui n’y figure pas.</T3>
+          {(() => {
+            const r = d.recours[d.recours.length - 1];
+            const h = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ') : null);
+            return r ? (
+              <Card style={{ padding: 14, gap: 4 }}>
+                <Kicker>Provenance des informations</Kicker>
+                <T3>{`Événement : ${r.engagement ? `${jourEnClair(r.engagement.date, auj, true)}${r.engagement.moment ? `, ${r.engagement.moment}` : ''} (heure exacte non publiée)` : 'date non publiée'}`}</T3>
+                <T3>Publication officielle : heure non indiquée par l’Assemblée.</T3>
+                <T3>{`Lu par Hémicycle : ${h(r.recupereLe) ?? 'non enregistré'}`}</T3>
+                <T3>{`Dernière synchronisation de l’appli : ${h(derniereSynchro?.toISOString()) ?? 'pas encore'}`}</T3>
+              </Card>
+            ) : null;
+          })()}
+          {d.controles?.length ? <Card style={{ padding: 14, gap: 4 }}><Kicker>Contrôles automatiques</Kicker>{d.controles.map((x) => <T3 key={x}>{`• ${x}`}</T3>)}</Card> : null}
+          <T3>Titre, résumé et ordre des sujets sont calculés automatiquement à partir de ces sources. Rien n’est ajouté qui n’y figure pas.</T3>
         </Section>
       ) : null}
     </Screen>

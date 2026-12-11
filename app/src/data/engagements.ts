@@ -12,7 +12,7 @@
  */
 import { texteVise } from './annonces';
 
-export interface MotionDeposee { date: string; heure: string; auteurs: string; autres: number; signataires: number; document?: string }
+export interface MotionDeposee { date: string; heure: string; auteurs: string; autres: number; signataires: number; document?: string; /** Scrutin lié par l'Assemblée elle-même (« Voir l'analyse du scrutin »). */ scrutin?: number }
 export interface EngagementOfficiel {
   /** Adresse de l'actualité officielle. */
   url: string;
@@ -24,6 +24,8 @@ export interface EngagementOfficiel {
   examen?: { date: string; heure?: string };
   /** Motions d'un recours précédent mentionnées sur la même page (historique). */
   precedent?: { partie: string; examen?: string; resultat?: 'rejetees'; motions: MotionDeposee[] };
+  /** Première lecture par Hémicycle (serveur de veille). Ce n'est ni l'heure de l'événement ni celle de la publication. */
+  recupereLe?: string;
 }
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -38,13 +40,13 @@ function isoDe(jour: string, mois: string, an?: string, defaut?: string) {
 const propre = (s: string) => s.replace(/\s+/g, ' ').replace(/\b([ld])' ?/gi, '$1’').trim();
 const heureDe = (h: string, mn?: string) => `${Number(h)}h${(mn ?? '00').padStart(2, '0')}`;
 
-function motionsDans(bloc: string, defaut: string, docs: string[]): MotionDeposee[] {
+function motionsDans(bloc: string, defaut: string, docs: string[], scrutinDe: Record<string, number> = {}): MotionDeposee[] {
   const out: MotionDeposee[] = [];
   const re = /motion de censure (?:a été )?déposée le (\d{1,2})(?:er)? (\p{L}+) (\d{4}) à (\d{1,2}) ?h(?:eures?)? ?(\d{2})? par (.+?) et (\d+) (?:autres )?députés/giu;
   for (const m of bloc.matchAll(re)) {
     const auteurs = m[6].replace(/\s+/g, ' ').trim();
     const autres = Number(m[7]);
-    out.push({ date: isoDe(m[1], m[2], m[3], defaut), heure: heureDe(m[4], m[5]), auteurs, autres, signataires: auteurs.split(/,\s*| et /).length + autres, document: docs[out.length] });
+    out.push({ date: isoDe(m[1], m[2], m[3], defaut), heure: heureDe(m[4], m[5]), auteurs, autres, signataires: auteurs.split(/,\s*| et /).length + autres, document: docs[out.length], scrutin: docs[out.length] ? scrutinDe[docs[out.length]] : undefined });
   }
   return out;
 }
@@ -58,15 +60,21 @@ export function lireActualiteMotions(html: string, url: string): EngagementOffic
   const date = isoDe(eng[2], eng[3], eng[4]);
   // Les liens vers les motions, dans l'ordre de la page : ceux du recours décrit en premier d'abord.
   const docs = [...html.matchAll(/\/dyn\/\d+\/textes\/(l\d+b\d+-n\d+)_motion-censure/g)].map((m) => m[1]);
+  // Lien « Voir l'analyse du scrutin » placé par l'Assemblée juste après une motion : rattachement certain.
+  const scrutinDe: Record<string, number> = {};
+  let courant = '';
+  for (const m of html.matchAll(/\/dyn\/\d+\/textes\/(l\d+b\d+-n\d+)_motion-censure|\/dyn\/\d+\/scrutins\/(\d+)/g)) {
+    if (m[1]) courant = m[1]; else if (courant && !scrutinDe[courant]) { scrutinDe[courant] = Number(m[2]); courant = ''; }
+  }
   const [actuel, ...reste] = t.split(/\*\*\*/);
-  const motions = motionsDans(actuel, date, docs);
+  const motions = motionsDans(actuel, date, docs, scrutinDe);
   const ex = actuel.match(/auront lieu le (?:\p{L}+ )?(\d{1,2})(?:er)? (\p{L}+)(?: (\d{4}))?\s*,? à (\d{1,2}) ?h(?:eures?)? ?(\d{2})?/iu);
   const tv = texteVise(eng[7]);
   let precedent: EngagementOfficiel['precedent'];
   const avant = reste.join(' ');
   const pm = avant.match(/(?:(\d{1,2})(?:er)? (\p{L}+) (\d{4}) (?:matin|après-midi|soir)?,? )?l.Assemblée nationale a examiné et (rejeté|adopté) (?:deux |trois |une )?motions? de censure déposées? (?:suite à |suite )?l.engagement de responsabilité du Gouvernement sur (.+?) du projet de loi/iu);
   if (pm) {
-    precedent = { partie: propre(pm[5]), examen: pm[1] ? isoDe(pm[1], pm[2], pm[3]) : undefined, resultat: /rejet/i.test(pm[4]) ? 'rejetees' : undefined, motions: motionsDans(avant, date, docs.slice(motions.length)) };
+    precedent = { partie: propre(pm[5]), examen: pm[1] ? isoDe(pm[1], pm[2], pm[3]) : undefined, resultat: /rejet/i.test(pm[4]) ? 'rejetees' : undefined, motions: motionsDans(avant, date, docs.slice(motions.length), scrutinDe) };
   }
   return {
     url, texte: tv.texte, annee: eng[8] ?? tv.annee, intitule: eng[7].trim(),

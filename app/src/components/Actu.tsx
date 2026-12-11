@@ -5,7 +5,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { go } from '@/components/items';
 import { Card, Kicker, T2, T3 } from '@/components/ui';
-import { jourEnClair, STATUTS_MOTION, type Dossier, type EtatDossier, type Etape, type Info, type StatutMotion } from '@/data/dossiersActu';
+import { jourEnClair, STATUTS_MOTION, type Dossier, type EtatDossier, type Etape, type Info, type StatutMotion, type Termine } from '@/data/dossiersActu';
 import { F, lisible, useTheme } from '@/theme';
 
 export const ETATS: Record<EtatDossier, { libelle: string; couleur: string }> = {
@@ -14,13 +14,13 @@ export const ETATS: Record<EtatDossier, { libelle: string; couleur: string }> = 
   termine: { libelle: 'Terminé', couleur: '#6B7280' },
 };
 
-export function PastilleEtat({ etat }: { etat: EtatDossier }) {
+export function PastilleEtat({ etat, libelle }: { etat: EtatDossier; libelle?: string }) {
   const c = useTheme();
   const e = ETATS[etat];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: e.couleur + '1F' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: e.couleur + '1F' }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: e.couleur }} />
-      <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 0.6, color: lisible(e.couleur, c) }}>{e.libelle.toUpperCase()}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 0.6, color: lisible(e.couleur, c) }}>{(libelle ?? e.libelle).toUpperCase()}</Text>
     </View>
   );
 }
@@ -34,10 +34,8 @@ export function CarteUne({ d, auj, premiere, enfants = [] }: { d: Dossier; auj: 
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${d.nom}. ${d.titre}`} onPress={() => go(d.lien)} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
       <Card style={{ padding: 16, gap: 8, borderLeftWidth: 5, borderLeftColor: coul }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <Kicker color={coul} style={{ flex: 1 }}>{d.nom}</Kicker>
-          <PastilleEtat etat={d.etat} />
-        </View>
+        <Kicker color={coul}>{d.nom}</Kicker>
+        <PastilleEtat etat={d.etat} libelle={d.statut} />
         <Text style={{ fontFamily: F.serifX, fontSize: premiere ? 24 : 20, lineHeight: premiere ? 29 : 25, color: c.ink }}>{d.titre}</Text>
         <T2 numberOfLines={premiere ? 4 : 3}>{d.resume}</T2>
         {enfants.length ? <View style={{ gap: 6 }}>{enfants.map((e) => <LigneSousDossier key={e.id} d={e} />)}</View> : null}
@@ -73,7 +71,7 @@ export function LigneSousDossier({ d }: { d: Dossier }) {
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 19, color: c.ink }}>{d.court ?? d.nom}</Text>
         <Text style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 17, color: c.mut }}>{`${d.sigle ? `${d.sigle} · ` : ''}${r?.rang === 1 ? '1er' : `${r?.rang}e`} recours au 49.3${partie} · ${nb} motion${nb > 1 ? 's' : ''}`}</Text>
-        {r?.motions[0] ? <PastilleMotion statut={r.motions[0].statut} /> : null}
+        <PastilleEtat etat={d.etat} libelle={d.statut} />
       </View>
       <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>
     </Pressable>
@@ -96,10 +94,8 @@ export function LigneDossier({ d, auj, derniere }: { d: Dossier; auj: string; de
   const c = useTheme();
   return (
     <Pressable accessibilityRole="link" onPress={() => go(d.lien)} style={({ pressed }) => ({ paddingVertical: 12, gap: 4, borderBottomWidth: derniere ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Kicker style={{ flex: 1 }}>{d.nom}</Kicker>
-        <PastilleEtat etat={d.etat} />
-      </View>
+      <Kicker>{d.court ?? d.nom}</Kicker>
+      <PastilleEtat etat={d.etat} libelle={d.statut} />
       <Text style={{ fontFamily: F.ui8, fontSize: 16, lineHeight: 21, color: c.ink }}>{d.titre}</Text>
       {d.prochaine ? <T3>{`Prochaine étape : ${quand(d.prochaine, auj).toLowerCase()}`}</T3> : <T3 numberOfLines={1}>{d.resume}</T3>}
     </Pressable>
@@ -130,5 +126,25 @@ export function Frise({ etapes, auj }: { etapes: Etape[]; auj: string }) {
         return e.lien ? <Pressable key={k} accessibilityRole="link" onPress={() => go(e.lien!)}>{contenu}</Pressable> : <View key={k}>{contenu}</View>;
       })}
     </View>
+  );
+}
+
+/** Procédure terminée plus tôt dans la journée : motions et résultats vérifiés, en bref. */
+export function CarteTermine({ t }: { t: Termine }) {
+  const c = useTheme();
+  return (
+    <Pressable accessibilityRole="link" onPress={() => go(t.lien)} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+      <Card style={{ padding: 14, gap: 8 }}>
+        <PastilleEtat etat="termine" libelle="Procédure terminée" />
+        <Text style={{ fontFamily: F.ui8, fontSize: 16, lineHeight: 21, color: c.ink }}>{t.titre}</Text>
+        <T3>{t.contexte}</T3>
+        {t.motions.map((m) => (
+          <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={{ flex: 1, fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: c.ink }}>{`${m.auteurs ?? 'Motion'}${m.groupes?.length ? ` (${m.groupes.join(', ')})` : ''}`}</Text>
+            <Text style={{ fontFamily: F.ui8, fontSize: 14, color: lisible(m.scrutin?.adoptee ? '#1E8449' : '#6B7280', c) }}>{m.scrutin ? `${m.scrutin.pour} voix · ${m.scrutin.adoptee ? 'adoptée' : 'rejetée'}` : 'résultat à confirmer'}</Text>
+          </View>
+        ))}
+      </Card>
+    </Pressable>
   );
 }

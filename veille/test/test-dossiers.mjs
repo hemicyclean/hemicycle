@@ -38,7 +38,7 @@ assert.equal(r1.issue, 'rejetees'); assert.equal(r1.engagement.date, '2026-12-08
 assert.deepEqual(r1.motions.map((m) => [m.scrutin.numero, m.scrutin.pour, m.groupes[0]]), [[10419, 125, 'La France insoumise'], [10420, 172, 'Socialistes']], 'chaque vote rattaché à sa motion');
 assert.equal(r2.issue, 'depot-annonce'); assert.equal(r2.objet, 'la deuxième partie'); assert.deepEqual(r2.engagement, { date: '2026-12-11', source: 'annonce' });
 assert.deepEqual(r2.motions.map((m) => [m.statut, m.depot, m.scrutin, m.examen.confirme]), [['annoncee', undefined, undefined, false], ['annoncee', undefined, undefined, false]], 'nouvelles motions : ni l’ancien dépôt ni les anciens votes');
-assert.notEqual(r1.id, r2.id); assert.equal(r1.motions[0].statut, 'rejetee'); assert.equal(r1.motions[0].depot, '2026-12-08');
+assert.notEqual(r1.id, r2.id); assert.equal(r1.motions[0].statut, 'rejetee'); assert.equal(r1.motions[0].depot, undefined, 'pas de date de dépôt déduite d’un acte non nominatif');
 assert.equal(ss.titre, 'Nouveau 49.3 : deux motions de censure annoncées');
 assert.match(ss.resume, /deuxième partie du texte\. Examen annoncé lundi 14 décembre à 9 h, à confirmer par l’ordre du jour officiel\. Les deux motions précédentes ont été rejetées aujourd’hui\./);
 assert.equal(ss.prochaine.libelle, 'Discussion et vote de deux motions de censure'); assert.match(ss.prochaine.detail, /pas encore inscrite/);
@@ -53,7 +53,9 @@ assert.ok(!h.enCours.some((d) => d.type === 'censure'), 'les sous-dossiers ne so
 
 // Le 11 décembre au matin, avant les votes : la première séquence est à la une, votée aujourd'hui.
 h = construireDossiers({ ...data, scrutins: [] }, [], [], '2026-12-11');
-assert.equal(h.une[0].titre, '49.3 : deux motions de censure votées aujourd’hui'); assert.equal(h.une[0].etat, 'en-cours');
+assert.equal(h.une[0].titre, '49.3 : deux motions de censure votées aujourd’hui'); assert.equal(h.une[0].etat, 'a-venir', 'rien n’est « en cours » tant que la séance n’examine pas les motions'); assert.equal(h.une[0].statut, 'Examen programmé · aujourd’hui à 9 h');
+h = construireDossiers({ ...data, scrutins: [] }, [], [], '2026-12-11', [], true);
+assert.equal(h.une[0].etat, 'en-cours'); assert.equal(h.une[0].statut, 'Motions en cours d’examen');
 
 // Lundi 14 après les votes (scrutins lus en direct) : titre et résumé suivent le dernier fait confirmé.
 const live = [{ numero: 10500, date: '2026-12-14', objet: 'La motion de censure déposée par Mme Mathilde Panot et 70 députés', pour: 130, resultat: 'Rejeté' }, { numero: 10501, date: '2026-12-14', objet: 'La motion de censure déposée par M. Boris Vallaud et 60 députés', pour: 160, resultat: 'Rejeté' }];
@@ -103,6 +105,24 @@ const avecFil = { ...data, fil: [{ id: 'vVTANR5L17V10419', date: '2026-12-11', h
 h = construireDossiers(avecFil, [], [], '2026-12-11');
 assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 0, 'le vote qui fait la une n’est pas répété');
 h = construireDossiers(avecFil, [], annonces, '2026-12-11');
-assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 1, 'une motion rejetée quitte la une mais reste dans les dernières informations');
+assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 0, 'jamais en double dans le fil');
+assert.equal(h.plusTot.length, 1, 'les motions rejetées aujourd’hui restent visibles, à part du nouveau recours');
+assert.equal(h.plusTot[0].titre, 'Deux motions de censure rejetées');
+assert.deepEqual(h.plusTot[0].motions.map((m) => m.scrutin.pour), [125, 172]);
 assert.equal(titreInfo('Décision de la CMP (Désaccord) : Projet de loi de finances pour 2027'), 'Projet de loi de finances 2027 : désaccord entre l’Assemblée et le Sénat');
+// Lundi : quatre motions votées le même jour, deux par texte, avec les mêmes premiers signataires.
+// Sans lien officiel, le nombre de cosignataires départage Chatelain (115 / 113) ; Vallaud (60 / 60) reste non rattaché.
+const odjPlf = { id: 3, organe: 'seance', date: '2026-12-14', heure: '9h00', etat: 'confirmee', objet: '', deputes: [], textes: ['DLR5L17N54629'], points: ["Discussion de deux motions de censure déposées en application de l'article 49, alinéa 3, de la Constitution (nouvelle lecture de la première partie)", 'Vote sur la motion de censure déposée par Mme Chatelain, Mme Panot, M. Peu et 113 députés', 'Vote sur la motion de censure déposée par M. Vallaud et 60 députés'] };
+const odjSs = { ...odj14, points: ["Discussion de deux motions de censure déposées en application de l'article 49, alinéa 3, de la Constitution (nouvelle lecture de la deuxième partie)", 'Vote sur la motion de censure déposée par Mme Chatelain, Mme Panot, M. Peu et 115 députés', 'Vote sur la motion de censure déposée par M. Vallaud et 60 députés'] };
+const lundi = [
+  { numero: 10500, date: '2026-12-14', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme Cyrielle Chatelain, Mme Mathilde Panot, M. Stéphane Peu et 115 députés.", pour: 130, resultat: 'Rejeté' },
+  { numero: 10501, date: '2026-12-14', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud et 60 députés.", pour: 160, resultat: 'Rejeté' },
+  { numero: 10502, date: '2026-12-14', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme Cyrielle Chatelain, Mme Mathilde Panot, M. Stéphane Peu et 113 députés.", pour: 131, resultat: 'Rejeté' },
+  { numero: 10503, date: '2026-12-14', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud et 60 députés.", pour: 161, resultat: 'Rejeté' }];
+h = construireDossiers({ ...data, agenda: [...data.agenda, odjSs, odjPlf] }, lundi, [], '2026-12-14', [], false, engs);
+const lss = h.tous.find((d) => d.id === 'censure-DLR5L17N54951').recours[1].motions;
+const lplf = h.tous.find((d) => d.id === 'censure-DLR5L17N54629').recours[0].motions;
+assert.deepEqual(lss.map((m) => m.scrutin?.numero), [10500, undefined], 'Chatelain départagée par le nombre de cosignataires, Vallaud non rattachée');
+assert.deepEqual(lplf.map((m) => m.scrutin?.numero), [10502, undefined]);
+assert.ok(h.tous.every((d) => d.recours.every((r) => new Set(r.motions.map((m) => m.scrutin?.numero).filter(Boolean)).size === r.motions.filter((m) => m.scrutin).length)));
 console.log('dossiers d’actualité : tous les tests passent');
