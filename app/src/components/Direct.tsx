@@ -1,4 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
+import { titreCourt } from '@/data/titres';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { maintenantParis, useDirect, useStatutSeance, type EnDirect } from '@/data/direct';
 import { DEROULEUR_PAGE, directPour, PAGE_DIRECTS } from '@/data/seance';
@@ -48,7 +50,12 @@ export function CarteSeance() {
   const blanc = '#fff';
   const [etiquette, couleur] = ETATS[st.etat];
   // eLiasse ne sert qu'à préciser le débat quand la séance est confirmée en cours.
-  const amdt = st.etat === 'en-cours' && direct.seance?.examenEnCours ? direct.seance : null;
+  // Cohérence : l'amendement « appelé » d'eLiasse n'est montré que s'il porte sur le texte que le
+  // dérouleur officiel indique en discussion (jamais pendant une motion de censure, par exemple).
+  const normT = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const ed = st.enDiscussion;
+  const coherent = !!direct.seance && (!ed?.texte || (!/motions? de censure/i.test(ed.texte) && ((ed.bibard && ed.bibard === direct.seance.texteNumero) || normT(direct.seance.texteLibelle).slice(0, 30).length > 10 && (normT(ed.texte).includes(normT(direct.seance.texteLibelle).slice(0, 30)) || normT(direct.seance.texteLibelle).includes(normT(ed.texte).slice(0, 30))))));
+  const amdt = st.etat === 'en-cours' && direct.seance?.examenEnCours && coherent ? direct.seance : null;
   const bibardDossier = st.enDiscussion?.bibard ? Object.entries(data.documents ?? {}).find(([doc]) => new RegExp(`B${st.enDiscussion!.bibard}$`).test(doc))?.[1] : undefined;
   // Le dérouleur écrit les titres en capitales : on retrouve le titre officiel du texte quand c'est possible.
   const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -57,7 +64,9 @@ export function CarteSeance() {
   const dossier = amdt?.dossier ?? bibardDossier ?? texteDerouleur?.id;
   const aujourdhui = maintenantParis().date;
   const derniereSeance = [...data.agenda].reverse().find((e) => e.organe === 'seance' && e.date <= aujourdhui && e.videoUrl);
-  const titre = (st.etat === 'en-cours' || st.etat === 'suspendue') && st.enDiscussion?.texte ? texteDerouleur?.titre ?? st.enDiscussion.texte : st.titre;
+  const titreBrut = (st.etat === 'en-cours' || st.etat === 'suspendue') && st.enDiscussion?.texte ? texteDerouleur?.titre ?? st.enDiscussion.texte : st.titre;
+  const court = (st.etat === 'en-cours' || st.etat === 'suspendue') && st.enDiscussion?.texte ? titreCourt(titreBrut) : { titre: titreBrut, etiquettes: [] as string[] };
+  const titre = court.titre;
   const notionPhase = st.enDiscussion?.phase ? NOTION_PHASE[st.enDiscussion.phase] : undefined;
 
   return (
@@ -88,10 +97,12 @@ export function CarteSeance() {
       ) : null}
       {amdt?.examen ? <SyntheseAmendements uidExamen={amdt.examen} sombre /> : amdt ? <Progression d={amdt} sombre /> : null}
 
+      {court.etiquettes.length ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#8C96B4' }}>{court.etiquettes.join(' · ')}</Text> : null}
+      <QuestionsCensure />
       {st.prochaine && st.etat !== 'en-cours' ? (
         <View style={{ gap: 4 }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>{`Prochaine séance${st.prochaine.quand ? ' : ' + st.prochaine.quand : ''}`}</Text>
-          {st.prochaine.programme.slice(0, 4).map((p) => <Text key={p} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${p}`}</Text>)}
+          {[...new Set(st.prochaine.programme.slice(0, 5).map((p) => titreCourt(p).titre))].slice(0, 4).map((p) => <Text key={p} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${p}`}</Text>)}
         </View>
       ) : null}
 
@@ -165,4 +176,38 @@ export function CommissionsEnDirect() {
 
 export function SourceDirect() {
   return <T3>Le statut de la séance croise le dérouleur officiel de la séance, le portail vidéo et eLiasse (suivi des amendements) ; il n’est jamais déduit de la seule absence de vidéo.</T3>;
+}
+
+/** Les motions de censure du jour, expliquées en cinq questions (réponses tirées de l'ordre du jour officiel). */
+function QuestionsCensure() {
+  const { data } = useData();
+  const [ouverte, setOuverte] = useState<number | null>(null);
+  const auj = maintenantParis().date;
+  const seances = data.agenda.filter((e) => e.organe === 'seance' && e.date === auj && e.etat !== 'annulee');
+  const points = seances.flatMap((e) => (e.points?.length ? e.points : [e.objet]).map((p) => ({ p, heure: e.heure })));
+  const discussion = points.find((x) => /motions? de censure/i.test(x.p) && !/^vote/i.test(x.p) && !/proposition de loi/i.test(x.p));
+  if (!discussion) return null;
+  const tc = titreCourt(discussion.p);
+  const votes = points.filter((x) => /^vote sur la motion de censure/i.test(x.p));
+  const deposants = votes.map((x) => x.p.replace(/^vote sur la motion de censure déposée par /i, '').replace(/ et (\d+) députés$/i, (_, n) => ` et ${n} autres députés`));
+  const scrutins = (data.scrutinsDirect ?? []).filter((x) => x.date === auj && /motion de censure/i.test(x.objet));
+  const sur = tc.etiquettes.find((e) => /budget/.test(e));
+  const qr: [string, string][] = [
+    ['Pourquoi ces motions ?', `${tc.etiquettes.includes('après un 49.3') ? `Le Gouvernement a engagé sa responsabilité (article 49.3)${sur ? ` sur le ${sur}` : ''} : le texte est considéré comme adopté sans vote, sauf si une motion de censure est adoptée. ` : ''}La motion de censure est le moyen pour les députés de contester le Gouvernement et de le renverser.`],
+    ['Qui les a déposées ?', deposants.length ? deposants.map((d) => `• ${d}`).join('\n') : 'Les auteurs figurent dans l’ordre du jour officiel ; il faut au moins 58 signataires (un dixième des députés).'],
+    ['Qui soutient quoi ?', scrutins.length ? scrutins.map((x) => `${x.objet} : ${x.pour} voix pour (majorité requise : 289). ${x.resultat === 'Adopté' ? 'Adoptée.' : 'Rejetée.'}`).join('\n') : 'Seuls les votes « pour » sont comptés. Les positions de chaque groupe seront connues au moment du vote, par scrutin public : Hémicycle les affichera dès leur publication.'],
+    ['Quand seront-elles votées ?', votes.length ? `Aujourd’hui, à l’issue de la discussion (séance de ${votes[0].heure}).` : `Aujourd’hui, à l’issue de la discussion (séance de ${discussion.heure}).`],
+    ['Et si elles sont adoptées ou rejetées ?', 'Adoptée par au moins 289 députés : le Gouvernement doit démissionner et le texte est rejeté. Rejetée : le Gouvernement reste en place et le texte est considéré comme adopté pour cette lecture.'],
+  ];
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#E3E7F2' }}>{`${tc.titre} examinée${/^Une/.test(tc.titre) ? '' : 's'} aujourd’hui.${tc.etiquettes.includes('après un 49.3') && sur ? ` Après le recours au 49.3 sur le ${sur}, les députés examinent ${tc.titre.toLowerCase()}.` : ''}`}</Text>
+      {qr.map(([q, r], i) => (
+        <Pressable key={q} accessibilityRole="button" accessibilityState={{ expanded: ouverte === i }} onPress={() => setOuverte(ouverte === i ? null : i)} style={{ backgroundColor: '#ffffff12', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, gap: 6 }}>
+          <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFFFFF' }}>{`${ouverte === i ? '−' : '+'}  ${q}`}</Text>
+          {ouverte === i ? <Text style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 20, color: '#C9D1E6' }}>{r}</Text> : null}
+        </Pressable>
+      ))}
+    </View>
+  );
 }

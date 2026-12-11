@@ -8,30 +8,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: depot }
-      - name: Retrait du texte forêt (eLiasse)
+      - name: Exposé des motifs
         run: |
           mkdir -p sonde && cd sonde
-          E=https://eliasse.assemblee-nationale.fr/api-eliasse
-          curl -s "$E/examens" -o examens.json
-          python3 - <<'PY'
-          import json, urllib.request, collections
-          ex = json.load(open('examens.json'))
-          ex = ex if isinstance(ex, list) else ex.get('examens', ex)
-          print(type(ex), len(ex))
-          for e in ex:
-              lib = json.dumps(e, ensure_ascii=False)
-              if any(k in lib for k in ['forêt', 'censure constructive', 'ArcelorMittal', 'rénovation énergétique']):
-                  print('EXAMEN', json.dumps(e, ensure_ascii=False)[:600])
-                  try:
-                      d = json.load(urllib.request.urlopen(f"https://eliasse.assemblee-nationale.fr/api-eliasse/examens/{e['uid']}/derouleur"))
-                      am = [a for p in d.get('places', []) for a in p.get('amendements', [])]
-                      print('  sorts', collections.Counter(a.get('sort') for a in am))
-                      print('  cles derouleur', list(d.keys()), json.dumps({k: v for k, v in d.items() if k != 'places'}, ensure_ascii=False)[:800])
-                      print('  premier amdt', json.dumps(am[0], ensure_ascii=False)[:500] if am else None)
-                      print('  dernier place', json.dumps(d.get('places', [])[-1], ensure_ascii=False)[:600] if d.get('places') else None)
-                  except Exception as x: print('  erreur', x)
+          for u in PIONANR5L17B3414 PRJLANR5L17B2147; do
+            curl -sL -A 'Mozilla/5.0' "https://www.assemblee-nationale.fr/dyn/docs/$u.raw" -o $u.html; echo "== $u $(wc -c < $u.html)"
+            python3 - "$u.html" <<'PY'
+          import re, sys, html
+          h = open(sys.argv[1], encoding='utf-8', errors='ignore').read()
+          i = h.upper().find('EXPOS')
+          print('index', i)
+          t = re.sub(r'<[^>]+>', '\n', h[i:i+6000]); t = html.unescape(re.sub(r'\n\s*\n+', '\n', t))
+          print(t[:1500])
           PY
-          curl -s https://www.assemblee-nationale.fr/local/derouleur/derouleur.json | head -c 3000; echo
+          done
       - name: Publication sur la branche sonde
         run: |
           cd sonde && git init -q -b sonde && git add -A
