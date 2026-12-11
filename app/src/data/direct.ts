@@ -1,5 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { lireListeScrutins, PAGE_SCRUTINS, type ScrutinLive } from './scrutinsLive';
 import { DEROULEUR, lireDirects, PAGE_DIRECTS, statutSeance, type Derouleur, type Retransmission, type StatutSeance } from './seance';
 import { minutes as minutesDe, useData } from './store';
 
@@ -41,6 +42,8 @@ export interface Direct {
   directs: Retransmission[] | null;
   /** Examens de séance connus d'eLiasse (statut « En cours » ou « Terminé »). */
   examensSeance: Examen[];
+  /** Scrutins publics lus en direct sur la page officielle des scrutins. */
+  scrutinsLive: ScrutinLive[];
   chargement: boolean;
   actualiser: () => void;
 }
@@ -53,19 +56,22 @@ async function json<T>(chemin: string, signal: AbortSignal): Promise<T> {
 
 function useDirectSource(): Direct {
   const { data } = useData();
-  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true, derouleur: null, directs: null, examensSeance: [] });
+  const [etat, setEtat] = useState<Omit<Direct, 'actualiser'>>({ seance: null, commissions: [], majA: null, erreur: null, chargement: true, derouleur: null, directs: null, examensSeance: [], scrutinsLive: [] });
   const docs = useRef(data.documents ?? {});
   docs.current = data.documents ?? {};
   const organes = useRef(data.organes);
+  const dernierScrutins = useRef(0);
   organes.current = data.organes;
 
   const charger = useCallback(async (signal: AbortSignal) => {
     // Dérouleur et page des directs : indépendants d'eLiasse, chacun peut échouer seul.
-    const [der, dir] = await Promise.all([
+    const [der, dir, scr] = await Promise.all([
       fetch(DEROULEUR + '?t=' + Date.now(), { signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(PAGE_DIRECTS, { signal }).then((r) => (r.ok ? r.text() : null)).then((h) => (h == null ? null : lireDirects(h))).catch(() => null),
+      // Page des scrutins : au plus une fois par minute (elle est plus lourde).
+      Date.now() - dernierScrutins.current < 55_000 ? Promise.resolve(null) : (dernierScrutins.current = Date.now(), fetch(PAGE_SCRUTINS, { signal }).then((r) => (r.ok ? r.text() : null)).then((h) => (h == null ? null : lireListeScrutins(h))).catch(() => null)),
     ]);
-    setEtat((s) => ({ ...s, derouleur: der as Derouleur | null, directs: dir }));
+    setEtat((s) => ({ ...s, derouleur: der as Derouleur | null, directs: dir, scrutinsLive: scr ?? s.scrutinsLive }));
     try {
       const [examens, prochains] = await Promise.all([json<Examen[]>('examens', signal), json<Prochain[]>('prochainadiscuter', signal)]);
       const parUid = new Map(examens.map((e) => [e.uid, e]));
@@ -144,4 +150,15 @@ export function useStatutSeance(): StatutSeance {
   const seancesDuJour = data.agenda.filter((e) => e.organe === 'seance' && e.date === n.date);
   const prochaineAgenda = data.agenda.find((e) => e.organe === 'seance' && e.etat !== 'annulee' && (e.date > n.date || (e.date === n.date && minutesDe(e.heure) > n.minutes)));
   return statutSeance({ maintenant: n, seancesDuJour, prochaineAgenda, derouleur: d.derouleur, directs: d.directs, eliasseEnCours: d.seance?.examenEnCours ? d.seance.texteLibelle : undefined });
+}
+
+/** Scrutins récents, toutes sources : direct officiel (le plus rapide), collecte, données ouvertes. */
+export function useScrutinsRecents(): ScrutinLive[] {
+  const { data } = useData();
+  const d = useDirect();
+  const vus = new Map<number, ScrutinLive>();
+  for (const x of d.scrutinsLive) vus.set(x.numero, x);
+  for (const x of data.scrutinsDirect ?? []) if (!vus.has(x.numero)) vus.set(x.numero, x);
+  for (const x of data.scrutins) if (x.numero && !vus.has(x.numero)) vus.set(x.numero, { numero: x.numero, date: x.date, objet: x.objet, resultat: x.resultat, pour: x.decompte?.[0] ?? 0, contre: x.decompte?.[1] ?? 0, abstention: x.decompte?.[2] ?? 0 });
+  return [...vus.values()].sort((a, b) => b.numero - a.numero);
 }

@@ -6,7 +6,7 @@
  * - Les scrutins publics (motions de censure : résultat), le fil et l'ordre du jour publiés.
  */
 import { useMemo } from 'react';
-import { maintenantParis, useDirect } from './direct';
+import { maintenantParis, useDirect, useScrutinsRecents } from './direct';
 import { useData } from './store';
 import { titreCourt } from './titres';
 
@@ -20,6 +20,7 @@ export function useAlertes(): Alerte[] {
   const { data } = useData();
   const d = useDirect();
   const n = maintenantParis();
+  const recents = useScrutinsRecents();
   return useMemo(() => {
     const out: Alerte[] = [];
     const recent = (date: string) => date === n.date || date === veille(n.date);
@@ -55,7 +56,7 @@ export function useAlertes(): Alerte[] {
     }
     // 3. Motions de censure : résultat des votes.
     const vus = new Set<number>();
-    for (const x of [...(data.scrutinsDirect ?? []).map((s) => ({ numero: s.numero, date: s.date, objet: s.objet, pour: s.pour, resultat: s.resultat })), ...data.scrutins.map((s) => ({ numero: s.numero ?? 0, date: s.date, objet: s.objet, pour: s.decompte?.[0] ?? 0, resultat: s.resultat }))]) {
+    for (const x of recents) {
       if (!x.numero || vus.has(x.numero) || !recent(x.date) || !/motion de censure/i.test(x.objet)) continue;
       vus.add(x.numero);
       const auteur = x.objet.match(/par (.+?)(?: et \d+ (?:autres )?députés)?\.?$/i)?.[1] ?? '';
@@ -76,5 +77,5 @@ export function useAlertes(): Alerte[] {
     const uniques = new Map<string, Alerte>();
     for (const a of out) if (!uniques.has(a.id)) uniques.set(a.id, a);
     return [...uniques.values()].sort((a, b) => (a.gravite === b.gravite ? (a.date < b.date ? 1 : -1) : a.gravite === 'majeure' ? -1 : 1));
-  }, [d.derouleur, data, n.date]);
+  }, [d.derouleur, data, n.date, recents]);
 }

@@ -9,13 +9,19 @@ import { Card, H2, Kicker, Pill, Screen, Section, Stat, T1, T2, T3, Title } from
 import { dateLongue, useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { NATURES, type DetailScrutin } from '@/data/scrutins';
+import { useDetailLive } from '@/data/scrutinsLive';
 
 /** Résultats d'un scrutin public : chiffres clés, hémicycle, vue par groupe avec les députés. */
 export default function FicheScrutin() {
   const c = useTheme();
   const { numero } = useLocalSearchParams<{ numero: string }>();
   const { data } = useData();
-  const { donnees: s, chargement, erreur } = useFichier<DetailScrutin>(`scrutins/${numero}.json`);
+  const f = useFichier<DetailScrutin>(`scrutins/${numero}.json`);
+  // Pas encore dans les données d'Hémicycle (vote de quelques minutes) : lu sur la page officielle.
+  const live = useDetailLive(Number(numero), !f.chargement && !f.donnees);
+  const s = f.donnees ?? live.detail;
+  const chargement = f.chargement || live.chargement;
+  const erreur = !s ? f.erreur : null;
   const [groupe, setGroupe] = useState<string | null>(null);
   const [vote, setVote] = useState<'pours' | 'contres' | 'abstentions' | null>(null);
   if (chargement) return <Screen back><ActivityIndicator /></Screen>;
@@ -43,7 +49,7 @@ export default function FicheScrutin() {
         <Title size={24}>{s.objet.charAt(0).toUpperCase() + s.objet.slice(1)}</Title>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Pill tone={adopte ? 'done' : 'contre'}>{s.categorie === 'censure' ? (adopte ? 'Censure adoptée' : 'Censure rejetée') : adopte ? 'Adopté' : 'Rejeté'}</Pill>
-          <T3>{`Scrutin public n° ${s.numero}`}</T3>
+          <T3>{`Scrutin public n° ${s.numero}${!f.donnees ? ' · lu en direct sur le site de l’Assemblée' : ''}`}</T3>
         </View>
         <T2>{explication}</T2>
       </Section>

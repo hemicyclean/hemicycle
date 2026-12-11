@@ -2,7 +2,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { titreCourt } from '@/data/titres';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { maintenantParis, useDirect, useStatutSeance, type EnDirect } from '@/data/direct';
+import { maintenantParis, useDirect, useScrutinsRecents, useStatutSeance, type EnDirect } from '@/data/direct';
+import { useDetailLive } from '@/data/scrutinsLive';
 import { DEROULEUR_PAGE, directPour, PAGE_DIRECTS } from '@/data/seance';
 import { useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
@@ -193,6 +194,7 @@ export function deposantsMotions(points: string[], data: ReturnType<typeof useDa
 
 export function QuestionsCensure({ date }: { date?: string }) {
   const { data } = useData();
+  const recents = useScrutinsRecents();
   const [ouverte, setOuverte] = useState<number | null>(null);
   const auj = date ?? maintenantParis().date;
   const seances = data.agenda.filter((e) => e.organe === 'seance' && e.date === auj && e.etat !== 'annulee');
@@ -204,11 +206,7 @@ export function QuestionsCensure({ date }: { date?: string }) {
   const motions = deposantsMotions(votes.map((x) => x.p), data);
   const deposants = motions.map((m) => `${m.groupes.length ? m.groupes.join(', ') : 'Groupe non identifié'} : motion de ${m.noms} (${m.signataires} signataires)`);
   // Résultats : scrutins publics du jour (page des scrutins en direct, puis données ouvertes).
-  const vus = new Set<number>();
-  const scrutins = [
-    ...(data.scrutinsDirect ?? []).filter((x) => x.date === auj && /motion de censure/i.test(x.objet)).map((x) => ({ numero: x.numero, objet: x.objet, pour: x.pour, resultat: x.resultat })),
-    ...data.scrutins.filter((x) => x.date === auj && /motion de censure/i.test(x.objet)).map((x) => ({ numero: x.numero ?? 0, objet: x.objet, pour: x.decompte?.[0] ?? 0, resultat: x.resultat })),
-  ].filter((x) => x.numero && !vus.has(x.numero) && vus.add(x.numero)).sort((a, b) => a.numero - b.numero);
+  const scrutins = recents.filter((x) => x.date === auj && /motion de censure/i.test(x.objet)).sort((a, b) => a.numero - b.numero);
   const sur = tc.etiquettes.find((e) => /budget/.test(e));
   const passe = auj < maintenantParis().date;
   const quandJ = passe ? `le ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'aujourd’hui';
@@ -225,7 +223,7 @@ export function QuestionsCensure({ date }: { date?: string }) {
       {scrutins.length ? (
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Résultat des votes</Text>
-          {scrutins.map((x) => <ResultatMotion key={x.numero} {...x} />)}
+          {scrutins.map((x) => <ResultatMotion key={x.numero} numero={x.numero} objet={x.objet} pour={x.pour} resultat={x.resultat} />)}
           <Text style={{ fontFamily: F.ui6, fontSize: 12, color: '#8C96B4' }}>Majorité requise : 289 voix (la moitié des sièges plus un). Seuls les votes « pour » sont comptés.</Text>
         </View>
       ) : null}
@@ -248,7 +246,9 @@ export function QuestionsCensure({ date }: { date?: string }) {
 /** Résultat d'une motion de censure : voix pour, issue, et d'où viennent ces voix (par groupe). */
 function ResultatMotion({ numero, objet, pour, resultat }: { numero: number; objet: string; pour: number; resultat: string }) {
   const { data } = useData();
-  const det = useFichier<{ groupes: { groupe: string; pour: number; membres: number }[] }>(`scrutins/${numero}.json`).donnees;
+  const f = useFichier<{ groupes: { groupe: string; pour: number; membres: number }[] }>(`scrutins/${numero}.json`);
+  const live = useDetailLive(numero, !f.chargement && !f.donnees);
+  const det = f.donnees ?? live.detail;
   const auteur = objet.match(/par (.+?)(?: et (\d+) (?:autres )?députés)?\.?$/i);
   const groupes = (det?.groupes ?? []).filter((g) => g.pour > 0).sort((a, b) => b.pour - a.pour)
     .map((g) => `${data.groupes.find((x) => x.id === g.groupe)?.abrege ?? g.groupe} ${g.pour}`);
