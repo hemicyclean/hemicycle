@@ -1,16 +1,13 @@
 name: Sonde (diagnostic)
 on: workflow_dispatch
 permissions:
-  contents: write
+  contents: read
 jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { path: depot }
-      - name: Dérouleur et 49.3
+      - name: Dérouleur (phases et annonces)
         run: |
-          mkdir -p sonde && cd sonde
           curl -s https://www.assemblee-nationale.fr/local/derouleur/derouleur.json -o d.json
           python3 - <<'PY'
           import json
@@ -21,11 +18,20 @@ jobs:
               print('PHASE', p.get('phase_type'), '|', p.get('phase_libelle'))
               l = p.get('ligne', []); l = l if isinstance(l, list) else [l]
               for x in l:
-                  t = (x.get('ligne_libelle_1') or '') + ' || ' + (x.get('ligne_libelle_2') or '')
-                  if '49' in t or 'responsabilit' in t.lower() or x.get('ligne_video_highlighted'): print('   ', x.get('ligne_type'), x.get('ligne_video_highlighted'), t[:250])
+                  if p.get('phase_type') == 'IS' or '49' in str(x) or 'censure' in str(x).lower():
+                      print('   ', x.get('ligne_type'), repr((x.get('ligne_libelle_1') or '')[:300]), repr((x.get('ligne_libelle_2') or '')[:200]))
           PY
-      - name: Publication sur la branche sonde
+      - name: Page officielle 49.3 et motions de censure
         run: |
-          cd sonde && git init -q -b sonde && git add -A
-          git -c user.name=sonde -c user.email=sonde@users.noreply.github.com commit -qm sonde
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sonde
+          for u in https://www.assemblee-nationale.fr/dyn/engagements_responsabilite-motions_censures/motions-de-censure https://www.assemblee-nationale.fr/dyn/engagements_responsabilite-motions_censures/engagements-de-responsabilite; do
+            echo "=== $u"; curl -sL -A "Mozilla/5.0" "$u" -o p.html; wc -c p.html
+            python3 - <<'PY'
+          import re, html
+          s = open('p.html', encoding='utf-8', errors='ignore').read()
+          s = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', s, flags=re.S)
+          t = html.unescape(re.sub(r'<[^>]+>', '\n', s))
+          lignes = [l.strip() for l in t.split('\n') if l.strip()]
+          i = next((k for k, l in enumerate(lignes) if '2026' in l), 0)
+          print('\n'.join(lignes[max(0, i - 40): i + 120]))
+          PY
+          done
