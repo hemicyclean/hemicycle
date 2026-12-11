@@ -8,7 +8,7 @@ export const ETATS_AMDT: Record<EtatAmdt, [string, string, string]> = {
   adopte: ['Adoptés', 'Adopté', '#1E8449'], rejete: ['Rejetés', 'Rejeté', '#C0392B'], tombe: ['Tombés', 'Tombé', '#A04000'],
   retire: ['Retirés', 'Retiré', '#7F8C8D'], nonSoutenu: ['Non soutenus', 'Non soutenu', '#95A5A6'], irrecevable: ['Irrecevables', 'Irrecevable', '#5D6D7E'],
   nonExamine: ['Non examinés', 'Non examiné', '#8E44AD'], aExaminer: ['À examiner', 'À examiner', '#2E86C1'], depose: ['Déposés, examen non programmé', 'Déposé', '#5DADE2'],
-  nonConfirme: ['Sort non confirmé', 'Sort non confirmé', '#B7950B'],
+  nonConfirme: ['En attente de confirmation', 'En attente de confirmation officielle', '#B7950B'],
 };
 /** Parcours terminé (sort connu ou lecture close). */
 export const TERMINE: EtatAmdt[] = ['adopte', 'rejete', 'tombe', 'retire', 'nonSoutenu', 'irrecevable', 'nonExamine'];
@@ -53,6 +53,9 @@ export function expliquerSort(etat: EtatAmdt, raison: string, date?: string, heu
     case 'discussion-inachevee': return `Non examiné : la discussion du texte en séance a commencé${date ? ` le ${fr(date)}` : ''} mais n’a pas été menée à son terme (fin de séance ou de journée réservée, par exemple). Il pourrait être examiné si le texte est de nouveau inscrit.`;
     case 'jamais-discute': return 'Non examiné : des amendements de séance ne peuvent être déposés que pour un texte inscrit à l’ordre du jour, mais ce texte n’a jamais été discuté en séance depuis (aucun débat enregistré dans les données officielles). C’est souvent le cas des textes d’une journée réservée (« niche ») que la séance n’a pas eu le temps d’atteindre avant minuit. Le texte peut être réinscrit plus tard.';
     case 'non-atteint': return `Non examiné : le texte était inscrit à l’ordre du jour de la séance du ${fr(date)}, mais son examen n’a pas commencé (faute de temps, par exemple lors d’une journée réservée). Il pourrait être examiné si le texte est de nouveau inscrit.`;
+    case 'niche-terminee': return `Cet amendement n’a pas été examiné. Le temps réservé à la niche parlementaire${date ? ` du ${fr(date)}` : ''} est terminé et aucune reprise de l’examen n’est actuellement annoncée. Ce n’est pas un amendement « tombé » : si le texte revient à l’ordre du jour, il pourra être de nouveau défendu.`;
+    case 'texte-retire': return `Cet amendement n’a pas été examiné : le texte a été retiré de l’ordre du jour${date ? ` le ${fr(date)}` : ''} avant son examen. Il pourra être de nouveau défendu si le texte est réinscrit.`;
+    case 'en-attente': return `Statut en attente de confirmation officielle : la séance prévue${date ? ` le ${fr(date)}` : ''} est passée, mais aucune source officielle ne donne encore le sort de cet amendement. Hémicycle ne le considère plus comme « à défendre ».`;
     case 'lecture-votee-sans-sort': return `Sort non confirmé : le texte a été voté${date ? ` le ${fr(date)}` : ''}, mais les données officielles ne publient aucun sort pour cet amendement.`;
     case 'lecture-terminee-sans-sort': return `Sort non confirmé : cette lecture du texte est terminée${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
     case 'commission-terminee-sans-sort': return `Sort non confirmé : l’examen en commission est terminé${date ? ` (${fr(date)})` : ''}, sans sort officiel publié pour cet amendement.`;
@@ -72,7 +75,7 @@ interface FichierAmdts {
   /** Auteur (premier député initiateur) et nature de chaque texte amendé. */
   textes?: Record<string, { auteur: string; nature: string }>; colonnes: string[]; titres: Record<string, string>; auteur: string[][]; cosigne: string[][]; genereLe: string }
 /** Non examinés parce que le texte n'a pas été discuté : mis de côté tant qu'il ne revient pas à l'ordre du jour. */
-export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee']);
+export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee', 'niche-terminee', 'texte-retire']);
 export const enSommeil = (a: { raison: string }) => SOMMEIL.has(a.raison);
 
 /** Une ligne courte, sous le statut, qui dit pourquoi (listes). */
@@ -86,6 +89,9 @@ export function raisonCourte(a: { etat: EtatAmdt; raison: string; dateEtat?: str
     'motion-rejet': 'Motion de rejet adoptée : articles jamais examinés',
     'texte-rejete': `Texte rejeté${d ? ` le ${d}` : ''} avant l’examen de cet amendement`,
     'non-programme': 'Texte pas encore inscrit à l’ordre du jour',
+    'niche-terminee': `Non examiné : fin de la niche${d ? ` du ${d}` : ''}, aucune reprise annoncée`,
+    'texte-retire': `Non examiné : texte retiré de l’ordre du jour${d ? ` le ${d}` : ''}`,
+    'en-attente': `Séance${d ? ` du ${d}` : ''} passée, sort pas encore publié`,
     reinscrit: `Texte de nouveau à l’ordre du jour${d ? ` le ${d}` : ''}${a.heure ? ` à ${a.heure}` : ''} : à défendre`,
     inscrit: `Examen prévu${d ? ` le ${d}` : ''}${a.heure ? ` à ${a.heure}` : ''}`,
     'lecture-votee-sans-sort': 'Texte voté, sort de l’amendement non publié',
@@ -101,7 +107,10 @@ export function useAmendements(id: string | null) {
     if (!f.donnees) return [] as LigneAmdt[];
     const k = Object.fromEntries(f.donnees.colonnes.map((c, i) => [c, i]));
     const conv = (l: string[], role: 'A' | 'C'): LigneAmdt => ({ uid: l[k.uid], numero: l[k.numero], date: l[k.date], dossier: l[k.dossier], texte: l[k.texte], article: l[k.article], seance: l[k.organe] === 'S', etat: l[k.etat] as EtatAmdt, raison: l[k.raison], dateEtat: l[k.dateEtat], heure: l[k.heure], detail: l[k.detail], organeId: l[k.organeId], objet: l[k.objet] ?? '', role });
-    return [...f.donnees.auteur.map((l) => conv(l, 'A')), ...f.donnees.cosigne.map((l) => conv(l, 'C'))];
+    // Garde-fou : un amendement dont la séance est passée n'est jamais présenté comme « à examiner ».
+    const auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    const sur = (a: LigneAmdt): LigneAmdt => (a.etat === 'aExaminer' && a.dateEtat && a.dateEtat < auj ? { ...a, etat: 'nonConfirme', raison: 'en-attente' } : a);
+    return [...f.donnees.auteur.map((l) => sur(conv(l, 'A'))), ...f.donnees.cosigne.map((l) => sur(conv(l, 'C')))];
   }, [f.donnees]);
   return { ...f, lignes, titres: f.donnees?.titres ?? {}, textes: f.donnees?.textes ?? {} };
 }

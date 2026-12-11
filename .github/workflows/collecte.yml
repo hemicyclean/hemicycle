@@ -94,18 +94,28 @@ jobs:
           # publication a plus de 5 heures (et toujours à la demande), au lieu d'heures fixes.
           AGE=$(node -e "fetch('https://raw.githubusercontent.com/${{ github.repository }}/donnees/activite-resume.json').then(r=>r.json()).then(j=>console.log(Math.round((Date.now()-Date.parse(j.genereLe))/36e5))).catch(()=>console.log(99))")
           echo "Dernier calcul de l'activité : il y a $AGE h"
-          if [ "$EVENT" = "workflow_dispatch" ] || [ "$AGE" -ge 5 ] || ! git ls-remote --exit-code origin donnees >/dev/null; then
-            dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$BASE/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+          calculer () {
+            set -euo pipefail
+            # Téléchargement avec reprise : le serveur coupe parfois les gros fichiers.
+            dl () { for n in 1 2 3 4 5 6 7 8; do curl --http1.1 -fsSL -C - --retry 3 --retry-all-errors -o "zips/$1.zip" "$BASE/$2" && unzip -tq "zips/$1.zip" >/dev/null && break; echo "reprise $1 ($n)"; sleep 5; done; unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
             dl amendements loi/amendements_div_legis/Amendements.json.zip
             dl questions_ecrites questions/questions_ecrites/Questions_ecrites.json.zip
             dl qosd questions/questions_orales_sans_debat/Questions_orales_sans_debat.json.zip
             dl qag questions/questions_gouvernement/Questions_gouvernement.json.zip
-            node collecte/activite.mjs raw out
-            rm -rf raw/amendements raw/questions_ecrites raw/qosd raw/qag
+            # Garde-fous : jamais publier une activité incomplète (téléchargement raté).
+            test "$(find raw/amendements -name '*.json' | wc -l)" -gt 50000
+            rm -rf out-act && mkdir -p out-act
+            node collecte/activite.mjs raw out-act
+            node -e "const n=require('./out-act/activite-resume.json').amendements; if(!(n>100000)){console.error('Activité incomplète : '+n+' amendements');process.exit(1)}"
+          }
+          if { [ "$EVENT" = "workflow_dispatch" ] || [ "$AGE" -ge 5 ]; } && ( calculer ); then
+            cp -r out-act/. out/ && echo "Activité recalculée"
           else
+            echo "Activité reprise de la dernière publication"
             git fetch -q --depth 1 origin donnees
-            for x in activite questions amendements documents index activite-resume.json; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C out || true; done; echo "Activité reprise de la dernière publication ($(ls out/activite | wc -l) députés)"
+            for x in activite questions amendements documents index activite-resume.json; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C out || true; done
           fi
+          rm -rf raw/amendements raw/questions_ecrites raw/qosd raw/qag out-act
 
       - name: Vérifier et corriger les statuts (direct officiel, fin de séance, contrôle de cohérence)
         run: node collecte/corriger.mjs raw out

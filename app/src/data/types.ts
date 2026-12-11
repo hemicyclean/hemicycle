@@ -104,11 +104,15 @@ export interface ResultatTexte {
   statut: 'adopte' | 'rejete' | 'interrompu' | 'nonExamine' | 'reporte' | 'retire';
   date: string; detail?: 'vote' | 'scrutin' | 'motion-rejet' | '49-3' | 'officiel' | 'deduit'; libelle?: string;
   definitif?: boolean; scrutin?: number; decompte?: [number, number, number]; suite?: string;
+  /** Amendements restés sans sort ; « niche » : la journée réservée s'est terminée. */
+  restants?: number; fin?: 'niche';
 }
 export interface Journee {
   date: string; reserveA?: string; reserveDeduite?: boolean;
   seances: { uid: string; heure: string }[];
-  textes: { id: string; titre: string; projet: boolean; lecture: string; origineSenat: boolean; resultat?: ResultatTexte }[];
+  textes: { id: string; titre: string; projet: boolean; lecture: string; origineSenat: boolean; resultat?: ResultatTexte; amendements?: { total: number; sorts: Record<string, number> } }[];
+  /** Journée vérifiée par Hémicycle à partir du direct officiel (eLiasse). */
+  verifie?: boolean;
 }
 export interface Donnees {
   aujourdhui: string; maintenant: string;

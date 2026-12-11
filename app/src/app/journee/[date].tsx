@@ -2,10 +2,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { BoutonEnClair } from '@/components/comprendre';
 import { Empty, go, ReunionItem } from '@/components/items';
-import { BadgeStatut, CarteTexteJour } from '@/components/Journee';
+import { BilanJournee, CarteTexteJour } from '@/components/Journee';
+import { Verification } from '@/components/Verification';
 import { Card, H2, Icon, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
-import { contexteJournee, libelleCompte, STATUTS_TEXTE, useJournee, type StatutTexte } from '@/data/journee';
+import { contexteJournee, useJournee } from '@/data/journee';
 import { formatJour, useData, versDate } from '@/data/store';
 import { TYPES_REUNION, typeReunion } from '@/data/typesReunion';
 import { F, useTheme } from '@/theme';
@@ -19,23 +20,20 @@ export default function JourneeEcran() {
   if (!j) return <Screen back><Empty>Pas de séance publique connue ce jour-là.</Empty></Screen>;
   const groupe = data.groupes.find((g) => g.nom === j.reserveA);
   const ctx = contexteJournee(j);
-  const compte = (Object.keys(STATUTS_TEXTE) as StatutTexte[]).map((k) => [k, j.textes.filter((t) => t.statut === k).length] as const).filter(([, v]) => v);
   const commissions = data.agenda.filter((e) => e.date === date && e.organe !== 'seance' && e.etat !== 'annulee');
   const parType = [...new Set(commissions.map((e) => typeReunion(e.organe, data.organes).libelle))];
   return (
     <Screen back>
       <Section gap={6}>
-        <Kicker>{date === n.date ? 'Aujourd’hui à l’Assemblée nationale' : `À l’Assemblée nationale · ${formatJour(date, n.date)}`}</Kicker>
-        <Title size={28}>{j.reserveA ? `Niche parlementaire du groupe ${j.reserveA.replace(/^groupe /i, '')}` : 'Séance publique'}</Title>
+        <Kicker>{date === n.date ? 'Aujourd’hui à l’Assemblée nationale' : formatJour(date, n.date)}</Kicker>
+        <Title size={28}>{j.reserveA ? `Niche parlementaire · ${j.reserveA.replace(/^groupe /i, '')}` : 'Séance publique'}</Title>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="hemi" size={16} color={TYPES_REUNION.seance.couleur} width={2.2} />
           <T3>{`Séance publique · ${j.seances.map((s) => s.heure).join(', ')}${commissions.length ? ` · ${commissions.length} réunion${commissions.length > 1 ? 's' : ''} hors hémicycle` : ''}`}</T3>
         </View>
       </Section>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {compte.map(([k, v]) => <BadgeStatut key={k} statut={k} libelle={libelleCompte(k, v)} />)}
-      </View>
+      <BilanJournee textes={j.textes} />
 
       {ctx ? (
         <Card style={{ padding: 16, gap: 10, borderLeftWidth: 5, borderLeftColor: groupe?.couleur ?? c.acc }}>
@@ -67,6 +65,7 @@ export default function JourneeEcran() {
           <Card>{commissions.map((e, i) => <ReunionItem key={e.id} e={e} last={i === commissions.length - 1} />)}</Card>
         </Section>
       ) : null}
+      <Verification />
       <T3>{`Source : ordre du jour officiel du ${versDate(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}, eLiasse et page des scrutins de l’Assemblée nationale.`}</T3>
     </Screen>
   );

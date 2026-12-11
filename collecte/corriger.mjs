@@ -227,7 +227,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (sans.length && j.date < ajouterJours(aujourdhui, -3)) anomalies.push({ niveau: 'attention', message: `Journée du ${j.date} : ${sans.length} texte(s) sans résultat confirmé après 3 jours.`, textes: sans.map((t) => t.id) });
   }
   for (const t of data.textes ?? []) {
-    if (t.etape >= 2 && /commission/i.test(t.statut ?? '') && !/séance|adopt/i.test(t.statut)) anomalies.push({ niveau: 'attention', message: `Texte ${t.id} : étape et statut incohérents (${t.statut}).` });
+    if (t.etape >= 2 && /commission/i.test(t.statut ?? '') && !/s[ée]ance|adopt|mixte paritaire/i.test(t.statut)) anomalies.push({ niveau: 'attention', message: `Texte ${t.id} : étape et statut incohérents (${t.statut}).` });
   }
   ecrire(path.join(OUT, 'controle.json'), {
     verifieLe: new Date().toISOString(),

@@ -6,10 +6,10 @@ import { Icon } from './ui';
 
 /** Menu propre à chaque profil : cinq onglets au plus, les fonctions utiles en un geste. */
 const MENUS: Record<TypeProfil | 'aucun', [string, string, string][]> = {
-  depute: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['activite', 'Mon activité', 'doc'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Mon agenda', 'cal']],
-  collaborateur: [['index', 'Mon espace', 'home'], ['direct', 'Actualité', 'bolt'], ['mesdeputes', 'Mes députés', 'users'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
-  citoyen: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
-  aucun: [['index', 'En ce moment', 'home'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
+  depute: [['index', 'Mon espace', 'home'], ['actualites', 'Actualités', 'bolt'], ['activite', 'Mon activité', 'doc'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Mon agenda', 'cal']],
+  collaborateur: [['index', 'Mon espace', 'home'], ['actualites', 'Actualités', 'bolt'], ['mesdeputes', 'Mes députés', 'users'], ['suivis', 'Mes suivis', 'mark'], ['agenda', 'Agenda', 'cal']],
+  citoyen: [['index', 'En ce moment', 'home'], ['actualites', 'Actualités', 'bolt'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
+  aucun: [['index', 'En ce moment', 'home'], ['actualites', 'Actualités', 'bolt'], ['comprendre', 'Comprendre', 'spark'], ['rechercher', 'Rechercher', 'search'], ['suivis', 'Mes suivis', 'mark']],
 };
 
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {

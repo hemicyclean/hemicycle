@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { maintenantParis, useDirect, useStatutSeance, type Examen } from './direct';
-import { normaliser, useData } from './store';
+import { normaliser, useData, useFichier } from './store';
 import type { Journee, ResultatTexte } from './types';
 
 export type StatutTexte = 'adopte' | 'rejete' | 'enCours' | 'interrompu' | 'retire' | 'nonExamine' | 'reporte' | 'nonConfirme' | 'aVenir';
@@ -39,6 +39,7 @@ export interface TexteDuJour {
   ordre: number; statut: StatutTexte; libelle: string; resultat?: ResultatTexte;
   /** Examen eLiasse correspondant (pour la synthèse des amendements). */
   examen?: Examen; resume?: string; enDirect: boolean;
+  amendements?: { total: number; sorts: Record<string, number> };
   /** Groupe bénéficiaire de la journée réservée, le cas échéant. */
   niche?: string;
   /** Amendements restés sans sort quand la séance est passée au texte suivant (retrait déduit). */
@@ -71,11 +72,13 @@ export function useJournee(date: string) {
   const direct = useDirect();
   const statutSeance = useStatutSeance();
   const n = maintenantParis();
-  const jour = data.journees?.find((x) => x.date === date);
+  // Journées plus anciennes : archives de la collecte (memoire/journees/<date>.json).
+  const archive = useFichier<Journee>(!date || data.journees?.some((x) => x.date === date) ? null : `memoire/journees/${date}.json`).donnees;
+  const jour = data.journees?.find((x) => x.date === date) ?? archive ?? undefined;
   const uidsPasses = date === n.date && jour ? direct.examensSeance.filter((e) => (data.journees ?? []).some((x) => x.date === date && x.textes.some((t) => data.documents?.[e.texte.uid] === t.id || normaliser(t.titre).includes(normaliser(e.texte.libelle).slice(0, 40))))).map((e) => e.uid).sort() : [];
   const restants = useRestants(uidsPasses);
   return useMemo(() => {
-    const j: Journee | undefined = data.journees?.find((x) => x.date === date);
+    const j: Journee | undefined = jour;
     if (!j) return null;
     const aujourdhui = date === n.date;
     const examenDe = (id: string, titre: string) => direct.examensSeance.find((e) => data.documents?.[e.texte.uid] === id)
@@ -104,12 +107,12 @@ export function useJournee(date: string) {
       else statut = 'aVenir';
       const termineMainLevee = statut === 'nonConfirme' && aujourdhui;
       const libelle = termineMainLevee ? 'Examen terminé · résultat publié plus tard' : statut === 'adopte' ? (t.resultat?.definitif ? 'Adopté définitivement' : 'Adopté par l’Assemblée') : statut === 'interrompu' && t.resultat?.detail === '49-3' ? 'Interrompu : 49.3 engagé' : statut === 'retire' && j.reserveA ? 'Retiré par le groupe' : STATUTS_TEXTE[statut].libelle;
-      const restantsT = examen?.uid ? restants[examen.uid] : undefined;
+      const restantsT = examen?.uid ? restants[examen.uid] : t.resultat?.restants;
       const libelleR = statut === 'retire' ? (j.reserveA ? 'Retiré par le groupe' : 'Retiré de l’ordre du jour') : libelle;
       return { ...t, resultat: t.resultat ?? resultatLive, ordre: i + 1, statut, libelle: libelleR, examen, resume, enDirect: i === courant, restants: restantsT, niche: j.reserveA };
     });
     return { ...j, textes, aujourdhui, enDirect: courant >= 0 };
-  }, [data, date, direct.examensSeance, direct.seance, statutSeance.etat, n.date, n.minutes, restants]);
+  }, [data, date, jour, direct.examensSeance, direct.seance, statutSeance.etat, n.date, n.minutes, restants]);
 }
 
 /** Ce qui s'est passé, pourquoi, et la suite du parcours du texte. */
@@ -137,7 +140,7 @@ export function expliquerTexte(t: TexteDuJour, date: string): { quoi: string; po
       suite: 'Le texte sera considéré comme adopté si aucune motion de censure n’est votée dans les jours qui suivent ; si une motion est adoptée, le Gouvernement est renversé et le texte rejeté.',
     };
     return {
-      quoi: `L’examen a commencé ${fr(r?.date)} mais n’a pas pu aller jusqu’au vote final.`,
+      quoi: `L’examen a commencé ${fr(r?.date)} mais n’a pas pu aller jusqu’au vote final${t.restants ? ` (${t.restants} amendement${t.restants > 1 ? 's' : ''} non examiné${t.restants > 1 ? 's' : ''})` : ''}.`,
       pourquoi: 'La séance s’est arrêtée avant la fin de la discussion (fin de la journée réservée à minuit, ou ordre du jour chargé).',
       suite: r?.suite ? `L’examen doit reprendre ${fr(r.suite)}.` : 'La discussion reprendra si le texte est de nouveau inscrit à l’ordre du jour.',
     };
@@ -152,10 +155,14 @@ export function expliquerTexte(t: TexteDuJour, date: string): { quoi: string; po
       };
     }
     case 'reporte': return { quoi: 'L’examen du texte a été reporté.', pourquoi: 'Il n’a pas été examiné à la date prévue.', suite: r?.suite ? `Il est de nouveau inscrit ${fr(r.suite)}.` : 'Une nouvelle date doit être fixée par la Conférence des présidents.' };
-    case 'nonExamine': return {
+    case 'nonExamine': return r?.fin === 'niche' || t.niche ? {
+      quoi: 'Le texte n’a pas été examiné : le temps réservé à la niche parlementaire est terminé.',
+      pourquoi: 'Une journée réservée s’arrête à minuit. Les textes sont appelés dans l’ordre : les débats sur les précédents ont occupé tout le temps disponible.',
+      suite: 'Aucune reprise de l’examen n’est annoncée pour l’instant. Le texte n’est pas abandonné pour autant : le groupe peut l’inscrire lors d’une prochaine journée réservée.',
+    } : {
       quoi: 'Le texte n’a pas été appelé en séance ce jour-là.',
-      pourquoi: 'Les textes inscrits sont examinés dans l’ordre ; la séance s’est terminée avant d’arriver à celui-ci (une journée réservée s’arrête à minuit).',
-      suite: 'Il reste en attente : il peut être réinscrit lors d’une prochaine journée du groupe ou d’une semaine de l’Assemblée.',
+      pourquoi: 'Les textes inscrits sont examinés dans l’ordre ; la séance s’est terminée avant d’arriver à celui-ci.',
+      suite: 'Il reste en attente : il peut être réinscrit lors d’une prochaine séance.',
     };
     case 'nonConfirme': return {
       quoi: t.examen?.statut === 'Terminé' ? 'L’examen du texte est terminé dans l’hémicycle.' : date < maintenantParis().date ? 'Aucun résultat officiel n’est encore publié pour ce texte.' : 'La séance est passée à la suite de l’ordre du jour.',

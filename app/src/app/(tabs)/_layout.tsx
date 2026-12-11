@@ -6,6 +6,7 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="actualites" />
       <Tabs.Screen name="direct" />
       <Tabs.Screen name="activite" />
       <Tabs.Screen name="mesdeputes" />

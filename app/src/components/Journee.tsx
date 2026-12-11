@@ -1,12 +1,12 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { expliquerTexte, SORTS_ELIASSE, STATUTS_TEXTE, useAmendementsExamen, type StatutTexte, type TexteDuJour } from '@/data/journee';
+import { expliquerTexte, libelleCompte, SORTS_ELIASSE, STATUTS_TEXTE, useAmendementsExamen, type StatutTexte, type TexteDuJour } from '@/data/journee';
 import type { DetailScrutin } from '@/data/scrutins';
 import { useData, useFichier } from '@/data/store';
 import { F, lisible, useTheme } from '@/theme';
 import { go } from './items';
-import { Card, T1, T2, T3 } from './ui';
+import { Card, Kicker, T1, T2, T3 } from './ui';
 
 /** Pastille de statut d'un texte : pictogramme, couleur et libellé explicite. */
 export function BadgeStatut({ statut, libelle, grand, sombre }: { statut: StatutTexte; libelle?: string; grand?: boolean; sombre?: boolean }) {
@@ -138,5 +138,61 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
         <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>{fiche ? 'Fiche du texte →' : 'Dossier officiel →'}</Text>
       </Pressable>
     </Card>
+  );
+}
+
+/** Bilan visuel d'une journée : textes par issue, textes réellement examinés, amendements par sort. */
+export function BilanJournee({ textes }: { textes: TexteDuJour[] }) {
+  const c = useTheme();
+  const total = textes.length;
+  if (!total) return null;
+  const ordre: StatutTexte[] = ['adopte', 'rejete', 'retire', 'interrompu', 'nonConfirme', 'enCours', 'reporte', 'nonExamine', 'aVenir'];
+  const parts = ordre.map((k) => [k, textes.filter((t) => t.statut === k).length] as const).filter(([, n]) => n);
+  const examines = textes.filter((t) => ['adopte', 'rejete', 'retire', 'interrompu', 'nonConfirme', 'enCours'].includes(t.statut)).length;
+  const sorts: Record<string, number> = {};
+  let amTotal = 0;
+  for (const t of textes) { amTotal += t.amendements?.total ?? 0; for (const [k, v] of Object.entries(t.amendements?.sorts ?? {})) sorts[k] = (sorts[k] ?? 0) + v; }
+  const amExamines = Object.values(sorts).reduce((a, b) => a + b, 0);
+  return (
+    <Card style={{ padding: 16, gap: 14 }}>
+      <Kicker>Bilan de la journée</Kicker>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Chiffre n={`${examines}/${total}`} l="textes examinés" />
+        <Chiffre n={String(textes.filter((t) => t.statut === 'adopte').length)} l="adoptés" couleur={STATUTS_TEXTE.adopte.couleur} />
+        {amTotal ? <Chiffre n={`${amExamines}/${amTotal}`} l="amendements examinés" /> : null}
+      </View>
+      <View accessibilityLabel={parts.map(([k, n]) => `${n} ${STATUTS_TEXTE[k].libelle}`).join(', ')} style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', backgroundColor: c.line2 }}>
+        {parts.map(([k, n]) => <View key={k} style={{ flex: n, backgroundColor: STATUTS_TEXTE[k].couleur }} />)}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {parts.map(([k, n]) => (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STATUTS_TEXTE[k].couleur }} />
+            <Text style={{ fontFamily: F.ui6, fontSize: 13, color: c.ink2 }}>{libelleCompte(k, n)}</Text>
+          </View>
+        ))}
+      </View>
+      {amExamines ? (
+        <View style={{ gap: 6 }}>
+          <T3>Sort des amendements examinés</T3>
+          {SORTS_ELIASSE.filter(([s]) => sorts[s]).map(([s, pl, col]) => (
+            <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ width: 92, fontFamily: F.ui6, fontSize: 13, color: c.ink2 }}>{pl}</Text>
+              <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.line2 }}><View style={{ width: `${(sorts[s] / amExamines) * 100}%`, height: 8, borderRadius: 4, backgroundColor: col }} /></View>
+              <Text style={{ width: 34, textAlign: 'right', fontFamily: F.ui8, fontSize: 13, color: c.ink }}>{sorts[s]}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+function Chiffre({ n, l, couleur }: { n: string; l: string; couleur?: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ flex: 1, padding: 10, borderRadius: 12, backgroundColor: c.soft, gap: 2 }}>
+      <Text style={{ fontFamily: F.serifX, fontSize: 22, color: couleur ?? c.ink }}>{n}</Text>
+      <Text style={{ fontFamily: F.ui6, fontSize: 12, color: c.mut }}>{l}</Text>
+    </View>
   );
 }
