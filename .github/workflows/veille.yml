@@ -45,7 +45,20 @@ jobs:
         working-directory: veille
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 deploy 2>&1 | tee deploiement.log
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          SOUS=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).result?.subdomain??"")}catch{}})')
+          echo "Sous-domaine workers.dev actuel : ${SOUS:-aucun}"
+          if [ -z "$SOUS" ]; then
+            for nom in hemicycle hemicycle-an hemicycle-app; do
+              R=$(curl -sS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" --data "{\"subdomain\":\"$nom\"}" "$API"); echo "$R"
+              echo "$R" | grep -q '"success":true' && break
+            done
+            sleep 20
+          fi
+          for essai in 1 2 3; do
+            if npx --yes wrangler@4 deploy 2>&1 | tee deploiement.log; then break; fi
+            echo "Nouvel essai dans 30 s"; sleep 30
+          done
           URL=$(grep -oE 'https://hemicycle-veille\.[a-z0-9-]+\.workers\.dev' deploiement.log | head -1)
           test -n "$URL"
           echo "URL=$URL" >> "$GITHUB_ENV"
