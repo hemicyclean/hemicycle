@@ -112,7 +112,7 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
         <Text style={{ fontFamily: F.serifX, fontSize: 24, color: lisible(couleur ?? c.acc, c, c.card), width: 24 }}>{t.ordre}</Text>
         <View style={{ flex: 1, gap: 6 }}>
           <T1 style={{ fontSize: 16 }}>{titreCourt(t.titre).titre}</T1>
-          {titreCourt(t.titre).titre !== t.titre ? <T3 numberOfLines={2}>{t.titre}</T3> : null}
+          {titreCourt(t.titre).titre.toLowerCase() !== t.titre.toLowerCase().replace(/ pour (\d{4})/, ' $1') ? <T3 numberOfLines={2}>{t.titre}</T3> : null}
           <T3>{[t.projet ? 'Projet de loi' : 'Proposition de loi', t.lecture, t.origineSenat ? 'déjà adopté par le Sénat' : ''].filter(Boolean).join(' · ')}</T3>
         </View>
       </View>

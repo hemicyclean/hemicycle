@@ -33,7 +33,7 @@ export function evenementDe(j: Journee, agenda: Reunion[], scrutins: { date: str
   const bilan = votes.length ? ` ${votes.length > 1 ? 'Toutes deux' : 'Elle'} ${votes.every((x) => /rejet/i.test(x.resultat)) ? (votes.length > 1 ? 'ont été rejetées' : 'a été rejetée') : 'ont été votées'} : ${votes.map((x) => `${x.decompte?.[0] ?? '?'} voix pour`).join(' et ')} (289 requises).` : '';
   if (nb) return { date: j.date, type: 'censure', titre: `${NOMBRES[nb] ?? nb} motion${nb > 1 ? 's' : ''} de censure`, nbTextes: n, compte,
     phrase: bilan ? `Après le recours au 49.3, les députés ont examiné ${nb > 1 ? `${(NOMBRES[nb] ?? String(nb)).toLowerCase()} motions` : 'une motion'} de censure.${bilan}` : /49[, ]*al(?:inéa|\.)? ?3|49\.3/i.test(motions.join(' ')) ? `Après le recours au 49.3${budget ? ` sur ${/s[ée]curit[ée] sociale/i.test(budget.titre) ? 'le budget de la Sécurité sociale' : 'le budget de l’État'}` : ''}, les députés examinent ${nb > 1 ? `${(NOMBRES[nb] ?? String(nb)).toLowerCase()} motions` : 'une motion'} de censure.` : 'Les députés examinent une motion de censure contre le Gouvernement.' };
-  if (budget) return { date: j.date, type: 'budget', titre: /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Budget de la Sécurité sociale' : 'Budget de l’État', phrase: `${n} texte${s} à l’ordre du jour, dont le budget.`, nbTextes: n, compte };
+  if (budget) return { date: j.date, type: 'budget', titre: /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Projet de loi de financement de la sécurité sociale' : 'Projet de loi de finances', phrase: `${n} texte${s} à l’ordre du jour, dont le budget.`, nbTextes: n, compte };
   return { date: j.date, type: 'seance', titre: 'Séance publique', phrase: `${n} texte${s} à l’ordre du jour.`, nbTextes: n, compte };
 }
 

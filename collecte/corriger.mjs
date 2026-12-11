@@ -124,7 +124,7 @@ export function evenement(j, agendaDuJour, scrutins = [], fil = []) {
     if (votes.length) phrase = `Après le recours au 49.3, les députés ont examiné ${nbMotions > 1 ? `${NOMBRES[nbMotions].toLowerCase()} motions` : 'une motion'} de censure. ${votes.length > 1 ? 'Toutes deux' : 'Elle'} ${votes.every((x) => /rejet/i.test(x.resultat)) ? (votes.length > 1 ? 'ont été rejetées' : 'a été rejetée') : 'ont été votées'} : ${votes.map((x) => `${x.decompte?.[0] ?? '?'} voix pour`).join(' et ')} (289 requises).`;
     else phrase = /49[, ]*al(?:inéa|\.)? ?3|49\.3/i.test(motions.join(' ')) ? `Après le recours au 49.3${budget ? ` sur ${/s[ée]curit[ée] sociale/i.test(budget.titre) ? 'le budget de la Sécurité sociale' : 'le budget de l’État'}` : ''}, les députés examinent ${nbMotions > 1 ? `${NOMBRES[nbMotions].toLowerCase()} motions` : 'une motion'} de censure.` : 'Les députés examinent une motion de censure contre le Gouvernement.';
   } else if (budget) {
-    type = 'budget'; titre = /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Budget de la Sécurité sociale' : 'Budget de l’État';
+    type = 'budget'; titre = /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Projet de loi de financement de la sécurité sociale' : 'Projet de loi de finances';
     phrase = `${j.textes.length} texte${j.textes.length > 1 ? 's' : ''} à l’ordre du jour, dont ${budget.titre.replace(/^Projet de loi/, 'le projet de loi')}.`;
   } else {
     phrase = `${j.textes.length} texte${j.textes.length > 1 ? 's' : ''} à l’ordre du jour.`;

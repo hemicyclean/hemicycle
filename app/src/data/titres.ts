@@ -37,9 +37,9 @@ export function titreCourt(officiel: string, max = 72): TitreCourt {
   if (/,? adopt[ée]e? par le Sénat/i.test(s)) { etiquettes.push('déjà voté par le Sénat'); s = s.replace(/,? adopt[ée]e? par le Sénat( après engagement de la procédure accélérée)?,?/i, ''); }
   s = s.replace(/\s*\(n[°os]+[^)]*\)/g, '').replace(/\s*\(PLFS?S?\)/g, '');
   let b = s.match(/projet de loi de finances (rectificative )?pour (\d{4})/i);
-  if (b) return { titre: `Budget de l’État ${b[2]}${b[1] ? ' (rectificatif)' : ''}`, etiquettes };
+  if (b) return { titre: `Projet de loi de finances ${b[1] ? 'rectificative ' : ''}${b[2]}`, etiquettes };
   b = s.match(/financement de la s[ée]curit[ée] sociale.*?pour (\d{4})/i);
-  if (b) return { titre: `Budget de la Sécurité sociale ${b[1]}`, etiquettes };
+  if (b) return { titre: `Projet de loi de financement de la sécurité sociale ${b[1]}`, etiquettes };
   if (/autorisant (la ratification|l’approbation|l'approbation)/i.test(s)) {
     const objet = s.replace(/^.*?autorisant (la ratification|l’approbation|l'approbation) (de l’|de l'|du |de la |des )?/i, '').replace(/^(accord|convention|protocole|traité)\s+(de |d’|d'|sur |relatif à |entre )?/i, '');
     return { titre: couper(`Accord international : ${objet}`, max), etiquettes };
