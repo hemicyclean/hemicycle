@@ -4,6 +4,8 @@ import { BoutonEnClair } from '@/components/comprendre';
 import { Empty, go, ReunionItem } from '@/components/items';
 import { BilanJournee, CarteTexteJour } from '@/components/Journee';
 import { Verification } from '@/components/Verification';
+import { QuestionsCensure } from '@/components/Direct';
+import { evenementDe } from '@/data/actualites';
 import { Card, H2, Icon, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { contexteJournee, useJournee } from '@/data/journee';
@@ -26,13 +28,14 @@ export default function JourneeEcran() {
     <Screen back>
       <Section gap={6}>
         <Kicker>{date === n.date ? 'Aujourd’hui à l’Assemblée nationale' : formatJour(date, n.date)}</Kicker>
-        <Title size={28}>{j.reserveA ? `Niche parlementaire · ${j.reserveA.replace(/^groupe /i, '')}` : 'Séance publique'}</Title>
+        <Title size={28}>{evenementDe(j, data.agenda).titre}</Title>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="hemi" size={16} color={TYPES_REUNION.seance.couleur} width={2.2} />
           <T3>{`Séance publique · ${j.seances.map((s) => s.heure).join(', ')}${commissions.length ? ` · ${commissions.length} réunion${commissions.length > 1 ? 's' : ''} hors hémicycle` : ''}`}</T3>
         </View>
       </Section>
 
+      {evenementDe(j, data.agenda).type === 'censure' ? <View style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 18, gap: 10 }}><QuestionsCensure date={date} /></View> : null}
       <BilanJournee textes={j.textes} />
 
       {ctx ? (

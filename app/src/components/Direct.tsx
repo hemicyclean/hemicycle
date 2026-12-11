@@ -179,29 +179,50 @@ export function SourceDirect() {
 }
 
 /** Les motions de censure du jour, expliquées en cinq questions (réponses tirées de l'ordre du jour officiel). */
-function QuestionsCensure() {
+/** Auteurs de chaque motion, avec leur groupe (« Mme Panot » → La France insoumise). */
+export function deposantsMotions(points: string[], data: ReturnType<typeof useData>['data']) {
+  return points.filter((p) => /^vote sur la motion de censure/i.test(p)).map((p) => {
+    const corps = p.replace(/^vote sur la motion de censure déposée par /i, '');
+    const autres = Number(corps.match(/ et (\d+) (?:autres )?députés$/i)?.[1] ?? 0);
+    const noms = corps.replace(/ et \d+ (?:autres )?députés$/i, '').split(/,\s*| et /).map((x) => x.trim()).filter(Boolean);
+    const deps = noms.map((n) => { const fam = n.replace(/^(M\.|Mme|Mmes|MM\.)\s*/, '').toLowerCase(); return data.deputes.find((d) => d.nom.toLowerCase().endsWith(' ' + fam)); });
+    const groupes = [...new Set(deps.map((d) => data.groupes.find((g) => g.id === d?.groupe)?.nom).filter(Boolean))] as string[];
+    return { noms: noms.join(', '), signataires: noms.length + autres, groupes, deps: deps.filter(Boolean) as NonNullable<(typeof deps)[number]>[] };
+  });
+}
+
+export function QuestionsCensure({ date }: { date?: string }) {
   const { data } = useData();
   const [ouverte, setOuverte] = useState<number | null>(null);
-  const auj = maintenantParis().date;
+  const auj = date ?? maintenantParis().date;
   const seances = data.agenda.filter((e) => e.organe === 'seance' && e.date === auj && e.etat !== 'annulee');
   const points = seances.flatMap((e) => (e.points?.length ? e.points : [e.objet]).map((p) => ({ p, heure: e.heure })));
   const discussion = points.find((x) => /motions? de censure/i.test(x.p) && !/^vote/i.test(x.p) && !/proposition de loi/i.test(x.p));
   if (!discussion) return null;
   const tc = titreCourt(discussion.p);
   const votes = points.filter((x) => /^vote sur la motion de censure/i.test(x.p));
-  const deposants = votes.map((x) => x.p.replace(/^vote sur la motion de censure déposée par /i, '').replace(/ et (\d+) députés$/i, (_, n) => ` et ${n} autres députés`));
+  const motions = deposantsMotions(votes.map((x) => x.p), data);
+  const deposants = motions.map((m) => `${m.groupes.length ? m.groupes.join(', ') : 'Groupe non identifié'} : motion de ${m.noms} (${m.signataires} signataires)`);
   const scrutins = (data.scrutinsDirect ?? []).filter((x) => x.date === auj && /motion de censure/i.test(x.objet));
   const sur = tc.etiquettes.find((e) => /budget/.test(e));
+  const passe = auj < maintenantParis().date;
+  const quandJ = passe ? `le ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'aujourd’hui';
   const qr: [string, string][] = [
     ['Pourquoi ces motions ?', `${tc.etiquettes.includes('après un 49.3') ? `Le Gouvernement a engagé sa responsabilité (article 49.3)${sur ? ` sur le ${sur}` : ''} : le texte est considéré comme adopté sans vote, sauf si une motion de censure est adoptée. ` : ''}La motion de censure est le moyen pour les députés de contester le Gouvernement et de le renverser.`],
-    ['Qui les a déposées ?', deposants.length ? deposants.map((d) => `• ${d}`).join('\n') : 'Les auteurs figurent dans l’ordre du jour officiel ; il faut au moins 58 signataires (un dixième des députés).'],
+    ['Qui les a déposées ?', deposants.length ? `${deposants.map((d) => `• ${d}`).join('\n')}\nUne motion doit être signée par au moins 58 députés (un dixième de l’Assemblée).` : 'Les auteurs ne sont pas encore publiés dans l’ordre du jour officiel. Une motion doit être signée par au moins 58 députés.'],
     ['Qui soutient quoi ?', scrutins.length ? scrutins.map((x) => `${x.objet} : ${x.pour} voix pour (majorité requise : 289). ${x.resultat === 'Adopté' ? 'Adoptée.' : 'Rejetée.'}`).join('\n') : 'Seuls les votes « pour » sont comptés. Les positions de chaque groupe seront connues au moment du vote, par scrutin public : Hémicycle les affichera dès leur publication.'],
-    ['Quand seront-elles votées ?', votes.length ? `Aujourd’hui, à l’issue de la discussion (séance de ${votes[0].heure}).` : `Aujourd’hui, à l’issue de la discussion (séance de ${discussion.heure}).`],
+    [passe ? 'Quand ont-elles été votées ?' : 'Quand seront-elles votées ?', `${passe ? 'Le vote était prévu' : 'Aujourd’hui'} ${passe ? quandJ + ', ' : ''}à l’issue de la discussion (séance de ${(votes[0] ?? discussion).heure}).`],
     ['Et si elles sont adoptées ou rejetées ?', 'Adoptée par au moins 289 députés : le Gouvernement doit démissionner et le texte est rejeté. Rejetée : le Gouvernement reste en place et le texte est considéré comme adopté pour cette lecture.'],
   ];
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#E3E7F2' }}>{`${tc.titre} examinée${/^Une/.test(tc.titre) ? '' : 's'} aujourd’hui.${tc.etiquettes.includes('après un 49.3') && sur ? ` Après le recours au 49.3 sur le ${sur}, les députés examinent ${tc.titre.toLowerCase()}.` : ''}`}</Text>
+      <Text style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#E3E7F2' }}>{`${tc.titre} examinée${/^Une/.test(tc.titre) ? '' : 's'} ${quandJ}.${tc.etiquettes.includes('après un 49.3') && sur ? ` Après le recours au 49.3 sur le ${sur}, les députés examinent ${tc.titre.toLowerCase()}.` : ''}`}</Text>
+      {deposants.length ? (
+        <View style={{ gap: 3 }}>
+          <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Déposées par</Text>
+          {deposants.map((d) => <Text key={d} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${d}`}</Text>)}
+        </View>
+      ) : null}
       {qr.map(([q, r], i) => (
         <Pressable key={q} accessibilityRole="button" accessibilityState={{ expanded: ouverte === i }} onPress={() => setOuverte(ouverte === i ? null : i)} style={{ backgroundColor: '#ffffff12', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, gap: 6 }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFFFFF' }}>{`${ouverte === i ? '−' : '+'}  ${q}`}</Text>
