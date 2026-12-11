@@ -9,21 +9,25 @@ import { useMemo } from 'react';
 import { maintenantParis, useDirect, useScrutinsRecents } from './direct';
 import { useData } from './store';
 import { titreCourt } from './titres';
+import { useAlertesVeille } from './veille';
 
-export interface Alerte { id: string; titre: string; texte: string; lien: string; date: string; gravite: 'majeure' | 'importante' }
+export interface Alerte { id: string; titre: string; texte: string; lien: string; date: string; gravite: 'majeure' | 'importante'; source?: string; detecteLe?: string }
 
 const liste = <T,>(x: T | T[] | undefined): T[] => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const RE_493 = /49,? ?(alin[ée]a|al\.)? ?3|49\.3|engag\w* (la |sa )?responsabilit/i;
-const veille = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
+const veilleDe = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
 
 export function useAlertes(): Alerte[] {
   const { data } = useData();
   const d = useDirect();
   const n = maintenantParis();
   const recents = useScrutinsRecents();
+  const veille = useAlertesVeille();
   return useMemo(() => {
-    const out: Alerte[] = [];
-    const recent = (date: string) => date === n.date || date === veille(n.date);
+    // 0. Serveur de veille (sources officielles lues chaque minute) : prioritaire, car il garde
+    // l'heure de première détection et la source exacte.
+    const out: Alerte[] = veille.filter((a) => a.date >= veilleDe(n.date));
+    const recent = (date: string) => date === n.date || date === veilleDe(n.date);
 
     // 1. Dérouleur officiel : le Gouvernement engage sa responsabilité (49.3).
     const r = d.derouleur?.racine;
@@ -77,5 +81,5 @@ export function useAlertes(): Alerte[] {
     const uniques = new Map<string, Alerte>();
     for (const a of out) if (!uniques.has(a.id)) uniques.set(a.id, a);
     return [...uniques.values()].sort((a, b) => (a.gravite === b.gravite ? (a.date < b.date ? 1 : -1) : a.gravite === 'majeure' ? -1 : 1));
-  }, [d.derouleur, data, n.date, recents]);
+  }, [d.derouleur, data, n.date, recents, veille]);
 }

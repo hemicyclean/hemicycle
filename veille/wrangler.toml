@@ -1,0 +1,17 @@
+# Veille minute par minute d'Hémicycle (Cloudflare Workers, offre gratuite).
+# Déployée automatiquement par .github/workflows/veille.yml, qui crée aussi la base KV
+# et remplace ID_KV ci-dessous par son identifiant.
+name = "hemicycle-veille"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "VEILLE"
+id = "ID_KV"
+
+[observability]
+enabled = true

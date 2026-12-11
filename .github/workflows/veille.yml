@@ -1,0 +1,63 @@
+name: Veille minute par minute
+# Déploie le serveur de veille (dossier veille/) sur Cloudflare Workers : il lit chaque minute
+# le dérouleur officiel et la page des scrutins, et sert les alertes à l'appli.
+# Nécessite deux secrets GitHub : CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ['veille/**', 'app/src/data/lireScrutins.ts', 'app/src/data/titres.ts', '.github/workflows/veille.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: veille
+  cancel-in-progress: false
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la configuration
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Il manque le secret CLOUDFLARE_API_TOKEN ou CLOUDFLARE_ACCOUNT_ID."; exit 1
+          fi
+          echo "Longueur du jeton : ${#CLOUDFLARE_API_TOKEN} ; longueur de l'ID de compte : ${#CLOUDFLARE_ACCOUNT_ID} (32 attendu)"
+      - name: Tests
+        run: npx --yes esbuild@0.25 veille/test/test-veille.mjs --bundle --platform=node --format=esm --outfile=/tmp/tv.mjs --log-level=warning && node /tmp/tv.mjs
+      - name: Base clé-valeur (créée une seule fois)
+        working-directory: veille
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 whoami
+          trouver() { npx --yes wrangler@4 kv namespace list 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("[")));const n=j.find(x=>/hemicycle-veille/.test(x.title));process.stdout.write(n?n.id:"")})'; }
+          ID=$(trouver || true)
+          if [ -z "$ID" ]; then npx --yes wrangler@4 kv namespace create hemicycle-veille; ID=$(trouver); fi
+          test -n "$ID"
+          sed -i "s/ID_KV/$ID/" wrangler.toml
+      - name: Déployer
+        working-directory: veille
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 deploy 2>&1 | tee deploiement.log
+          URL=$(grep -oE 'https://hemicycle-veille\.[a-z0-9-]+\.workers\.dev' deploiement.log | head -1)
+          test -n "$URL"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+      - name: Vérifier que la veille tourne
+        run: |
+          curl -fsS "$URL/"; echo
+          for i in 1 2 3 4; do sleep 45; E=$(curl -fsS "$URL/etat"); echo "$E"; echo "$E" | grep -q '"verifieLe":"20' && break; done
+          curl -fsS "$URL/alertes"; echo
+      - name: Publier l'adresse pour l'appli
+        run: |
+          printf '{"url":"%s"}\n' "$URL" > config/veille.json
+          if ! git diff --quiet config/veille.json 2>/dev/null || [ -n "$(git status --porcelain config/veille.json)" ]; then
+            git config user.name "hemicycle-veille"; git config user.email "hemicycle-veille@users.noreply.github.com"
+            git add config/veille.json && git commit -m "Adresse du serveur de veille [skip ci]" && git pull --rebase -q && git push
+          fi

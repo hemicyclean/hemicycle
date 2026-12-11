@@ -278,6 +278,7 @@ function AlerteInfo() {
         <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 1.2, color: '#FFD7D2' }}>{`⚡ ALERTE INFO${alertes.length > 1 ? ` · 1/${alertes.filter((x) => !fermees.includes(x.id)).length}` : ''}`}</Text>
         <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 20, color: '#FFFFFF' }}>{a.titre}</Text>
         <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 18, color: '#F4F2EC' }}>{a.texte}</Text>
+        {a.source ? <Text style={{ fontFamily: F.ui6, fontSize: 11, lineHeight: 15, color: '#FFD7D2' }}>{`Source : ${a.source}${a.detecteLe ? ` · repéré à ${new Date(a.detecteLe).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}` : ''}`}</Text> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Fermer l’alerte" hitSlop={10} onPress={() => reglerPref('alertesFermees', [...fermees.slice(-50), a.id])}>
         <Text style={{ fontFamily: F.ui8, fontSize: 20, color: '#FFFFFF' }}>×</Text>
