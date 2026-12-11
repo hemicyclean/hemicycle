@@ -99,8 +99,9 @@ export function construireHistorique(stockScrutins, { deputes, voteVersDossier, 
       if (!parGroupe.has(id)) parGroupe.set(id, { positions: Array(lignes.length).fill('-'), decomptes: Array(lignes.length).fill(null) });
       const v = g.vote ?? {}; const dv = v.decompteVoix ?? {};
       const e = parGroupe.get(id);
-      e.positions[i] = POS[String(v.positionMajoritaire ?? '').toLowerCase()] ?? 'N';
       e.decomptes[i] = [Number(dv.pour ?? 0), Number(dv.contre ?? 0), Number(dv.abstentions ?? 0), Number(g.nombreMembresGroupe ?? 0)];
+      // Aucun membre n'a voté : le groupe n'a pas pris position (l'open data indique alors « pour » par défaut).
+      e.positions[i] = e.decomptes[i][0] + e.decomptes[i][1] + e.decomptes[i][2] === 0 ? 'N' : POS[String(v.positionMajoritaire ?? '').toLowerCase()] ?? 'N';
     }
   });
   fs.mkdirSync(path.join(outDir, 'groupes'), { recursive: true });
