@@ -42,3 +42,26 @@ export function useAlertesVeille(): AlerteVeille[] {
   }, []);
   return a;
 }
+
+/** Engagements de responsabilité et dépôts de motions lus par le serveur dans les actualités officielles. */
+let engagementsCache: import('./engagements').EngagementOfficiel[] = [];
+const abonnesE = new Set<(e: typeof engagementsCache) => void>();
+let minuterieE: ReturnType<typeof setInterval> | null = null;
+async function rafraichirEngagements() {
+  const url = await adresseVeille();
+  if (!url) return;
+  try {
+    const r = await fetch(`${url}/engagements`, { cache: 'no-store' });
+    const j = r.ok ? await r.json() : null;
+    if (Array.isArray(j?.engagements)) { engagementsCache = j.engagements; abonnesE.forEach((f) => f(engagementsCache)); }
+  } catch { /* hors ligne */ }
+}
+export function useEngagementsVeille() {
+  const [e, setE] = useState(engagementsCache);
+  useEffect(() => {
+    abonnesE.add(setE);
+    if (!minuterieE) { rafraichirEngagements(); minuterieE = setInterval(rafraichirEngagements, 60_000); }
+    return () => { abonnesE.delete(setE); if (!abonnesE.size && minuterieE) { clearInterval(minuterieE); minuterieE = null; } };
+  }, []);
+  return e;
+}

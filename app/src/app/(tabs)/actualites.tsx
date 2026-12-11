@@ -19,7 +19,7 @@ const jourLong = (iso: string) => versDate(iso).toLocaleDateString('fr-FR', { we
 
 /**
  * Actualités, hiérarchisées automatiquement (data/dossiersActu.ts) :
- * À la une (1 à 3 sujets) · Dernières informations · Grands dossiers en cours · Actualités précédentes.
+ * À la une (1 à 3 sujets) · Aujourd’hui · À venir · Les jours précédents.
  * Aucun sujet n'apparaît dans deux rubriques.
  */
 export default function Actualites() {
@@ -34,12 +34,16 @@ export default function Actualites() {
   const pro = profil?.type === 'depute' || profil?.type === 'collaborateur';
   const pourVous = pro ? [...une, ...enCours].filter((d) => d.texteId && idsSuivis.has(d.texteId)) : [];
   const enCoursAffiches = enCours.filter((d) => !pourVous.includes(d));
-  const precedentes = evenements.filter((e) => e.date < auj && !une.some((d) => d.type === 'niche' && d.date === e.date));
+  const infosJour = infos.filter((x) => x.date === auj);
+  const infosAvant = infos.filter((x) => x.date < auj);
+  const precedentes = evenements.filter((e) => e.date < auj);
+  const jourAujourdhui = evenements.find((e) => e.date === auj);
+  const aVenir = evenements.filter((e) => e.date > auj).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 3);
   return (
     <Screen>
       <Section gap={4}>
         <Title size={30}>Actualités</Title>
-        <T3>Ce qui vient de se passer, ce qui se joue, ce qui arrive.</T3>
+        <T3>Classées par importance, puis par date. Chaque sujet n’apparaît qu’une fois.</T3>
       </Section>
 
       <Section gap={12}>
@@ -55,22 +59,23 @@ export default function Actualites() {
         </Section>
       ) : null}
 
-      {infos.length ? (
-        <Section gap={0}>
-          <H2>Dernières informations</H2>
-          <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{infos.map((i, k) => <LigneInfo key={i.id} i={i} auj={auj} derniere={k === infos.length - 1} />)}</Card>
+      <Section gap={10}>
+        <H2>Aujourd’hui</H2>
+        {infosJour.length ? <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{infosJour.map((x, k) => <LigneInfo key={x.id} i={x} auj={auj} derniere={k === infosJour.length - 1} />)}</Card> : null}
+        {jourAujourdhui ? <CarteEvenement e={jourAujourdhui} /> : !infosJour.length ? <Card style={{ padding: 16 }}><T2>Pas de séance publique aujourd’hui.</T2></Card> : null}
+      </Section>
+
+      {aVenir.length || enCoursAffiches.length ? (
+        <Section gap={10}>
+          <H2>À venir</H2>
+          {enCoursAffiches.length ? <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{enCoursAffiches.map((d, k) => <LigneDossier key={d.id} d={d} auj={auj} derniere={k === enCoursAffiches.length - 1} />)}</Card> : null}
+          {aVenir.map((e) => <CarteEvenement key={e.date} e={e} />)}
         </Section>
       ) : null}
 
-      {enCoursAffiches.length ? (
-        <Section gap={0}>
-          <H2>Les grands dossiers en cours</H2>
-          <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{enCoursAffiches.map((d, k) => <LigneDossier key={d.id} d={d} auj={auj} derniere={k === enCoursAffiches.length - 1} />)}</Card>
-        </Section>
-      ) : null}
-
-      <Section gap={12}>
-        <H2>Les actualités précédentes</H2>
+      <Section gap={10}>
+        <H2>Les jours précédents</H2>
+        {infosAvant.length ? <Card style={{ paddingHorizontal: 16, paddingVertical: 2 }}>{infosAvant.slice(0, 8).map((x, k, l) => <LigneInfo key={x.id} i={x} auj={auj} derniere={k === l.length - 1} />)}</Card> : null}
         {(tout ? precedentes : precedentes.slice(0, 5)).map((e) => <CarteEvenement key={e.date} e={e} />)}
         {precedentes.length > 5 ? <Chip selected={false} onPress={() => setTout(!tout)}>{tout ? 'Réduire' : `Toutes les archives (${precedentes.length} journées)`}</Chip> : null}
       </Section>

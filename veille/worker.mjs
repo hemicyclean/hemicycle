@@ -14,8 +14,10 @@
 import { lireListeScrutins, PAGE_SCRUTINS } from '../app/src/data/lireScrutins.ts';
 import { titreCourt } from '../app/src/data/titres.ts';
 import { lireAnnonces, nomTexteVise } from '../app/src/data/annonces.ts';
+import { lireActualiteMotions, liensDepotsMotions } from '../app/src/data/engagements.ts';
 
 const DEROULEUR = 'https://www.assemblee-nationale.fr/local/derouleur/derouleur.json';
+const ACTUALITES = 'https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub';
 const CONSERVATION_JOURS = 10;
 const NOMBRES = { 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq' };
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -38,8 +40,20 @@ export function parisMaintenant(d = new Date()) {
 const decaler = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 
 /** Événements majeurs présents dans les sources officielles du moment. */
-export function detecter({ derouleur, scrutins }, aujourdhui) {
+const NOM_BUDGET = { plf: 'budget de l’État', plfss: 'budget de la Sécurité sociale' };
+export function detecter({ derouleur, scrutins, engagements = [] }, aujourdhui) {
   const out = [];
+  // Engagements de responsabilité confirmés par l'actualité officielle de l'Assemblée (dépôts compris).
+  for (const e of engagements) {
+    if (e.engagement.date < decaler(aujourdhui, -2)) continue;
+    const n = e.motions.length;
+    out.push({ id: `engagement-${e.texte ?? 'texte'}-${e.engagement.date}-${e.partie.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`,
+      gravite: 'majeure', date: e.engagement.date, lien: '/actualites', engagement: e, source: 'Assemblée nationale : actualité de la séance publique',
+      titre: `49.3 sur le ${e.texte ? NOM_BUDGET[e.texte] : e.intitule} ${e.annee ?? ''}`.trim(),
+      texte: `${n ? `${n} motion${n > 1 ? 's' : ''} de censure déposée${n > 1 ? 's' : ''}` : 'Aucune motion de censure déposée pour l’instant'}${e.examen ? `, vote annoncé ${jourEnClair(e.examen.date, aujourdhui)} à ${e.examen.heure.replace('h00', ' h')}` : ''}.` });
+  }
+  const couvert = (a) => engagements.some((e) => e.texte === a.texte && e.examen?.date === a.date);
+
   const r = derouleur?.racine;
   const jour = String(r?.jaune?.jaune_date_time ?? '').slice(0, 10);
   if (r && jour >= decaler(aujourdhui, -1)) {
@@ -55,7 +69,7 @@ export function detecter({ derouleur, scrutins }, aujourdhui) {
       }
     }
     // Annonce de la prochaine séance : motions de censure inscrites (un bloc par recours au 49.3).
-    for (const a of lireAnnonces(derouleur)) {
+    for (const a of lireAnnonces(derouleur).filter((x) => !couvert(x))) {
       const nb = a.nombre > 1 ? `${NOMBRES[a.nombre] ?? a.nombre} motions de censure` : 'Une motion de censure';
       const quand = jourEnClair(a.date, aujourdhui);
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: `/journee/${a.date}`, annonce: a,
@@ -91,7 +105,25 @@ export async function verifier(env, maintenant = new Date()) {
     scrutins: scr.status === 'fulfilled' ? 'ok' : `erreur : ${scr.reason?.message ?? scr.reason}`,
   };
   const scrutins = scr.status === 'fulfilled' ? lireListeScrutins(scr.value) : [];
-  const trouvees = detecter({ derouleur: der.status === 'fulfilled' ? der.value : null, scrutins }, n.date);
+  const precedent = await env.VEILLE.get('etat', 'json');
+  sources.actualites = precedent?.sources?.actualites ?? 'pas encore lue';
+  // Actualités officielles (dépôts de motions) : toutes les 5 minutes, ou si rien n'est encore connu.
+  let engagements = (await env.VEILLE.get('engagements', 'json')) ?? [];
+  if (maintenant.getUTCMinutes() % 5 === 0 || !engagements.length) {
+    try {
+      const hub = await lire(ACTUALITES, 'text');
+      const lus = [];
+      for (const url of liensDepotsMotions(hub).slice(0, 8)) { const e = lireActualiteMotions(await lire(url, 'text'), url); if (e) lus.push(e); }
+      sources.actualites = 'ok';
+      if (lus.length && JSON.stringify(lus) !== JSON.stringify(engagements)) {
+        // On garde aussi les engagements déjà connus qui ont quitté la page d'accueil des actualités.
+        const parUrl = new Map(engagements.map((e) => [e.url, e])); for (const e of lus) parUrl.set(e.url, e);
+        engagements = [...parUrl.values()].filter((e) => e.engagement.date >= decaler(n.date, -60));
+        await env.VEILLE.put('engagements', JSON.stringify(engagements));
+      }
+    } catch (e) { sources.actualites = `erreur : ${e?.message ?? e}`; }
+  }
+  const trouvees = detecter({ derouleur: der.status === 'fulfilled' ? der.value : null, scrutins, engagements }, n.date);
 
   const avant = (await env.VEILLE.get('alertes', 'json')) ?? [];
   const parId = new Map(avant.map((a) => [a.id, a]));
@@ -109,7 +141,6 @@ export async function verifier(env, maintenant = new Date()) {
   if (change) await env.VEILLE.put('alertes', JSON.stringify(alertes));
 
   const etat = { verifieLe: maintenant.toISOString(), sources, scrutinsLus: scrutins.length, dernierScrutin: scrutins[0] ? { numero: scrutins[0].numero, date: scrutins[0].date } : null, alertes: alertes.length };
-  const precedent = await env.VEILLE.get('etat', 'json');
   const sourcesChangent = JSON.stringify(precedent?.sources) !== JSON.stringify(sources);
   if (change || sourcesChangent || !precedent || maintenant - new Date(precedent.verifieLe) >= 10 * 60_000) await env.VEILLE.put('etat', JSON.stringify(etat));
   return { etat, alertes, change };
@@ -126,6 +157,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const { pathname } = new URL(req.url);
     if (pathname === '/alertes') return json({ alertes: (await env.VEILLE.get('alertes', 'json')) ?? [] });
+    if (pathname === '/engagements') return json({ engagements: (await env.VEILLE.get('engagements', 'json')) ?? [] }, 30);
     if (pathname === '/etat') return json((await env.VEILLE.get('etat', 'json')) ?? { verifieLe: null }, 5);
     if (pathname === '/verifier') {
       // Vérification à la demande (diagnostic) : au plus une toutes les 30 secondes.
@@ -133,7 +165,7 @@ export default {
       if (precedent?.verifieLe && Date.now() - new Date(precedent.verifieLe) < 30_000) return json(precedent, 5);
       try { const r = await verifier(env); return json(r.etat, 5); } catch (e) { return json({ erreur: String(e?.stack ?? e) }, 0); }
     }
-    if (pathname === '/' ) return json({ service: 'Veille d’Hémicycle', routes: ['/alertes', '/etat'] }, 300);
+    if (pathname === '/' ) return json({ service: 'Veille d’Hémicycle', routes: ['/alertes', '/engagements', '/etat'] }, 300);
     return new Response('Introuvable', { status: 404, headers: CORS });
   },
 };

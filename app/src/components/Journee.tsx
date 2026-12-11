@@ -44,7 +44,7 @@ export function VotesGroupes({ numero, sombre }: { numero: number; sombre?: bool
         if (!gs.length) return null;
         return (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: col, width: 78, paddingTop: 4 }}>{lib}</Text>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: lisible(col, c), width: 78, paddingTop: 4 }}>{lib}</Text>
             <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
               {gs.map((g) => { const i = info(g.groupe)!; const n = k === 'pour' ? g.pour : k === 'contre' ? g.contre : g.abstention; return (
                 <View key={g.groupe} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: sombre ? '#ffffff18' : c.soft }}>
@@ -193,7 +193,7 @@ function Chiffre({ n, l, couleur }: { n: string; l: string; couleur?: string }) 
   const c = useTheme();
   return (
     <View style={{ flex: 1, padding: 10, borderRadius: 12, backgroundColor: c.soft, gap: 2 }}>
-      <Text style={{ fontFamily: F.serifX, fontSize: 22, color: couleur ?? c.ink }}>{n}</Text>
+      <Text style={{ fontFamily: F.serifX, fontSize: 22, color: couleur ? lisible(couleur, c) : c.ink }}>{n}</Text>
       <Text style={{ fontFamily: F.ui6, fontSize: 12, color: c.mut }}>{l}</Text>
     </View>
   );

@@ -23,7 +23,7 @@ import { useDossiersActu } from '@/data/useDossiersActu';
 import { F, useTheme } from '@/theme';
 
 const MOIS_COURTS: Record<string, string> = { janvier: 'janv.', février: 'févr.', mars: 'mars', avril: 'avr.', mai: 'mai', juin: 'juin', juillet: 'juil.', août: 'août', septembre: 'sept.', octobre: 'oct.', novembre: 'nov.', décembre: 'déc.' };
-interface Echeance { date: string; heure?: string; libelle: string; sujet?: string; lien: string; source?: string }
+interface Echeance { date: string; heure?: string; libelle: string; sujet?: string; detail?: string; lien: string }
 
 export default function Accueil() {
   const c = useTheme();
@@ -32,17 +32,17 @@ export default function Accueil() {
   const n = maintenantParis();
   const dossiers = useDossiersActu();
   const essentiel = dossiers.une[0];
-  const dejaDansEssentiel = new Set([essentiel?.id, ...(essentiel?.enfants ?? [])]);
 
-  // Prochaine échéance : le premier événement majeur à venir qui n'est pas déjà l'essentiel.
+  // Prochaine échéance : le premier temps fort à venir, toutes sources confondues (la même date
+  // que la page Séance et les actualités, car tout vient des mêmes données).
   const aVenir = (date: string, heure?: string) => date > n.date || (date === n.date && (!heure || minutes(heure) >= n.minutes));
+  const enfants = new Set(dossiers.tous.flatMap((d) => d.enfants ?? []));
   const candidats: Echeance[] = [
-    ...dossiers.tous.filter((d) => d.prochaine && !dejaDansEssentiel.has(d.id) && d.type !== 'situation' && aVenir(d.prochaine.date, d.prochaine.heure))
-      .map((d) => ({ date: d.prochaine!.date, heure: d.prochaine!.heure, libelle: d.prochaine!.libelle, sujet: d.nom, lien: d.lien })),
+    ...dossiers.tous.filter((d) => d.prochaine && !enfants.has(d.id) && aVenir(d.prochaine.date, d.prochaine.heure))
+      .map((d) => ({ date: d.prochaine!.date, heure: d.prochaine!.heure, libelle: d.prochaine!.libelle, sujet: d.type === 'situation' ? d.titre : d.court ?? d.nom, detail: d.prochaine!.detail, lien: d.lien })),
     // Temps forts de la séance publique seulement : votes solennels, motions, déclarations, textes de CMP.
     ...data.agenda.filter((e) => e.organe === 'seance' && e.etat !== 'annulee' && e.date <= ajouterJours(n.date, 14) && aVenir(e.date, e.heure) && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g)))
-      .map((e) => { const p = (e.points?.length ? e.points : [e.objet]).find((x) => /vote|censure|d[ée]claration|commission mixte/i.test(x)) ?? e.objet; const tc = titreCourt(p); return { date: e.date, heure: e.heure, libelle: tc.titre, sujet: ['Séance publique', ...tc.etiquettes].join(' · '), lien: `/journee/${e.date}` }; })
-      .filter((e) => !(essentiel?.prochaine && e.date === essentiel.prochaine.date && /censure/i.test(e.libelle))),
+      .map((e) => { const p = (e.points?.length ? e.points : [e.objet]).find((x) => /vote|censure|d[ée]claration|commission mixte/i.test(x)) ?? e.objet; const tc = titreCourt(p); return { date: e.date, heure: e.heure, libelle: tc.titre, sujet: ['Séance publique', ...tc.etiquettes].join(' · '), detail: 'Inscrit à l’ordre du jour officiel', lien: `/journee/${e.date}` }; }),
   ].sort((a, b) => (a.date + (a.heure ?? '').padStart(5, '0') < b.date + (b.heure ?? '').padStart(5, '0') ? -1 : 1));
   const echeance = candidats[0];
 
@@ -76,7 +76,8 @@ export default function Accueil() {
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 20, color: c.ink }}>{echeance.libelle}</Text>
-                {echeance.sujet ? <T3 numberOfLines={1}>{echeance.sujet}</T3> : null}
+                {echeance.sujet ? <T3 numberOfLines={2}>{echeance.sujet}</T3> : null}
+                {echeance.detail ? <T3 numberOfLines={2} style={{ fontSize: 12 }}>{echeance.detail}</T3> : null}
               </View>
               <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>
             </Card>

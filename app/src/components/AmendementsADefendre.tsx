@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { enSommeil, ETATS_AMDT, TERMINE, useAmendements } from '@/data/activite';
-import { F, useTheme } from '@/theme';
+import { F, lisible, useTheme } from '@/theme';
 import { Card, Kicker, T3 } from './ui';
 
 /** « Amendements à défendre » : ce qui reste à jouer, avec la prochaine échéance connue. */
@@ -23,7 +23,7 @@ export function AmendementsADefendre({ id, ouvrir }: { id: string; ouvrir: (q: s
       <Kicker>Amendements à défendre</Kicker>
       {blocs.map(([nom, n, col, g, detail]) => (
         <Pressable key={g} accessibilityRole="button" disabled={!n || g === 'termine'} onPress={() => ouvrir(`vue=amendements&role=A&groupe=${g}`)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-          <Text style={{ fontFamily: F.serif, fontSize: 24, color: col, minWidth: 44 }}>{n}</Text>
+          <Text style={{ fontFamily: F.serif, fontSize: 24, color: lisible(col, c), minWidth: 44 }}>{n}</Text>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>{nom}</Text>
             <T3>{detail}</T3>

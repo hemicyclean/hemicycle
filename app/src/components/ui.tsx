@@ -264,24 +264,28 @@ function AvatarProgramme() {
   );
 }
 
-/** Bandeau « Alerte info » : 49.3, motions de censure… visible sur tous les écrans jusqu'à ce qu'on le ferme. */
+/**
+ * Bandeau « Alerte info » : une seule ligne, réservée aux événements majeurs (49.3, motion de
+ * censure adoptée…). Il disparaît dès qu'on l'a ouvert ou fermé ; le détail est dans la page liée.
+ */
 function AlerteInfo() {
   const { prefs, reglerPref } = useData();
-  const alertes = useAlertes();
+  const alertes = useAlertes().filter((x) => x.gravite === 'majeure');
   const fermees = (prefs.alertesFermees as string[] | undefined) ?? [];
-  const a = alertes.find((x) => !fermees.includes(x.id));
+  const ouvertes = alertes.filter((x) => !fermees.includes(x.id));
+  const a = ouvertes[0];
   if (!a) return null;
-  const fond = a.gravite === 'majeure' ? '#C0392B' : '#1F3A93';
+  const fermer = () => reglerPref('alertesFermees', [...fermees.slice(-50), a.id]);
   return (
-    <View style={{ backgroundColor: fond, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Alerte info : ${a.titre}. ${a.texte}`} onPress={() => router.navigate(a.lien as never)} style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 1.2, color: '#FFD7D2' }}>{`⚡ ALERTE INFO${alertes.length > 1 ? ` · 1/${alertes.filter((x) => !fermees.includes(x.id)).length}` : ''}`}</Text>
-        <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 20, color: '#FFFFFF' }}>{a.titre}</Text>
-        <Text numberOfLines={2} style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 18, color: '#F4F2EC' }}>{a.texte}</Text>
-        {a.source ? <Text style={{ fontFamily: F.ui6, fontSize: 11, lineHeight: 15, color: '#FFD7D2' }}>{`Source : ${a.source}${a.detecteLe ? ` · repéré à ${new Date(a.detecteLe).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}` : ''}`}</Text> : null}
+    <View style={{ backgroundColor: '#C0392B', paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Alerte : ${a.titre}. ${a.texte}`} onPress={() => { fermer(); router.navigate(a.lien as never); }} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 13, color: '#FFD7D2' }}>⚡</Text>
+        <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.ui8, fontSize: 14, color: '#FFFFFF' }}>{a.titre}</Text>
+        {ouvertes.length > 1 ? <Text style={{ fontFamily: F.ui7, fontSize: 12, color: '#FFD7D2' }}>{`+${ouvertes.length - 1}`}</Text> : null}
+        <Text style={{ fontFamily: F.ui8, fontSize: 16, color: '#FFFFFF' }}>›</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Fermer l’alerte" hitSlop={10} onPress={() => reglerPref('alertesFermees', [...fermees.slice(-50), a.id])}>
-        <Text style={{ fontFamily: F.ui8, fontSize: 20, color: '#FFFFFF' }}>×</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Fermer l’alerte" hitSlop={12} onPress={fermer}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 18, color: '#FFFFFF' }}>×</Text>
       </Pressable>
     </View>
   );

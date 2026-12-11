@@ -32,7 +32,7 @@ jobs:
       - name: Tests
         run: |
           for t in test-veille test-dossiers; do
-            npx --yes esbuild@0.25 veille/test/$t.mjs --bundle --platform=node --format=esm --outfile=/tmp/$t.mjs --log-level=warning && node /tmp/$t.mjs
+            npx --yes esbuild@0.25 veille/test/$t.mjs --bundle --platform=node --format=esm --outfile=veille/test/.$t.mjs --log-level=warning && node veille/test/.$t.mjs
           done
       - name: Base clé-valeur (créée une seule fois)
         working-directory: veille
@@ -77,6 +77,7 @@ jobs:
             sleep 30
           done
           curl -sS "$URL/alertes"; echo
+          curl -sS "$URL/engagements" | head -c 1500; echo
           test "$OK" = oui
       - name: Publier l'adresse pour l'appli
         run: |

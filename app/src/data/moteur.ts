@@ -366,7 +366,11 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
 
   // Critères généraux
   const lieuTot = /deput\w* (de|d|du|des|a|pour) /.test(q) ? lieuDans(q, ctx.communes) : undefined;
-  const nomme = lieuTot ? undefined : deputeDans(data.deputes, q);
+  // Un groupe nommé (« France insoumise ») passe avant un député dont le nom ressemble (« Marie-France… »),
+  // sauf si le nom complet du député figure dans la demande.
+  const nommeBrut = lieuTot ? undefined : deputeDans(data.deputes, q);
+  const nomComplet = nommeBrut ? norm(nommeBrut.d.nom).replace(/[^a-z0-9]+/g, ' ').trim() : '';
+  const nomme = nommeBrut && groupeDans(data, q) && !q.replace(/[^a-z0-9]+/g, ' ').includes(nomComplet) ? undefined : nommeBrut;
   const depute = nomme?.d ?? (pourMoi && profilDeps.length === 1 ? data.deputes.find((d) => d.id === profilDeps[0]) : undefined);
   const deputes = nomme ? [nomme.d.id] : pourMoi ? profilDeps : [];
   const periode = lirePeriode(q, aujourdhui, depute);

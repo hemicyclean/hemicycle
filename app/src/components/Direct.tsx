@@ -51,7 +51,7 @@ export function LigneSeance() {
   const [etiquette, couleur] = ETATS[st.etat];
   const enCours = st.etat === 'en-cours' || st.etat === 'suspendue';
   const precision = enCours && st.enDiscussion?.texte ? titreCourt(st.enDiscussion.texte).titre
-    : st.prochaine?.quand ? `Prochaine séance : ${st.prochaine.quand.charAt(0).toLowerCase() + st.prochaine.quand.slice(1)}`
+    : st.prochaine?.quand ? `Prochaine : ${st.prochaine.quand.charAt(0).toLowerCase() + st.prochaine.quand.slice(1)}`.replace(/ (janvier|février|mars|avril|juillet|septembre|octobre|novembre|décembre)\b/, (m) => ` ${m.trim().slice(0, m.trim() === 'février' ? 4 : 3)}.`).replace(/(\d+) heures?/, '$1 h')
     : st.detail ?? '';
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${etiquette}. ${precision}`} onPress={() => go('/direct')}

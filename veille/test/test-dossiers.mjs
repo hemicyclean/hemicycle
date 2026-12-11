@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import { construireDossiers, titreInfo } from '../../app/src/data/dossiersActu.ts';
 import { lireAnnonces } from '../../app/src/data/annonces.ts';
+import { lireActualiteMotions } from '../../app/src/data/engagements.ts';
+import { readFileSync } from 'node:fs';
+const FIX = (f) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
 
 const PLFSS = { id: 'DLR5L17N54951', titre: 'Projet de loi de financement de la sécurité sociale pour 2027', type: 'Projet de loi', source: 'https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N54951', derniereActivite: '2026-12-11',
   chronologie: [{ date: '2026-10-01', code: 'AN1-DEPOT', libelle: 'Dépôt' }, { date: '2026-11-26', code: 'CMP-DEC', libelle: 'Décision de la CMP', statut: 'Désaccord' }, { date: '2026-11-20', code: 'ANNLEC-DEPOT', libelle: 'Dépôt' },
@@ -34,16 +37,17 @@ const [r1, r2] = ss.recours;
 assert.equal(r1.issue, 'rejetees'); assert.equal(r1.engagement.date, '2026-12-08');
 assert.deepEqual(r1.motions.map((m) => [m.scrutin.numero, m.scrutin.pour, m.groupes[0]]), [[10419, 125, 'La France insoumise'], [10420, 172, 'Socialistes']], 'chaque vote rattaché à sa motion');
 assert.equal(r2.issue, 'depot-annonce'); assert.equal(r2.objet, 'la deuxième partie'); assert.deepEqual(r2.engagement, { date: '2026-12-11', source: 'annonce' });
-assert.deepEqual(r2.motions.map((m) => [m.statut, m.depot, m.scrutin, m.examen.confirme]), [['depot-annonce', undefined, undefined, false], ['depot-annonce', undefined, undefined, false]], 'nouvelles motions : ni l’ancien dépôt ni les anciens votes');
+assert.deepEqual(r2.motions.map((m) => [m.statut, m.depot, m.scrutin, m.examen.confirme]), [['annoncee', undefined, undefined, false], ['annoncee', undefined, undefined, false]], 'nouvelles motions : ni l’ancien dépôt ni les anciens votes');
 assert.notEqual(r1.id, r2.id); assert.equal(r1.motions[0].statut, 'rejetee'); assert.equal(r1.motions[0].depot, '2026-12-08');
 assert.equal(ss.titre, 'Nouveau 49.3 : deux motions de censure annoncées');
 assert.match(ss.resume, /deuxième partie du texte\. Examen annoncé lundi 14 décembre à 9 h, à confirmer par l’ordre du jour officiel\. Les deux motions précédentes ont été rejetées aujourd’hui\./);
-assert.equal(ss.prochaine.libelle, 'Examen annoncé de deux motions de censure');
+assert.equal(ss.prochaine.libelle, 'Discussion et vote de deux motions de censure'); assert.match(ss.prochaine.detail, /pas encore inscrite/);
 const plf = h.tous.find((d) => d.id === 'censure-DLR5L17N54629');
 assert.equal(plf.titre, '49.3 : deux motions de censure annoncées'); assert.equal(plf.recours.length, 1);
 assert.deepEqual(h.une.map((d) => d.id), ['situation-censure'], 'une seule actualité d’ensemble à la une');
 const sit = h.une[0];
-assert.equal(sit.titre, 'Quatre motions de censure annoncées pour lundi 14 décembre');
+assert.equal(sit.titre, 'Deux nouveaux 49.3 sur les budgets 2027');
+assert.equal(sit.resume, 'Quatre motions de censure annoncées, dépôt pas encore publié. Vote annoncé lundi 14 décembre à 9 h : 289 voix sont nécessaires pour renverser le Gouvernement.', 'jamais « à voter » sans dépôt officiel');
 assert.deepEqual(sit.enfants.sort(), ['censure-DLR5L17N54629', 'censure-DLR5L17N54951']);
 assert.ok(!h.enCours.some((d) => d.type === 'censure'), 'les sous-dossiers ne sont pas répétés ailleurs');
 
@@ -65,6 +69,33 @@ assert.equal(apres.recours[1].issue, 'rejetees');
 assert.equal(apres.titre, 'Motions de censure rejetées : le Gouvernement reste en place');
 assert.match(apres.resume, /^Les deux motions ont recueilli 130 et 160 voix, loin des 289 nécessaires\. La deuxième partie du texte est donc considérée comme adoptée\./);
 assert.deepEqual(apres.recours[0].motions.map((m) => m.scrutin.numero), [10419, 10420], 'les votes du 11 restent attachés au 1er recours');
+
+// Soir du 11 décembre : les actualités officielles de l'Assemblée confirment les quatre dépôts.
+const engs = [lireActualiteMotions(FIX('an-motions-plfss.html'), 'https://an/plfss'), lireActualiteMotions(FIX('an-motions-plf.html'), 'https://an/plf')];
+h = construireDossiers(data, [], annonces, '2026-12-11', [], false, engs);
+const ss2 = h.tous.find((d) => d.id === 'censure-DLR5L17N54951');
+const [a1, a2] = ss2.recours;
+assert.equal(a1.objet, 'l’article liminaire et la première partie', 'partie exacte du recours du 8 décembre');
+assert.deepEqual(a1.motions.map((m) => [m.statut, m.depot, m.depotHeure, m.scrutin.pour]), [['rejetee', '2026-12-08', '16h45', 125], ['rejetee', '2026-12-08', '19h45', 172]]);
+assert.equal(a2.objet, 'la deuxième partie et l’article liminaire (coordination)', 'partie exacte du nouveau recours');
+assert.deepEqual(a2.engagement, { date: '2026-12-11', moment: 'matin', source: 'officiel' });
+assert.equal(a2.lecture, 'nouvelle lecture');
+assert.deepEqual(a2.motions.map((m) => [m.statut, m.auteurs, m.signataires, m.depot, m.depotHeure, m.document, m.scrutin]),
+  [['examen-annonce', 'Cyrielle Chatelain, Mathilde Panot, Stéphane Peu', 118, '2026-12-11', '12h00', 'l17b3488-n27', undefined], ['examen-annonce', 'Boris Vallaud', 61, '2026-12-11', '16h40', 'l17b3488-n29', undefined]]);
+assert.notEqual(a1.id, a2.id);
+assert.equal(ss2.titre, 'Nouveau 49.3 : deux motions de censure déposées');
+assert.equal(ss2.court, 'Budget de la Sécurité sociale 2027'); assert.equal(ss2.sigle, 'PLFSS');
+const plf2 = h.tous.find((d) => d.id === 'censure-DLR5L17N54629');
+assert.deepEqual(plf2.recours[0].motions.map((m) => [m.auteurs, m.depotHeure]), [['Cyrielle Chatelain, Mathilde Panot, Stéphane Peu', '16h32'], ['Boris Vallaud', '16h40']]);
+assert.equal(plf2.recours[0].engagement.moment, 'après-midi');
+const sit2 = h.une[0];
+assert.equal(sit2.titre, 'Deux nouveaux 49.3 sur les budgets 2027');
+assert.equal(sit2.resume, 'Quatre motions de censure déposées. Vote annoncé lundi 14 décembre à 9 h : 289 voix sont nécessaires pour renverser le Gouvernement.');
+assert.deepEqual(sit2.questions.map((q) => q.q), ['Que s’est-il passé ?', 'Pourquoi ?', 'Qui défend quoi ?', 'Quelles conséquences ?', 'Et maintenant ?']);
+assert.deepEqual(ss2.questions.map((q) => q.q), ['Que s’est-il passé ?', 'Pourquoi ?', 'Qui défend quoi ?', 'Quelles conséquences ?', 'Et maintenant ?']);
+// Les anciennes motions (rejetées) ne comptent jamais parmi celles qui restent à voter.
+const aVoter = h.tous.filter((d) => d.type === 'censure').flatMap((d) => d.recours.flatMap((r) => r.motions)).filter((m) => !['rejetee', 'adoptee', 'annoncee'].includes(m.statut));
+assert.equal(aVoter.length, 4);
 
 // Fil : titres courts, et pas de doublon avec « À la une ».
 assert.equal(titreInfo('Décision de la CMP (accord) : Moderniser et rééquilibrer le fonctionnement du titre-restaurant'), 'Moderniser et rééquilibrer le fonctionnement du titre-restaurant : accord entre l’Assemblée et le Sénat');

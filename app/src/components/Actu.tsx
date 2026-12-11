@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { go } from '@/components/items';
 import { Card, Kicker, T2, T3 } from '@/components/ui';
 import { jourEnClair, STATUTS_MOTION, type Dossier, type EtatDossier, type Etape, type Info, type StatutMotion } from '@/data/dossiersActu';
-import { F, useTheme } from '@/theme';
+import { F, lisible, useTheme } from '@/theme';
 
 export const ETATS: Record<EtatDossier, { libelle: string; couleur: string }> = {
   'en-cours': { libelle: 'En cours', couleur: '#C0392B' },
@@ -15,11 +15,12 @@ export const ETATS: Record<EtatDossier, { libelle: string; couleur: string }> = 
 };
 
 export function PastilleEtat({ etat }: { etat: EtatDossier }) {
+  const c = useTheme();
   const e = ETATS[etat];
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: e.couleur + '1F' }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: e.couleur }} />
-      <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 0.6, color: e.couleur }}>{e.libelle.toUpperCase()}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 0.6, color: lisible(e.couleur, c) }}>{e.libelle.toUpperCase()}</Text>
     </View>
   );
 }
@@ -52,10 +53,11 @@ export function CarteUne({ d, auj, premiere, enfants = [] }: { d: Dossier; auj: 
 }
 
 export function PastilleMotion({ statut }: { statut: StatutMotion }) {
+  const c = useTheme();
   const m = STATUTS_MOTION[statut];
   return (
     <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: m.couleur + '1F', alignSelf: 'flex-start' }}>
-      <Text style={{ fontFamily: F.ui8, fontSize: 11, color: m.couleur }}>{m.libelle}</Text>
+      <Text style={{ fontFamily: F.ui8, fontSize: 11, color: lisible(m.couleur, c) }}>{m.libelle}</Text>
     </View>
   );
 }
@@ -65,12 +67,12 @@ export function LigneSousDossier({ d }: { d: Dossier }) {
   const c = useTheme();
   const r = d.recours[d.recours.length - 1];
   const nb = r?.discussion?.nombre ?? r?.motions.length ?? 0;
-  const partie = r?.objet ? `, ${r.objet.replace(/^(la|le|les|l’) /, '')}` : '';
+  const partie = r?.objet ? ` (${r.objet.replace(/^(la|le|les) /, '').replace(/^l’/, '')})` : '';
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={d.nom} onPress={() => go(d.lien)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: c.soft, opacity: pressed ? 0.75 : 1 })}>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={{ fontFamily: F.ui8, fontSize: 14, lineHeight: 18, color: c.ink }}>{d.nom}</Text>
-        <Text style={{ fontFamily: F.ui6, fontSize: 13, color: c.mut }}>{`${nb} motion${nb > 1 ? 's' : ''} · ${r?.rang === 1 ? '1er' : `${r?.rang}e`} recours au 49.3${partie}`}</Text>
+        <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 19, color: c.ink }}>{d.court ?? d.nom}</Text>
+        <Text style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 17, color: c.mut }}>{`${d.sigle ? `${d.sigle} · ` : ''}${r?.rang === 1 ? '1er' : `${r?.rang}e`} recours au 49.3${partie} · ${nb} motion${nb > 1 ? 's' : ''}`}</Text>
         {r?.motions[0] ? <PastilleMotion statut={r.motions[0].statut} /> : null}
       </View>
       <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>
@@ -119,7 +121,7 @@ export function Frise({ etapes, auj }: { etapes: Etape[]; auj: string }) {
               {!dernier ? <View style={{ flex: 1, width: 2, backgroundColor: c.line2, marginVertical: 2 }} /> : null}
             </View>
             <View style={{ flex: 1, paddingBottom: dernier ? 0 : 14, gap: 2 }}>
-              <Text style={{ fontFamily: F.ui8, fontSize: 12, color: coul }}>{`${jourEnClair(e.date, auj).replace(/^./, (x) => x.toUpperCase())}${e.heure ? ` · ${e.heure.replace('h00', ' h')}` : ''}${e.etat === 'a-venir' ? ' · à venir' : e.etat === 'en-cours' ? ' · aujourd’hui' : ''}`}</Text>
+              <Text style={{ fontFamily: F.ui8, fontSize: 12, color: lisible(coul, c) }}>{`${jourEnClair(e.date, auj).replace(/^./, (x) => x.toUpperCase())}${e.heure ? ` · ${e.heure.replace('h00', ' h')}` : ''}${e.etat === 'a-venir' ? ' · à venir' : e.etat === 'en-cours' ? ' · aujourd’hui' : ''}`}</Text>
               <Text style={{ fontFamily: e.marque ? F.ui8 : F.ui6, fontSize: 15, lineHeight: 20, color: c.ink }}>{e.libelle}</Text>
               {e.detail ? <T3>{e.detail}</T3> : null}
             </View>

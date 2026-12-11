@@ -3,6 +3,7 @@
  * déposants, dates, statut, résultat et conséquences. Chaque donnée indique si elle est
  * officielle ou seulement annoncée ; ce qui n'est pas publié est dit comme tel.
  */
+import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { PastilleMotion } from '@/components/Actu';
@@ -26,10 +27,11 @@ export default function FicheMotion() {
   const jour = (iso: string) => jourEnClair(iso, auj, true).replace(/^./, (x) => x.toUpperCase());
   const lignes: [string, string, (() => void)?][] = [
     ['Texte concerné', `${d.nom}${r.lecture ? ` · ${r.lecture}` : ''}`, d.texteId ? () => go(`/texte/${d.texteId}`) : undefined],
-    ['Engagement de responsabilité', `${r.rang === 1 ? '1er' : `${r.rang}e`} recours au 49.3${r.objet ? ` sur ${r.objet}` : ''}${r.engagement ? ` · ${jourEnClair(r.engagement.date, auj, true)}${r.engagement.source === 'annonce' ? ' (annoncé en séance, acte officiel pas encore publié)' : ''}` : ' · date pas encore publiée'}`, () => go(d.lien)],
+    ['Engagement de responsabilité', `${r.rang === 1 ? '1er' : `${r.rang}e`} recours au 49.3${r.objet ? ` sur ${r.objet}` : ''}${r.engagement ? ` · ${jourEnClair(r.engagement.date, auj, true)}${r.engagement.moment ? ` ${r.engagement.moment}` : ''}${r.engagement.source === 'annonce' ? ' (annoncé en séance, acte officiel pas encore publié)' : ''}` : ' · date pas encore publiée'}`, () => go(d.lien)],
     ['Déposants', m.auteurs ? `${m.auteurs}${m.groupes?.length ? ` (${m.groupes.join(', ')})` : ''}${m.signataires ? ` · ${m.signataires} signataires` : ''}` : 'Pas encore publiés dans l’ordre du jour officiel.'],
-    ['Dépôt', m.depot ? `${jour(m.depot)} (acte officiel)` : m.statut === 'depot-annonce' ? 'Annoncé en séance ; dépôt officiel pas encore publié.' : 'Date pas encore publiée.'],
-    ['Examen', m.examen ? `${jour(m.examen.date)}${m.examen.heure ? `, séance de ${m.examen.heure.replace('h00', ' h')}` : ''} · ${m.examen.confirme ? 'ordre du jour officiel' : 'annoncé, à confirmer'}` : 'Pas encore programmé.'],
+    ['Dépôt', m.depot ? `${jour(m.depot)}${m.depotHeure ? ` à ${m.depotHeure.replace('h00', ' h')}` : ''} (officiel)` : m.statut === 'annoncee' ? 'Annoncée en séance ; dépôt officiel pas encore publié.' : 'Date pas encore publiée.', m.document ? () => WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/textes/${m.document}_motion-censure`) : undefined],
+    ['Examen', m.examen ? `${jour(m.examen.date)}${m.examen.heure ? `, séance de ${m.examen.heure.replace('h00', ' h')}` : ''} · ${m.examen.confirme ? 'inscrit à l’ordre du jour officiel' : 'annoncé par l’Assemblée, pas encore inscrit à l’ordre du jour officiel'}` : 'Pas encore programmé.'],
+    ['Seuil', '289 voix « pour » (majorité absolue des 577 sièges). Seuls les votes favorables à la motion sont comptés.'],
     ['Résultat', m.scrutin ? `${m.scrutin.adoptee ? 'Adoptée' : 'Rejetée'} : ${m.scrutin.pour} voix pour, ${m.scrutin.adoptee ? 'au moins' : 'moins que'} les 289 nécessaires` : 'Le vote n’a pas encore eu lieu.', m.scrutin ? () => go(`/scrutin/${m.scrutin!.numero}`) : undefined],
   ];
   const consequences = m.statut === 'adoptee' ? 'La motion est adoptée : le Premier ministre doit remettre la démission du Gouvernement, et le texte (ou la partie) sur lequel il avait engagé sa responsabilité est rejeté.'
@@ -58,7 +60,9 @@ export default function FicheMotion() {
         <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.ink }}>Conséquences</Text>
         <T2>{consequences}</T2>
       </Section>
-      <T3>Sources : actes du dossier législatif, ordre du jour et dérouleur de la séance, scrutins publics (Assemblée nationale).</T3>
+      {r.url ? <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(r.url!)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Annonce officielle du dépôt (Assemblée nationale) →</Text></Pressable> : null}
+      {m.document ? <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(`https://www.assemblee-nationale.fr/dyn/17/textes/${m.document}_motion-censure`)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Lire le texte de la motion →</Text></Pressable> : null}
+      <T3>Sources : actualités de la séance publique, actes du dossier législatif, ordre du jour et dérouleur de la séance, scrutins publics (Assemblée nationale).</T3>
     </Screen>
   );
 }

@@ -9,7 +9,8 @@ import { useMemo } from 'react';
 import { maintenantParis, useDirect, useScrutinsRecents } from './direct';
 import { useData } from './store';
 import { titreCourt } from './titres';
-import { useAlertesVeille } from './veille';
+import { useAlertesVeille, useEngagementsVeille } from './veille';
+import type { EngagementOfficiel } from './engagements';
 import { lireAnnonces, nomTexteVise, type AnnonceMotions } from './annonces';
 import { jourEnClair, lienAnnonce } from './dossiersActu';
 
@@ -25,11 +26,12 @@ export function useAlertes(): Alerte[] {
   const n = maintenantParis();
   const recents = useScrutinsRecents();
   const veille = useAlertesVeille();
+  const engagements = useEngagementsVeille();
   return useMemo(() => {
     // 0. Serveur de veille (sources officielles lues chaque minute) : prioritaire, car il garde
     // l'heure de première détection et la source exacte.
     const out: Alerte[] = veille.filter((a) => a.date >= veilleDe(n.date) && !/^censure-annonce-/.test(a.id))
-      .map((a) => { const an = (a as { annonce?: AnnonceMotions }).annonce; return an ? { ...a, lien: lienAnnonce(an, data.textes) } : a; });
+      .map((a) => { const x = a as { annonce?: AnnonceMotions; engagement?: EngagementOfficiel }; const an = x.annonce ?? (x.engagement?.examen ? { ...x.engagement, date: x.engagement.examen.date, objet: x.engagement.intitule } as unknown as AnnonceMotions : undefined); return an ? { ...a, lien: lienAnnonce(an, data.textes) } : a; });
     const recent = (date: string) => date === n.date || date === veilleDe(n.date);
 
     // 1. Dérouleur officiel : le Gouvernement engage sa responsabilité (49.3).
@@ -45,7 +47,8 @@ export function useAlertes(): Alerte[] {
     }
     // 1 bis. Annonce de la prochaine séance : motions de censure inscrites, une alerte par recours au 49.3
     // (même identifiant que le serveur de veille, pour ne pas les afficher deux fois).
-    for (const a of lireAnnonces(d.derouleur)) {
+    // Une annonce déjà confirmée par l'actualité officielle (dépôts publiés) n'est pas répétée.
+    for (const a of lireAnnonces(d.derouleur).filter((x) => !engagements.some((e) => e.texte === x.texte && e.examen?.date === x.date))) {
       const nom = nomTexteVise(a);
       const nb = a.nombre > 1 ? `${['', 'une', 'deux', 'trois', 'quatre', 'cinq'][a.nombre] ?? a.nombre} motions de censure` : 'une motion de censure';
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: lienAnnonce(a, data.textes), source: 'Dérouleur officiel : annonce de la prochaine séance',
@@ -80,5 +83,5 @@ export function useAlertes(): Alerte[] {
     const uniques = new Map<string, Alerte>();
     for (const a of out) if (!uniques.has(a.id)) uniques.set(a.id, a);
     return [...uniques.values()].sort((a, b) => (a.gravite === b.gravite ? (a.date < b.date ? 1 : -1) : a.gravite === 'majeure' ? -1 : 1));
-  }, [d.derouleur, data, n.date, recents, veille]);
+  }, [d.derouleur, data, n.date, recents, veille, engagements]);
 }
