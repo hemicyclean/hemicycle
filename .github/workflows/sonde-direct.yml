@@ -6,25 +6,14 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - name: Plan de l'hémicycle (site officiel) et places (données ouvertes)
+      - name: Actualités officielles (dépôts de motions)
         run: |
           mkdir s && cd s
-          curl -sL -A "Mozilla/5.0" "https://www.assemblee-nationale.fr/dyn/vos-deputes/hemicycle" -o hemicycle.html
-          curl -sL -A "Mozilla/5.0" "https://www.assemblee-nationale.fr/assets/build/hemicycle_page.js" -o hemicycle_page.js
-          curl --http1.1 -fsSL https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip -o a.zip && unzip -q a.zip -d a
-          python3 - <<'PY'
-          import json, glob
-          out = {}
-          for f in glob.glob('a/**/acteur/*.json', recursive=True):
-              a = json.load(open(f))['acteur']; uid = a['uid']['#text'] if isinstance(a['uid'], dict) else a['uid']
-              m = a['mandats']['mandat']; m = m if isinstance(m, list) else [m]
-              for x in m:
-                  if x.get('typeOrgane') == 'ASSEMBLEE' and not x.get('dateFin'):
-                      p = (x.get('mandature') or {}).get('placeHemicycle')
-                      if p: out[uid] = p
-          json.dump(out, open('places.json', 'w'))
-          print(len(out))
-          PY
-          rm -rf a a.zip
+          A="Mozilla/5.0"
+          curl -sL -A "$A" "https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub" -o hub.html
+          curl -sL -A "$A" "https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/depot-de-deux-motions-de-censure-suite-a-l-engagement-de-la-responsabilite-du-gouvernement-49-al.3-sur-la-premiere-partie-du-projet-de-loi-de-fin" -o plf.html
+          curl -sL -A "$A" "https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/depot-de-deux-motions-de-censure-suite-a-l-engagement-de-la-responsabilite-du-gouvernement-49-al.3-sur-la-2eme-partie-et-l-article-liminaire-coo" -o plfss.html
+          curl -sL -A "$A" "https://www.assemblee-nationale.fr/dyn/rss/actualites" -o rss.xml || true
+          ls -la
           git init -q -b sonde && git add -A && git -c user.name=sonde -c user.email=sonde@users.noreply.github.com commit -qm sonde
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sonde
