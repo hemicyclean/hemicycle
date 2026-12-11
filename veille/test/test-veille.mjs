@@ -14,7 +14,7 @@ const a = detecter({ derouleur, scrutins }, '2026-12-11');
 console.log(a.map((x) => `${x.id} | ${x.titre} | ${x.texte}`).join('\n'));
 assert.equal(a.length, 3);
 assert.ok(a.some((x) => x.id.startsWith('493-2026-12-11')));
-assert.ok(a.find((x) => x.id === '493-annonce-J1').texte.includes('lundi 14 décembre à 9 h'));
+assert.ok(a.find((x) => x.id === 'censure-annonce-J1').texte.includes('lundi 14 décembre à 9 h'));
 assert.ok(a.find((x) => x.id === 'censure-812').texte.startsWith('Motion de Mme Mathilde Panot : 250 voix pour, moins que'));
 assert.equal(detecter({ derouleur: { racine: { ...derouleur.racine, jaune: { jaune_date_time: '2026-12-01T10:00' } } }, scrutins: [] }, '2026-12-11').length, 0);
 

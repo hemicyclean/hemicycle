@@ -6,6 +6,8 @@ import { BilanJournee, CarteTexteJour } from '@/components/Journee';
 import { Verification } from '@/components/Verification';
 import { QuestionsCensure } from '@/components/Direct';
 import { evenementDe } from '@/data/actualites';
+import { useAlertes } from '@/data/alertes';
+import { router } from 'expo-router';
 import { Card, H2, Icon, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
 import { contexteJournee, useJournee } from '@/data/journee';
@@ -19,6 +21,8 @@ export default function JourneeEcran() {
   const { data } = useData();
   const n = maintenantParis();
   const j = useJournee(date);
+  // Annonces plus récentes que l'ordre du jour publié (dérouleur officiel, lu chaque minute).
+  const annonces = useAlertes().filter((a) => a.lien === `/journee/${date}`);
   if (!j) return <Screen back><Empty>Pas de séance publique connue ce jour-là.</Empty></Screen>;
   const groupe = data.groupes.find((g) => g.nom === j.reserveA);
   const ctx = contexteJournee(j);
@@ -28,13 +32,25 @@ export default function JourneeEcran() {
     <Screen back>
       <Section gap={6}>
         <Kicker>{date === n.date ? 'Aujourd’hui à l’Assemblée nationale' : formatJour(date, n.date)}</Kicker>
-        <Title size={28}>{evenementDe(j, data.agenda, data.scrutins).titre}</Title>
+        <Title size={28}>{annonces.length && evenementDe(j, data.agenda, data.scrutins).type !== 'censure' ? 'Motion de censure' : evenementDe(j, data.agenda, data.scrutins).titre}</Title>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="hemi" size={16} color={TYPES_REUNION.seance.couleur} width={2.2} />
           <T3>{`Séance publique · ${j.seances.map((s) => s.heure).join(', ')}${commissions.length ? ` · ${commissions.length} réunion${commissions.length > 1 ? 's' : ''} hors hémicycle` : ''}`}</T3>
         </View>
       </Section>
 
+      {annonces.map((a) => (
+        <View key={a.id} style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 18, gap: 8 }}>
+          <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 1.2, color: '#FFD7D2' }}>⚡ ANNONCÉ EN SÉANCE</Text>
+          <Text style={{ fontFamily: F.ui8, fontSize: 17, lineHeight: 22, color: '#FFFFFF' }}>{a.titre}</Text>
+          <Text style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 20, color: '#F4F2EC' }}>{a.texte}</Text>
+          <Text style={{ fontFamily: F.ui6, fontSize: 12, lineHeight: 17, color: '#C9CFDD' }}>{`Cette annonce est plus récente que l’ordre du jour officiel ci-dessous, qui sera mis à jour par l’Assemblée. Source : ${a.source ?? 'dérouleur officiel de la séance'}.`}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4 }}>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/comprendre/motion-censure' as never)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#9DB4FF' }}>Comprendre la motion de censure →</Text></Pressable>
+            {/49\.3/.test(a.titre) ? <Pressable accessibilityRole="link" onPress={() => router.push('/comprendre/49-3' as never)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#9DB4FF' }}>Comprendre le 49.3 →</Text></Pressable> : null}
+          </View>
+        </View>
+      ))}
       {evenementDe(j, data.agenda, data.scrutins).type === 'censure' ? <View style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 18, gap: 10 }}><QuestionsCensure date={date} /></View> : null}
       <BilanJournee textes={j.textes} />
 

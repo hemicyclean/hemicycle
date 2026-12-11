@@ -14,7 +14,7 @@ import { useAlertesVeille } from './veille';
 export interface Alerte { id: string; titre: string; texte: string; lien: string; date: string; gravite: 'majeure' | 'importante'; source?: string; detecteLe?: string }
 
 const liste = <T,>(x: T | T[] | undefined): T[] => (x == null ? [] : Array.isArray(x) ? x : [x]);
-const RE_493 = /49,? ?(alin[ée]a|al\.)? ?3|49\.3|engag\w* (la |sa )?responsabilit/i;
+const RE_493 = /49,?\s?(alin[ée]a|al\.)?\s?3|49\.3|engag\w* (la |sa )?responsabilit/i;
 const veilleDe = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
 
 export function useAlertes(): Alerte[] {
@@ -48,7 +48,7 @@ export function useAlertes(): Alerte[] {
       if (motion) {
         const quand = info.filter((l) => /^NEXTSEANCEL[23]/.test(l.ligne_type)).map((l) => (l.ligne_libelle_1 ?? '').toLowerCase()).join(' ').replace(/heures?/, 'h');
         const jour = String(r.jaune?.jaune_date_time ?? '').slice(0, 10);
-        out.push({ id: `493-annonce-${r.jaune?.id ?? jour}`, gravite: 'majeure', date: n.date, lien: `/journee/${jour}`,
+        out.push({ id: `censure-annonce-${r.jaune?.id ?? jour}`, gravite: 'majeure', date: n.date, lien: `/journee/${jour}`,
           titre: '49.3 : le Gouvernement a engagé sa responsabilité',
           texte: `Une motion de censure est inscrite à l’ordre du jour${quand ? ` : ${quand}` : ''}. Le texte sera adopté sans vote si elle est rejetée.` });
       }

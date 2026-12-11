@@ -16,7 +16,7 @@ import { titreCourt } from '../app/src/data/titres.ts';
 
 const DEROULEUR = 'https://www.assemblee-nationale.fr/local/derouleur/derouleur.json';
 const CONSERVATION_JOURS = 10;
-const RE_493 = /49,? ?(alin[ée]a|al\.)? ?3|49\.3|engag\w* (la |sa )?responsabilit/i;
+const RE_493 = /49,?\s?(alin[ée]a|al\.)?\s?3|49\.3|engag\w* (la |sa )?responsabilit/i;
 const liste = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const ENTETES = { 'user-agent': 'Hemicycle-veille/1.0 (+https://github.com/hemicyclean/hemicycle)', accept: '*/*' };
 
@@ -51,7 +51,7 @@ export function detecter({ derouleur, scrutins }, aujourdhui) {
       const t = String(l.ligne_libelle_1 ?? '');
       if (l.ligne_type !== 'LIBRE' || !/motions? de censure/i.test(t)) continue;
       const art493 = RE_493.test(t);
-      out.push({ id: `${art493 ? '493-annonce' : 'censure-annonce'}-${r.jaune?.id ?? jour}`, gravite: art493 ? 'majeure' : 'importante', date: jour, lien: `/journee/${jour}`,
+      out.push({ id: `censure-annonce-${r.jaune?.id ?? jour}`, gravite: art493 ? 'majeure' : 'importante', date: jour, lien: `/journee/${jour}`,
         source: 'Dérouleur officiel : annonce de la prochaine séance',
         titre: art493 ? '49.3 : le Gouvernement a engagé sa responsabilité' : 'Motion de censure inscrite à l’ordre du jour',
         texte: `Une motion de censure est inscrite à l’ordre du jour${quand ? ` : ${quand}` : ''}.${art493 ? ' Le texte sera adopté sans vote si elle est rejetée.' : ' Il faut 289 voix pour renverser le Gouvernement.'}` });
