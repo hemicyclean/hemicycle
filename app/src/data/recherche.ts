@@ -3,7 +3,7 @@
  * les index nécessaires (archives, questions, scrutins) puis applique les critères.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { comprendre, executer, votesDepute, type Comprehension, type Couverture, type Criteres, type Element, type Resultats, type Sources } from './moteur';
+import { comprendre, executer, positionsGroupe, votesDepute, type Comprehension, type Couverture, type Criteres, type Element, type Resultats, type Sources } from './moteur';
 import { chargerFichier, useData, useFichier } from './store';
 
 const fichierDe = (b: string): string | null => {
@@ -13,6 +13,7 @@ const fichierDe = (b: string): string | null => {
   if (k === 'questions') return `@index/questions/${v}.json`;
   if (k === 'scrutins') return v === '17' ? 'scrutins.json' : `@index/${v}/scrutins.json`;
   if (k === 'votes') return `votes/${v}.json`;
+  if (k === 'groupe') return `groupes/${v}.json`;
   return null;
 };
 
@@ -91,5 +92,15 @@ export function useRecherche(requete: string, filtres: Filtres) {
     return votesDepute(sc, vo.votes ?? '', i.position, i.nature, comp.criteres.periode);
   }, [comp, charges]);
 
-  return { comp, resultats, votes, chargement: enCours || !pret, couverture };
+  const positions = useMemo(() => {
+    const i = comp.intention;
+    if (i.type !== 'groupe' || !i.positions) return null;
+    const sc = charges['scrutins:17'] as { lignes: never[] } | undefined;
+    const g = charges[`groupe:${i.groupe}`] as { positions: string; decomptes: never[] } | undefined;
+    if (!sc || !g) return null;
+    const cr = { ...comp.criteres, mots: comp.criteres.mots.filter((w) => !/^(position|positions|groupe|pense|soutien|oppose)/.test(w)) };
+    return positionsGroupe(sc, g, { position: i.position, nature: i.nature, criteres: cr }).sort((a, b) => b.score - a.score || ((a.date ?? '') < (b.date ?? '') ? 1 : -1));
+  }, [comp, charges]);
+
+  return { comp, resultats, votes, positions, chargement: enCours || !pret, couverture };
 }

@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { ChampRecherche } from '@/components/deputes';
 import { go } from '@/components/items';
-import { Card, Chip, Dot, H2, Kicker, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
+import { Card, Chip, Dot, H2, Icon, Kicker, Screen, Section, T1, T2, T3, Title } from '@/components/ui';
 import { formatJour, useData, type PrefNotif } from '@/data/store';
-import { rechercher, THEMES, useElementsSuivis, type ElementSuivi, type TypeSuivi } from '@/data/suivis';
+import { THEMES, useElementsSuivis, type ElementSuivi, type TypeSuivi } from '@/data/suivis';
 import { F, useTheme } from '@/theme';
 
 const TYPES: Record<TypeSuivi, string> = { sujets: 'Sujet', textes: 'Texte', organes: 'Commission', deputes: 'Député', groupes: 'Groupe' };
@@ -19,11 +18,9 @@ export default function MesSuivis() {
   const c = useTheme();
   const { data, suit, basculer, marquerVu, notifs, reglerNotif } = useData();
   const elements = useElementsSuivis();
-  const [q, setQ] = useState('');
   const [filtre, setFiltre] = useState<TypeSuivi | 'tout'>('tout');
   const [menu, setMenu] = useState<ElementSuivi | null>(null);
   const [ajout, setAjout] = useState(false);
-  const resultats = useMemo(() => rechercher(data, q), [data, q]);
   const ouvrir = (e: ElementSuivi) => { marquerVu(e.cle); go(e.lien); };
   const tries = elements.filter((e) => filtre === 'tout' || e.type === filtre)
     .sort((a, b) => b.nouveautes - a.nouveautes || ((a.prochaine?.date ?? '9') < (b.prochaine?.date ?? '9') ? -1 : 1));
@@ -51,32 +48,19 @@ export default function MesSuivis() {
       </View>
       <View style={{ gap: 8 }}>
         <Kicker>Un député ou un texte</Kicker>
-        <T2>Tapez son nom dans la recherche en haut, ou ouvrez <Text onPress={() => go('/deputes')} style={{ color: c.acc, fontFamily: F.ui8 }}>l’annuaire des députés</Text>.</T2>
+        <T2>Cherchez-le avec la barre de recherche, puis touchez « Suivre » ; ou ouvrez <Text onPress={() => go('/deputes')} style={{ color: c.acc, fontFamily: F.ui8 }}>l’annuaire des députés</Text>.</T2>
       </View>
     </View>
   );
 
   return (
-    <Screen entete={<ChampRecherche value={q} onChange={setQ} placeholder="Suivre : député, texte, commission, sujet…" />}>
-      {q.trim().length >= 2 ? (
-        <Section>
-          <H2>Ajouter à mes suivis</H2>
-          <Card>
-            {resultats.map((r, i, l) => (
-              <View key={r.type + r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderBottomWidth: i === l.length - 1 ? 0 : 1, borderBottomColor: c.line2 }}>
-                <Pressable style={{ flex: 1, gap: 2 }} onPress={() => go(r.type === 'deputes' ? `/depute/${r.id}` : r.type === 'textes' ? `/texte/${r.id}` : r.type === 'organes' ? `/organe/${r.id}` : r.type === 'groupes' ? `/groupe/${r.id}` : `/sujet/${encodeURIComponent(r.id)}`)}>
-                  <T3>{TYPES[r.type]}</T3>
-                  <T1 style={{ fontSize: 15 }} numberOfLines={2}>{r.nom}</T1>
-                  <T3>{r.detail}</T3>
-                </Pressable>
-                <Suivre type={r.type} id={r.id} />
-              </View>
-            ))}
-            {!resultats.length ? <T2 style={{ padding: 16 }}>Aucun résultat.</T2> : null}
-          </Card>
-          <T3>Toucher le nom ouvre la fiche ; « Suivre » l’ajoute à vos suivis.</T3>
-        </Section>
-      ) : elements.length ? (
+    <Screen entete={
+      <Pressable accessibilityRole="search" onPress={() => go('/recherche')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
+        <Icon name="search" size={18} color={c.acc} />
+        <Text style={{ flex: 1, fontFamily: F.ui6, fontSize: 15, color: c.mut }}>Rechercher ou ajouter un suivi…</Text>
+      </Pressable>
+    }>
+      {elements.length ? (
         <>
           <Section gap={4}>
             <Title>Mes suivis</Title>

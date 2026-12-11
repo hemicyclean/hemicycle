@@ -101,6 +101,10 @@ assert.ok(d.agenda.find((e) => e.etat !== 'annulee').genres.includes('seance'), 
   assert.equal(h.nombre, 1, 'historique complet des scrutins');
   const v = JSON.parse(fs.readFileSync(path.join(dir, 'votes', 'PA1.json'), 'utf8'));
   assert.equal(v.votes, 'P', 'votes nominatifs de l’historique');
+  const gs = fs.readdirSync(path.join(dir, 'groupes'));
+  assert.ok(gs.length >= 1, 'positions des groupes publiées');
+  const g = JSON.parse(fs.readFileSync(path.join(dir, 'groupes', gs[0]), 'utf8'));
+  assert.equal(g.positions.length, 1); assert.equal(g.decomptes.length, 1);
   const ics = fs.readFileSync(path.join(dir, 'ics', 'seance.ics'), 'utf8');
   assert.match(ics, /BEGIN:VEVENT/); assert.match(ics, /TZID=Europe\/Paris/);
   assert.match(fs.readFileSync(path.join(dir, 'ics', 'tout.ics'), 'utf8'), /STATUS:CANCELLED/, 'annulation transmise aux agendas abonnés');

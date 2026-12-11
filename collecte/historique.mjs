@@ -89,6 +89,22 @@ export function construireHistorique(stockScrutins, { deputes, voteVersDossier, 
       seance: txt(s.seanceRef), url: `https://www.assemblee-nationale.fr/dyn/17/scrutins/${l[1]}`,
     }));
   });
+  // Position de chaque groupe à chaque scrutin (une lettre par scrutin, même ordre que scrutins.json)
+  // et son décompte [pour, contre, abstention] : pour voir les positions d'un groupe, texte par texte.
+  const POS = { pour: 'P', contre: 'C', abstention: 'A' };
+  const parGroupe = new Map();
+  tri.forEach((s, i) => {
+    for (const g of arr(s.ventilationVotes?.organe?.groupes?.groupe)) {
+      const id = txt(g.organeRef); if (!id) continue;
+      if (!parGroupe.has(id)) parGroupe.set(id, { positions: Array(lignes.length).fill('-'), decomptes: Array(lignes.length).fill(null) });
+      const v = g.vote ?? {}; const dv = v.decompteVoix ?? {};
+      const e = parGroupe.get(id);
+      e.positions[i] = POS[String(v.positionMajoritaire ?? '').toLowerCase()] ?? 'N';
+      e.decomptes[i] = [Number(dv.pour ?? 0), Number(dv.contre ?? 0), Number(dv.abstentions ?? 0), Number(g.nombreMembresGroupe ?? 0)];
+    }
+  });
+  fs.mkdirSync(path.join(outDir, 'groupes'), { recursive: true });
+  for (const [id, e] of parGroupe) fs.writeFileSync(path.join(outDir, 'groupes', `${id}.json`), JSON.stringify({ id, positions: e.positions.join(''), decomptes: e.decomptes }));
   for (const [id, l] of votes) fs.writeFileSync(path.join(outDir, 'votes', `${id}.json`), JSON.stringify({ id, debutMandat: debut.get(id), votes: l.join('') }));
   return meta;
 }

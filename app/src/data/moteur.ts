@@ -173,6 +173,7 @@ export type Intention =
   | { type: 'agenda'; organe: string; libelle: string }
   | { type: 'quand-vote'; texte: Texte }
   | { type: 'votes-depute'; depute: Depute; position?: 'P' | 'C' | 'A'; nature?: string }
+  | { type: 'groupe'; groupe: string; positions: boolean; position?: 'P' | 'C' | 'A'; nature?: string }
   | { type: 'a-defendre'; deputes: string[] }
   | { type: 'prochains-votes' }
   | { type: 'recherche' };
@@ -246,6 +247,19 @@ export function deputeDans(deputes: Depute[], phrase: string): { d: Depute; scor
   if (!res.length) return undefined;
   res.sort((a, b) => b.score - a.score);
   return { ...res[0], autres: res.slice(1).filter((x) => x.score === res[0].score).map((x) => x.d) };
+}
+
+/** Groupes politiques : sigles et noms usuels. */
+const ALIAS_GROUPES: [RegExp, string][] = [
+  [/\b(rn|rassemblement national|lepenistes?)\b/, 'RN'], [/\b(lfi|lfi nfp|insoumis\w*|france insoumise|melenchonistes?)\b/, 'LFI-NFP'],
+  [/\b(soc|ps|socialistes?|parti socialiste)\b/, 'SOC'], [/\b(epr|renaissance|ensemble pour la republique|macronistes?)\b/, 'EPR'],
+  [/\b(dr|lr|droite republicaine|les republicains|republicains)\b/, 'DR'], [/\b(ecos|ecologistes?|verts|eelv|ecologiste et social)\b/, 'ECOS'],
+  [/\b(dem|modem|democrates|les democrates)\b/, 'DEM'], [/\b(hor|horizons)\b/, 'HOR'], [/\b(liot)\b/, 'LIOT'],
+  [/\b(gdr|communistes?|gauche democrate et republicaine)\b/, 'GDR'], [/\b(udr|ciottistes?|union des droites)\b/, 'UDR'],
+];
+export function groupeDans(data: Donnees, q: string): string | undefined {
+  for (const [re, ab] of ALIAS_GROUPES) if (re.test(q)) return data.groupes.find((g) => g.abrege === ab)?.id;
+  return undefined;
 }
 
 /** Commission désignée par un sigle ou un mot usuel. */
@@ -397,6 +411,7 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
       if (cible === 'scrutins' || cible === 'tout') { besoins.add('scrutins:17'); if (!(periode.du && periode.du >= LEGISLATURES[17].du) && !(legislatures?.[0] === 17)) { besoins.add('scrutins:16'); besoins.add('scrutins:15'); besoins.add('scrutins:14'); } }
     }
     if (intention.type === 'votes-depute') { besoins.add('scrutins:17'); besoins.add(`votes:${intention.depute.id}`); }
+    if (intention.type === 'groupe' && intention.positions) { besoins.add('scrutins:17'); besoins.add(`groupe:${intention.groupe}`); }
     return { brut, q, intention, criteres, question, compris, besoins: [...besoins] };
   };
 
@@ -426,6 +441,20 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
 
   // 5. Votes d'un député.
   if (nomme && /vot|scrutin/.test(q)) return res({ type: 'votes-depute', depute: nomme.d, position, nature: /textes?|ensemble/.test(q) ? 'ensemble' : nature });
+
+  // 5 bis. Un groupe politique, ou ses positions (« positions du RN sur l'immigration »).
+  const grp = !nomme && !/niche|journee reservee/.test(q) ? groupeDans(data, q) : undefined;
+  if (grp) {
+    const hors = (w: string) => !ALIAS_GROUPES.some(([re]) => re.test(w));
+    criteres.mots = criteres.mots.filter((w) => hors(w) && !/^(position|positions|groupe|groupes|pense|soutien|oppose|opposes)$/.test(w));
+    criteres.sujets = SUJETS.filter((x) => motsDe(q).filter(hors).some((w) => x.mots.test(w))).map((x) => x.cle);
+    const k = compris.findIndex((x) => x.startsWith('Sujet'));
+    if (k >= 0) { if (criteres.sujets.length) compris[k] = `Sujet : ${criteres.sujets.map((x) => SUJETS.find((y) => y.cle === x)!.libelle).join(', ')}`; else compris.splice(k, 1); }
+    compris.unshift(`Groupe : ${data.groupes.find((g) => g.id === grp)?.nom ?? ''}`);
+  }
+  if (grp && (motsDe(q).length <= 3 || /position|vot|pense|soutien|oppos|pour|contre/.test(q))) {
+    return res({ type: 'groupe', groupe: grp, positions: /position|vot|pense|soutien|oppos|contre|pour/.test(q) || !!criteres.sujets.length || criteres.mots.length > 0, position, nature: nature ?? (/amendement/.test(q) ? 'amendement' : 'ensemble') });
+  }
 
   // 6. Député par lieu ou code postal.
   const lieu = lieuDans(q, ctx.communes);
@@ -690,3 +719,22 @@ export const EXEMPLES = {
     'Textes sur l’immigration depuis 2024, adoptés, rejetés ou non examinés',
   ],
 };
+
+/** Positions d'un groupe (législature en cours) : une lettre par scrutin, alignée sur scrutins.json. */
+export function positionsGroupe(scrutins: { lignes: LigneScrutin[] }, g: { positions: string; decomptes: ([number, number, number, number] | null)[] },
+  o: { position?: string; nature?: string; criteres?: Criteres } = {}): (Element & { position: string; decompte?: [number, number, number, number] })[] {
+  const out: (Element & { position: string; decompte?: [number, number, number, number] })[] = [];
+  scrutins.lignes.forEach((l, i) => {
+    const p = g.positions[i] ?? '-';
+    if (p === '-') return;
+    if (o.position && p !== o.position) return;
+    if (o.nature && (o.nature === 'ensemble' ? !['ensemble', 'censure'].includes(l[12]) : l[12] !== o.nature)) return;
+    if (o.criteres && !dansPeriode(l[2], o.criteres.periode)) return;
+    const titre = (l[10] || l[3]);
+    const sc = o.criteres && (o.criteres.sujets.length || o.criteres.mots.length) ? pertinence(`${l[3]} ${l[10]}`, o.criteres) : 1;
+    if (!sc) return;
+    const lib = { P: 'Pour', C: 'Contre', A: 'Abstention', N: 'Ne vote pas' }[p] ?? p;
+    out.push({ id: String(l[1]), titre: titre.charAt(0).toUpperCase() + titre.slice(1), detail: `${l[12] === 'ensemble' ? 'Vote sur l’ensemble du texte' : l[12] === 'censure' ? 'Motion de censure' : l[12] === 'amendement' ? 'Vote sur un amendement' : l[12] === 'article' ? 'Vote sur un article' : 'Scrutin public'} · texte ${l[5].toLowerCase()}`, date: l[2], lien: `/scrutin/${l[1]}`, statut: { libelle: lib, tone: p === 'P' ? 'done' : p === 'C' ? 'rejet' : 'neutral' }, leg: 17, score: sc, position: p, decompte: g.decomptes[i] ?? undefined });
+  });
+  return out;
+}

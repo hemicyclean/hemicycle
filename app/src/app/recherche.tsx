@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { AmendementsADefendre } from '@/components/AmendementsADefendre';
 import { DeputeRow, Portrait } from '@/components/deputes';
@@ -12,6 +12,8 @@ import { demanderIA, useIADisponible, type BlocIA, type EchangeIA } from '@/data
 import { EXEMPLES, LEGISLATURES, type Comprehension, type Element, type Resultats } from '@/data/moteur';
 import { quandVote } from '@/data/parcours';
 import { useRecherche, type Filtres } from '@/data/recherche';
+import { rechercher as rechercherSuivis } from '@/data/suivis';
+import { BoutonSuivre } from '@/components/Suivre';
 import { dateLongue, useData } from '@/data/store';
 import { F, useTheme } from '@/theme';
 
@@ -35,7 +37,7 @@ export default function Recherche({ onglet }: { onglet?: boolean } = {}) {
 
   // Résultats instantanés pendant la saisie (après une courte pause).
   useEffect(() => { const t = setTimeout(() => { setRequete(saisie); setFiltres({}); }, 280); return () => clearTimeout(t); }, [saisie]);
-  const { comp, resultats, votes, chargement, couverture } = useRecherche(requete, filtres);
+  const { comp, resultats, votes, positions, chargement, couverture } = useRecherche(requete, filtres);
 
   const poser = (question: string, suite = false) => {
     const precedent = suite ? echanges.filter((e) => e.reponse) : [];
@@ -79,7 +81,8 @@ export default function Recherche({ onglet }: { onglet?: boolean } = {}) {
     }>
       {vide ? <Accueil essayer={essayer} pro={pro} ia={ia} couverture={couverture?.legislatures ? Object.keys(couverture.legislatures).length : 0} /> : (
         <>
-          <Intention comp={comp} votes={votes} chargement={chargement} />
+          <Intention comp={comp} votes={votes} positions={positions} chargement={chargement} />
+          {comp.intention.type !== 'notion' ? <ASuivre requete={requete} /> : null}
           {comp.intention.type === 'recherche' ? <ResultatsRecherche r={resultats} chargement={chargement} filtres={filtres} setFiltres={setFiltres} comp={comp} limites={couverture?.limites ?? []} /> : null}
           <BlocIA ia={ia} echanges={echanges} poser={poser} requete={requete} question={comp.question} />
         </>
@@ -135,7 +138,7 @@ function Accueil({ essayer, pro, ia, couverture }: { essayer: (q: string) => voi
 }
 
 /* ---------- Réponse adaptée à l'intention ---------- */
-function Intention({ comp, votes, chargement }: { comp: Comprehension; votes: Element[] | null; chargement: boolean }) {
+function Intention({ comp, votes, positions, chargement }: { comp: Comprehension; votes: Element[] | null; positions: Element[] | null; chargement: boolean }) {
   const c = useTheme();
   const { data } = useData();
   const i = comp.intention;
@@ -152,9 +155,37 @@ function Intention({ comp, votes, chargement }: { comp: Comprehension; votes: El
               <T3>{`${d.circonscription} · ${data.organes[d.commission]?.court ?? data.organes[d.commission]?.nom ?? ''}`}</T3>
               <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Voir sa fiche →</Text>
             </View>
+            <BoutonSuivre type="deputes" id={d.id} />
           </Card>
         </Pressable>
         {i.autres.length ? <Card>{i.autres.map((x, k) => <DeputeRow key={x.id} d={x} last={k === i.autres.length - 1} />)}</Card> : null}
+      </Section>
+    );
+  }
+  if (i.type === 'groupe') {
+    const g = data.groupes.find((x) => x.id === i.groupe)!;
+    const membres = data.deputes.filter((d) => d.groupe === i.groupe).length;
+    const pos = i.position ? ({ C: 'contre', P: 'pour', A: 'abstention' } as Record<string, string>)[i.position] : '';
+    return (
+      <Section gap={10}>
+        <Card style={{ padding: 16, gap: 6, borderColor: g.couleur ?? c.acc, borderWidth: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Pressable accessibilityRole="link" onPress={() => go(`/groupe/${g.id}`)} style={{ flex: 1, gap: 2 }}>
+              <Kicker color={g.couleur}>Groupe politique</Kicker>
+              <Text style={{ fontFamily: F.serifX, fontSize: 22, lineHeight: 27, color: c.ink }}>{g.nom}</Text>
+              <T3>{`${membres} députés · voir la fiche →`}</T3>
+            </Pressable>
+            <BoutonSuivre type="groupes" id={g.id} />
+          </View>
+        </Card>
+        {i.positions ? (
+          <>
+            <H2>{`Ses positions${pos ? ` · ${pos}` : ''}${i.nature === 'ensemble' ? ' · textes entiers' : i.nature === 'amendement' ? ' · amendements' : ''}`}</H2>
+            {chargement || !positions ? <ActivityIndicator /> : positions.length ? <ListeElements elements={positions.slice(0, 30)} /> : <T2>Aucun scrutin public ne correspond.</T2>}
+            {positions ? <T3>{`${positions.length} vote${positions.length > 1 ? 's' : ''} trouvé${positions.length > 1 ? 's' : ''} depuis juillet 2024. Position majoritaire du groupe à chaque scrutin public ; les votes à main levée ne sont pas nominatifs.`}</T3> : null}
+          </>
+        ) : null}
+        <Lien onPress={() => go(`/groupe/${g.id}${comp.criteres.mots.length || comp.criteres.sujets.length ? `?q=${encodeURIComponent([...comp.criteres.mots].join(' '))}` : ''}`)}>Toutes ses positions, filtrables</Lien>
       </Section>
     );
   }
@@ -269,6 +300,7 @@ function CarteCommission({ id }: { id: string }) {
           <Text style={{ fontFamily: F.serifX, fontSize: 22, lineHeight: 27, color: c.ink }}>{o?.nom}</Text>
           <T2>{`${membres.length} membres${pres ? ` · présidée par ${pres.nom}` : ''}`}</T2>
           <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Fiche, membres et travaux →</Text>
+          <View style={{ alignSelf: 'flex-start' }}><BoutonSuivre type="organes" id={id} /></View>
         </Card>
       </Pressable>
       <H2>Prochaines réunions</H2>
@@ -501,4 +533,38 @@ function BlocReponse({ b }: { b: BlocIA }) {
 function Lien({ children, onPress }: { children: string; onPress: () => void }) {
   const c = useTheme();
   return <Pressable accessibilityRole="link" onPress={onPress} hitSlop={6}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>{`${children} →`}</Text></Pressable>;
+}
+
+/** Ce que l'on peut suivre parmi les résultats : la recherche sert aussi à ajouter des suivis. */
+function ASuivre({ requete }: { requete: string }) {
+  const c = useTheme();
+  const { data } = useData();
+  const [tout, setTout] = useState(false);
+  const r = useMemo(() => rechercherSuivis(data, requete).filter((x) => !(x.type === 'sujets' && x.id.startsWith('mot:'))), [data, requete]);
+  const mot = requete.trim().length >= 3 && requete.trim().split(/\s+/).length <= 3 ? `mot:${requete.trim()}` : null;
+  if (!r.length && !mot) return null;
+  const liste = tout ? r : r.slice(0, 4);
+  return (
+    <Section gap={8}>
+      <Kicker>Suivre</Kicker>
+      <Card>
+        {liste.map((x, i) => (
+          <View key={x.type + x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: c.line2 }}>
+            <Pressable style={{ flex: 1, gap: 1 }} onPress={() => go(x.type === 'deputes' ? `/depute/${x.id}` : x.type === 'textes' ? `/texte/${x.id}` : x.type === 'organes' ? `/organe/${x.id}` : x.type === 'groupes' ? `/groupe/${x.id}` : `/sujet/${encodeURIComponent(x.id)}`)}>
+              <T1 style={{ fontSize: 15 }} numberOfLines={2}>{x.nom}</T1>
+              <T3 numberOfLines={1}>{x.detail}</T3>
+            </Pressable>
+            <BoutonSuivre type={x.type} id={x.id} />
+          </View>
+        ))}
+        {mot ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: liste.length ? 1 : 0, borderTopColor: c.line2 }}>
+            <View style={{ flex: 1 }}><T1 style={{ fontSize: 15 }}>{`Le mot « ${requete.trim()} »`}</T1><T3>Être averti quand il apparaît dans un texte, l’agenda ou le fil</T3></View>
+            <BoutonSuivre type="sujets" id={mot} />
+          </View>
+        ) : null}
+      </Card>
+      {r.length > 4 ? <Lien onPress={() => setTout(!tout)}>{tout ? 'Réduire' : `Voir les ${r.length} éléments à suivre`}</Lien> : null}
+    </Section>
+  );
 }
