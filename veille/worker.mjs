@@ -13,9 +13,19 @@
  */
 import { lireListeScrutins, PAGE_SCRUTINS } from '../app/src/data/lireScrutins.ts';
 import { titreCourt } from '../app/src/data/titres.ts';
+import { lireAnnonces, nomTexteVise } from '../app/src/data/annonces.ts';
 
 const DEROULEUR = 'https://www.assemblee-nationale.fr/local/derouleur/derouleur.json';
 const CONSERVATION_JOURS = 10;
+const NOMBRES = { 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq' };
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export function jourEnClair(iso, auj) {
+  if (iso === auj) return 'aujourd’hui';
+  if (iso === decaler(auj, 1)) return 'demain';
+  const [y, m, d] = iso.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d));
+  return `${JOURS[dt.getUTCDay()]} ${d === 1 ? '1er' : d} ${MOIS[m - 1]}`;
+}
 const RE_493 = /49,?\s?(alin[ée]a|al\.)?\s?3|49\.3|engag\w* (la |sa )?responsabilit/i;
 const liste = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const ENTETES = { 'user-agent': 'Hemicycle-veille/1.0 (+https://github.com/hemicyclean/hemicycle)', accept: '*/*' };
@@ -44,17 +54,14 @@ export function detecter({ derouleur, scrutins }, aujourdhui) {
           texte: `Texte concerné : ${sur}. Il sera adopté sans vote, sauf si une motion de censure est votée.` });
       }
     }
-    // Annonce de la prochaine séance : motion(s) de censure inscrite(s).
-    const info = phases.filter((p) => p.phase_type === 'IS').flatMap((p) => liste(p.ligne));
-    const quand = info.filter((l) => /^NEXTSEANCEL[23]/.test(l.ligne_type ?? '')).map((l) => String(l.ligne_libelle_1 ?? '').toLowerCase()).join(' ').replace(/heures?/, 'h').trim();
-    for (const l of info) {
-      const t = String(l.ligne_libelle_1 ?? '');
-      if (l.ligne_type !== 'LIBRE' || !/motions? de censure/i.test(t)) continue;
-      const art493 = RE_493.test(t);
-      out.push({ id: `censure-annonce-${r.jaune?.id ?? jour}`, gravite: art493 ? 'majeure' : 'importante', date: jour, lien: `/journee/${jour}`,
+    // Annonce de la prochaine séance : motions de censure inscrites (un bloc par recours au 49.3).
+    for (const a of lireAnnonces(derouleur)) {
+      const nb = a.nombre > 1 ? `${NOMBRES[a.nombre] ?? a.nombre} motions de censure` : 'Une motion de censure';
+      const quand = jourEnClair(a.date, aujourdhui);
+      out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: `/journee/${a.date}`, annonce: a,
         source: 'Dérouleur officiel : annonce de la prochaine séance',
-        titre: art493 ? '49.3 : le Gouvernement a engagé sa responsabilité' : 'Motion de censure inscrite à l’ordre du jour',
-        texte: `Une motion de censure est inscrite à l’ordre du jour${quand ? ` : ${quand}` : ''}.${art493 ? ' Le texte sera adopté sans vote si elle est rejetée.' : ' Il faut 289 voix pour renverser le Gouvernement.'}` });
+        titre: `${nomTexteVise(a) ?? (a.article === '49-3' ? '49.3' : 'Censure')} : ${nb.toLowerCase()} ${quand}`,
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Discussion puis vote${a.heure ? ` à la séance de ${a.heure}` : ''}. Il faut 289 voix pour renverser le Gouvernement.` });
     }
   }
   // Résultats des motions de censure (page officielle des scrutins).
@@ -94,6 +101,8 @@ export async function verifier(env, maintenant = new Date()) {
     if (!deja) { parId.set(a.id, { ...a, detecteLe: maintenant.toISOString() }); change = true; }
     else if (deja.texte !== a.texte || deja.titre !== a.titre) { parId.set(a.id, { ...deja, ...a }); change = true; }
   }
+  // Une annonce de séance à venir qui a disparu du dérouleur (remplacée, reportée) est retirée.
+  if (der.status === 'fulfilled') for (const [id, a] of parId) if (/^(censure-)?annonce-/.test(id) && a.date >= n.date && !trouvees.some((t) => t.id === id)) { parId.delete(id); change = true; }
   const limite = decaler(n.date, -CONSERVATION_JOURS);
   for (const [id, a] of parId) if (a.date < limite) { parId.delete(id); change = true; }
   const alertes = [...parId.values()].sort((a, b) => (a.detecteLe < b.detecteLe ? 1 : -1));

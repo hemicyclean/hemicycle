@@ -47,7 +47,7 @@ export function titreCourt(officiel: string, max = 72): TitreCourt {
   const type = /proposition de loi constitutionnelle/i.test(s) ? 'révision de la Constitution' : /proposition de r[ée]solution/i.test(s) ? 'résolution' : '';
   if (type) etiquettes.push(type);
   s = s.replace(/^(la |le )?(proposition|projet) de (loi( organique| constitutionnelle)?|r[ée]solution)\s*/i, '')
-    .replace(/^(visant|tendant) (à|au|aux) /i, (x) => (/aux/.test(x) ? 'aux ' : /au /.test(x) ? 'au ' : '')).replace(/^visant /i, '')
+    .replace(/^(visant|tendant) (à|au|aux) /i, '').replace(/^visant /i, '')
     .replace(/^(relatif|relative)s? (à la|à l’|à l'|au|aux|à) /i, '').replace(/^portant /i, '');
   return { titre: couper(maj(s.trim()), max) || officiel, etiquettes };
 }

@@ -68,13 +68,13 @@ export function T1({ children, style, numberOfLines }: TP) {
   const c = useTheme();
   return <Text numberOfLines={numberOfLines} style={[{ fontFamily: F.ui7, fontSize: 16, lineHeight: 21, color: c.ink }, style]}>{children}</Text>;
 }
-export function T2({ children, style, color }: TP) {
+export function T2({ children, style, color, numberOfLines }: TP) {
   const c = useTheme();
-  return <Text style={[{ fontFamily: F.ui, fontSize: 14, lineHeight: 20, color: color ? lisible(color, c) : c.ink2 }, style]}>{children}</Text>;
+  return <Text numberOfLines={numberOfLines} style={[{ fontFamily: F.ui, fontSize: 14, lineHeight: 20, color: color ? lisible(color, c) : c.ink2 }, style]}>{children}</Text>;
 }
-export function T3({ children, style, color }: TP) {
+export function T3({ children, style, color, numberOfLines }: TP) {
   const c = useTheme();
-  return <Text style={[{ fontFamily: F.ui6, fontSize: 13, color: color ? lisible(color, c) : c.mut }, style]}>{children}</Text>;
+  return <Text numberOfLines={numberOfLines} style={[{ fontFamily: F.ui6, fontSize: 13, color: color ? lisible(color, c) : c.mut }, style]}>{children}</Text>;
 }
 
 /* ---------- Blocs ---------- */

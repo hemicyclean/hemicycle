@@ -10,6 +10,8 @@ import { maintenantParis, useDirect, useScrutinsRecents } from './direct';
 import { useData } from './store';
 import { titreCourt } from './titres';
 import { useAlertesVeille } from './veille';
+import { lireAnnonces, nomTexteVise, type AnnonceMotions } from './annonces';
+import { jourEnClair, lienAnnonce } from './dossiersActu';
 
 export interface Alerte { id: string; titre: string; texte: string; lien: string; date: string; gravite: 'majeure' | 'importante'; source?: string; detecteLe?: string }
 
@@ -26,7 +28,8 @@ export function useAlertes(): Alerte[] {
   return useMemo(() => {
     // 0. Serveur de veille (sources officielles lues chaque minute) : prioritaire, car il garde
     // l'heure de première détection et la source exacte.
-    const out: Alerte[] = veille.filter((a) => a.date >= veilleDe(n.date));
+    const out: Alerte[] = veille.filter((a) => a.date >= veilleDe(n.date) && !/^censure-annonce-/.test(a.id))
+      .map((a) => { const an = (a as { annonce?: AnnonceMotions }).annonce; return an ? { ...a, lien: lienAnnonce(an, data.textes) } : a; });
     const recent = (date: string) => date === n.date || date === veilleDe(n.date);
 
     // 1. Dérouleur officiel : le Gouvernement engage sa responsabilité (49.3).
@@ -40,18 +43,14 @@ export function useAlertes(): Alerte[] {
         }
       }
     }
-    // 1 bis. Annonce de la prochaine séance : une motion de censure « art. 49, al. 3 » y est inscrite,
-    // donc le Gouvernement vient d'engager sa responsabilité (c'est ainsi que l'Assemblée l'annonce).
-    if (r) {
-      const info = liste(r.contenu?.phase).filter((p) => p.phase_type === 'IS').flatMap((p) => liste(p.ligne));
-      const motion = info.find((l) => l.ligne_type === 'LIBRE' && /motions? de censure/i.test(l.ligne_libelle_1 ?? '') && RE_493.test(l.ligne_libelle_1 ?? ''));
-      if (motion) {
-        const quand = info.filter((l) => /^NEXTSEANCEL[23]/.test(l.ligne_type)).map((l) => (l.ligne_libelle_1 ?? '').toLowerCase()).join(' ').replace(/heures?/, 'h');
-        const jour = String(r.jaune?.jaune_date_time ?? '').slice(0, 10);
-        out.push({ id: `censure-annonce-${r.jaune?.id ?? jour}`, gravite: 'majeure', date: n.date, lien: `/journee/${jour}`,
-          titre: '49.3 : le Gouvernement a engagé sa responsabilité',
-          texte: `Une motion de censure est inscrite à l’ordre du jour${quand ? ` : ${quand}` : ''}. Le texte sera adopté sans vote si elle est rejetée.` });
-      }
+    // 1 bis. Annonce de la prochaine séance : motions de censure inscrites, une alerte par recours au 49.3
+    // (même identifiant que le serveur de veille, pour ne pas les afficher deux fois).
+    for (const a of lireAnnonces(d.derouleur)) {
+      const nom = nomTexteVise(a);
+      const nb = a.nombre > 1 ? `${['', 'une', 'deux', 'trois', 'quatre', 'cinq'][a.nombre] ?? a.nombre} motions de censure` : 'une motion de censure';
+      out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: lienAnnonce(a, data.textes), source: 'Dérouleur officiel : annonce de la prochaine séance',
+        titre: `${nom ?? '49.3'} : ${nb} ${jourEnClair(a.date, n.date)}`,
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Discussion puis vote${a.heure ? ` à la séance de ${a.heure}` : ''}. Il faut 289 voix pour renverser le Gouvernement.` });
     }
     // 2. Fil publié (données ouvertes) : 49.3 et motions de censure récents.
     for (const f of data.fil ?? []) {

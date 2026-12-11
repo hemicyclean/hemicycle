@@ -22,7 +22,7 @@ export default function JourneeEcran() {
   const n = maintenantParis();
   const j = useJournee(date);
   // Annonces plus récentes que l'ordre du jour publié (dérouleur officiel, lu chaque minute).
-  const annonces = useAlertes().filter((a) => a.lien === `/journee/${date}`);
+  const annonces = useAlertes().filter((a) => a.date === date && /^annonce-|^censure-annonce-/.test(a.id));
   if (!j) return <Screen back><Empty>Pas de séance publique connue ce jour-là.</Empty></Screen>;
   const groupe = data.groupes.find((g) => g.nom === j.reserveA);
   const ctx = contexteJournee(j);
@@ -46,13 +46,14 @@ export default function JourneeEcran() {
           <Text style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 20, color: '#F4F2EC' }}>{a.texte}</Text>
           <Text style={{ fontFamily: F.ui6, fontSize: 12, lineHeight: 17, color: '#C9CFDD' }}>{`Cette annonce est plus récente que l’ordre du jour officiel ci-dessous, qui sera mis à jour par l’Assemblée. Source : ${a.source ?? 'dérouleur officiel de la séance'}.`}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4 }}>
+            {a.lien.startsWith('/actualite/') ? <Pressable accessibilityRole="link" onPress={() => router.push(a.lien as never)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#9DB4FF' }}>Tout le dossier →</Text></Pressable> : null}
             <Pressable accessibilityRole="link" onPress={() => router.push('/comprendre/motion-censure' as never)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#9DB4FF' }}>Comprendre la motion de censure →</Text></Pressable>
             {/49\.3/.test(a.titre) ? <Pressable accessibilityRole="link" onPress={() => router.push('/comprendre/49-3' as never)}><Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#9DB4FF' }}>Comprendre le 49.3 →</Text></Pressable> : null}
           </View>
         </View>
       ))}
       {evenementDe(j, data.agenda, data.scrutins).type === 'censure' ? <View style={{ backgroundColor: '#14213D', borderRadius: 22, padding: 18, gap: 10 }}><QuestionsCensure date={date} /></View> : null}
-      <BilanJournee textes={j.textes} />
+      {date <= n.date ? <BilanJournee textes={j.textes} /> : null}
 
       {ctx ? (
         <Card style={{ padding: 16, gap: 10, borderLeftWidth: 5, borderLeftColor: groupe?.couleur ?? c.acc }}>

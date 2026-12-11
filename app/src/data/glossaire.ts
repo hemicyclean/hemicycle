@@ -232,6 +232,17 @@ export const NOTIONS: Notion[] = [
     sources: [S.constitution],
   },
   {
+    cle: 'plf-plfss', titre: 'PLF ou PLFSS : quelle différence ?', motif: /\bPLF\b.*\bPLFSS\b|\bPLFSS\b.*\bPLF\b|diff[ée]rence.*(PLF|budget)/i,
+    express: 'Chaque automne, le Parlement vote deux budgets distincts. Le PLF est le budget de l’État (impôts, dépenses des ministères). Le PLFSS est le budget de la Sécurité sociale (santé, retraites, famille, autonomie).',
+    detail: [
+      'Projet de loi de finances (PLF) : il fixe les recettes de l’État, comme l’impôt sur le revenu ou la TVA, et ses dépenses : éducation, défense, justice… Le Parlement dispose de 70 jours pour l’adopter (article 47 de la Constitution).',
+      'Projet de loi de financement de la sécurité sociale (PLFSS) : il fixe les recettes de la Sécurité sociale, comme les cotisations et la CSG, et ses objectifs de dépenses : remboursements de soins, pensions de retraite, allocations familiales… Le Parlement dispose de 50 jours (article 47-1).',
+      'Les deux textes sont examinés d’abord par l’Assemblée nationale, en même temps, à l’automne. Ils sont découpés en parties : celle des recettes doit être adoptée avant celle des dépenses. C’est pourquoi le Gouvernement peut engager sa responsabilité (49.3) plusieurs fois sur un même budget, une fois par partie.',
+      'Le recours au 49.3 n’est pas limité en nombre pour ces deux textes, alors qu’il ne peut être utilisé que pour un seul autre texte par session.',
+    ],
+    sources: [S.constitution, S.art493],
+  },
+  {
     cle: 'loi-speciale', titre: 'La loi spéciale', motif: /loi sp[ée]ciale/i,
     express: 'Si le budget n’est pas voté à temps, une loi spéciale autorise l’État à continuer de percevoir les impôts existants en attendant un budget complet.',
     detail: ['Elle ne contient pas de mesures nouvelles. Les dépenses sont alors limitées au strict nécessaire, par décret, jusqu’à l’adoption d’une loi de finances.'],

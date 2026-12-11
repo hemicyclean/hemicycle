@@ -5,7 +5,7 @@ name: Veille minute par minute
 on:
   push:
     branches: [main]
-    paths: ['veille/**', 'app/src/data/lireScrutins.ts', 'app/src/data/titres.ts', '.github/workflows/veille.yml']
+    paths: ['veille/**', 'app/src/data/lireScrutins.ts', 'app/src/data/titres.ts', 'app/src/data/annonces.ts', 'app/src/data/dossiersActu.ts', '.github/workflows/veille.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,7 +30,10 @@ jobs:
           fi
           echo "Longueur du jeton : ${#CLOUDFLARE_API_TOKEN} ; longueur de l'ID de compte : ${#CLOUDFLARE_ACCOUNT_ID} (32 attendu)"
       - name: Tests
-        run: npx --yes esbuild@0.25 veille/test/test-veille.mjs --bundle --platform=node --format=esm --outfile=/tmp/tv.mjs --log-level=warning && node /tmp/tv.mjs
+        run: |
+          for t in test-veille test-dossiers; do
+            npx --yes esbuild@0.25 veille/test/$t.mjs --bundle --platform=node --format=esm --outfile=/tmp/$t.mjs --log-level=warning && node /tmp/$t.mjs
+          done
       - name: Base clé-valeur (créée une seule fois)
         working-directory: veille
         run: |

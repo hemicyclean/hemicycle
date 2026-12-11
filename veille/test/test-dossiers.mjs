@@ -1,0 +1,63 @@
+// Logique éditoriale des actualités (app/src/data/dossiersActu.ts) sur un cas réel :
+// PLFSS 2027, deux recours successifs au 49.3 et leurs motions de censure (décembre 2026).
+import assert from 'node:assert/strict';
+import { construireDossiers, titreInfo } from '../../app/src/data/dossiersActu.ts';
+import { lireAnnonces } from '../../app/src/data/annonces.ts';
+
+const PLFSS = { id: 'DLR5L17N54951', titre: 'Projet de loi de financement de la sécurité sociale pour 2027', type: 'Projet de loi', source: 'https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N54951', derniereActivite: '2026-12-11',
+  chronologie: [{ date: '2026-10-01', code: 'AN1-DEPOT', libelle: 'Dépôt' }, { date: '2026-11-26', code: 'CMP-DEC', libelle: 'Décision de la CMP', statut: 'Désaccord' }, { date: '2026-11-20', code: 'ANNLEC-DEPOT', libelle: 'Dépôt' },
+    { date: '2026-12-08', code: 'ANNLEC-DGVT', libelle: 'Dépôt d’une déclaration du gouvernement' }, { date: '2026-12-08', code: 'ANNLEC-MOTION', libelle: 'Motion de censure' }] };
+const PLF = { id: 'DLR5L17N54629', titre: 'Projet de loi de finances pour 2027', type: 'Projet de loi', source: 'x', derniereActivite: '2026-12-11', chronologie: [{ date: '2026-12-09', code: 'ANNLEC-DEPOT', libelle: 'Dépôt' }] };
+const data = {
+  textes: [PLFSS, PLF], journees: [], fil: [], groupes: [{ id: 'PO1', nom: 'La France insoumise' }, { id: 'PO2', nom: 'Socialistes' }],
+  deputes: [{ id: 'PA1', nom: 'Mathilde Panot', groupe: 'PO1' }, { id: 'PA2', nom: 'Boris Vallaud', groupe: 'PO2' }],
+  agenda: [{ id: 1, organe: 'seance', date: '2026-12-11', heure: '9h00', etat: 'confirmee', objet: '', deputes: [], textes: ['DLR5L17N54951'], points: [
+    "Discussion de deux motions de censure déposées en application de l'article 49, alinéa 3, de la Constitution (nouvelle lecture de l'article liminaire et de la…",
+    'Vote sur la motion de censure déposée par Mme Panot, Mme Chatelain, M. Peu et 115 députés', 'Vote sur la motion de censure déposée par M. Vallaud et 59 députés'] }],
+  scrutins: [
+    { numero: 10419, date: '2026-12-11', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme Mathilde Panot, Mme Cyrielle Chatelain, M. Stéphane Peu et 115 députés.", resultat: 'Rejeté', decompte: [125, 0, 0] },
+    { numero: 10420, date: '2026-12-11', objet: "La motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud et 59 députés.", resultat: 'Rejeté', decompte: [172, 0, 0] }],
+};
+const L = (t) => ({ ligne_type: 'LIBRE', ligne_libelle_1: t });
+const der = { racine: { jaune: { id: '15413', jaune_date_time: '2026-12-14T09:00:00.000+01:00', extract_date_time: '2026-12-11T17:38:45.000+01:00' }, contenu: { phase: [{ phase_type: 'IS', ligne: [
+  { ligne_type: 'NEXTSEANCEL3', ligne_libelle_1: 'À 9 HEURES' }, L('Deux motions de censure'), L('(art. 49, al. 3, de la Constitution) (discussion commune et votes)'), L('(deuxième partie du PLFSS pour 2027) '), L('PLFSS pour 2027 (nouvelle lecture) (suite)'),
+  L('Deux motions de censure'), L('(art. 49, al. 3, de la Constitution) (discussion commune et votes)'), L('(première partie du projet de loi de finances pour 2027)'), L('Projet de loi de finances pour 2027 (nouvelle lecture) (suite)')] }] } } };
+const annonces = lireAnnonces(der);
+assert.equal(annonces.length, 2);
+assert.deepEqual(annonces.map((a) => [a.texte, a.nombre, a.article, a.publieLe, a.heure]), [['plfss', 2, '49-3', '2026-12-11', '9 h'], ['plf', 2, '49-3', '2026-12-11', '9 h']]);
+
+// Le 11 décembre au soir : premières motions rejetées, nouveaux 49.3 annoncés.
+let h = construireDossiers(data, [], annonces, '2026-12-11');
+const ss = h.tous.find((d) => d.id === 'censure-DLR5L17N54951');
+assert.equal(ss.recours.length, 2, 'deux recours distincts au 49.3 sur le PLFSS');
+const [r1, r2] = ss.recours;
+assert.equal(r1.issue, 'rejetees'); assert.equal(r1.engagement.date, '2026-12-08');
+assert.deepEqual(r1.motions.map((m) => [m.scrutin.numero, m.scrutin.pour, m.groupes[0]]), [[10419, 125, 'La France insoumise'], [10420, 172, 'Socialistes']], 'chaque vote rattaché à sa motion');
+assert.equal(r2.issue, 'motions-a-voter'); assert.equal(r2.objet, 'la deuxième partie'); assert.deepEqual(r2.engagement, { date: '2026-12-11', source: 'annonce' }); assert.equal(r2.motions.length, 0, 'aucun vote de la 1re séquence rattaché à la 2e');
+assert.equal(ss.titre, 'Nouveau 49.3 : deux motions de censure votées lundi 14 décembre');
+assert.match(ss.resume, /deuxième partie du texte\. Vote lundi 14 décembre à 9 h.*Les deux motions précédentes ont été rejetées aujourd’hui\./);
+assert.equal(ss.prochaine.libelle, 'Vote de deux motions de censure');
+const plf = h.tous.find((d) => d.id === 'censure-DLR5L17N54629');
+assert.equal(plf.titre, '49.3 : deux motions de censure votées lundi 14 décembre'); assert.equal(plf.recours.length, 1);
+assert.deepEqual(h.une.map((d) => d.id), ['censure-DLR5L17N54951', 'censure-DLR5L17N54629'], 'les nouvelles séquences à la une');
+
+// Le 11 décembre au matin, avant les votes : la première séquence est à la une, votée aujourd'hui.
+h = construireDossiers({ ...data, scrutins: [] }, [], [], '2026-12-11');
+assert.equal(h.une[0].titre, '49.3 : deux motions de censure votées aujourd’hui'); assert.equal(h.une[0].etat, 'en-cours');
+
+// Lundi 14 après les votes (scrutins lus en direct) : titre et résumé suivent le dernier fait confirmé.
+const live = [{ numero: 10500, date: '2026-12-14', objet: 'La motion de censure déposée par Mme Mathilde Panot et 70 députés', pour: 130, resultat: 'Rejeté' }, { numero: 10501, date: '2026-12-14', objet: 'La motion de censure déposée par M. Boris Vallaud et 60 députés', pour: 160, resultat: 'Rejeté' }];
+const seul = { ...data, textes: [PLFSS] };
+h = construireDossiers(seul, live, annonces.slice(0, 1), '2026-12-14');
+const apres = h.tous[0];
+assert.equal(apres.recours[1].issue, 'rejetees');
+assert.equal(apres.titre, 'Motions de censure rejetées : le Gouvernement reste en place');
+assert.match(apres.resume, /^Les deux motions ont recueilli 130 et 160 voix, loin des 289 nécessaires\. La deuxième partie du texte est donc considérée comme adoptée\./);
+assert.deepEqual(apres.recours[0].motions.map((m) => m.scrutin.numero), [10419, 10420], 'les votes du 11 restent attachés au 1er recours');
+
+// Fil : titres courts, et pas de doublon avec « À la une ».
+assert.equal(titreInfo('Décision de la CMP (accord) : Moderniser et rééquilibrer le fonctionnement du titre-restaurant'), 'Moderniser et rééquilibrer le fonctionnement du titre-restaurant : accord entre l’Assemblée et le Sénat');
+const avecFil = { ...data, fil: [{ id: 'vVTANR5L17V10419', date: '2026-12-11', heure: '', type: 'vote', important: true, titre: 'Motion de censure rejetée (125 pour, 0 contre) : x', lien: '/direct' }] };
+h = construireDossiers(avecFil, [], annonces, '2026-12-11');
+assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 0);
+console.log('dossiers d’actualité : tous les tests passent');
