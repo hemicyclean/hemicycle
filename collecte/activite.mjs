@@ -98,7 +98,7 @@ function natureDoc(type, sousType, formule, titreDossier) {
   return '';
 }
 
-export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee']);
+export const SOMMEIL = new Set(['jamais-discute', 'non-atteint', 'discussion-inachevee', 'niche-terminee', 'texte-retire']);
 const joursAvant = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 
 export function construireActivite({ raw = RAW, out = OUT, deputes, agenda = [], titresDossiers = new Map() } = {}) {

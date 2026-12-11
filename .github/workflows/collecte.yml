@@ -31,7 +31,7 @@ jobs:
           node-version: 22
 
       - name: Tester la transformation
-        run: node collecte/test/test.mjs && node collecte/test/test-activite.mjs
+        run: node collecte/test/test.mjs && node collecte/test/test-activite.mjs && node collecte/test/test-corriger.mjs
 
       - name: Télécharger l'open data
         run: |
@@ -55,6 +55,24 @@ jobs:
           mkdir -p raw/scrutins-direct
           for n in $(grep -oE 'VTANR5L17V[0-9]+' raw/scrutins-direct.html 2>/dev/null | sed 's/VTANR5L17V//' | sort -rnu | head -25); do curl -fsSL --retry 1 -A 'Hemicycle (+https://github.com/hemicyclean/hemicycle)' -o raw/scrutins-direct/$n.html "https://www.assemblee-nationale.fr/dyn/17/scrutins/$n" || true; done
 
+      - name: Direct officiel (eLiasse) et mémoire des jours passés
+        # Sort de chaque amendement en séance, publié dans la minute par l'Assemblée (eLiasse),
+        # gardé d'un passage à l'autre : c'est ce qui permet de conclure une journée dès le lendemain.
+        continue-on-error: true
+        run: |
+          mkdir -p raw/eliasse raw/memoire
+          E=https://eliasse.assemblee-nationale.fr/api-eliasse
+          curl -fsSL --retry 2 -o raw/eliasse/examens.json "$E/examens" || true
+          for u in $(node -e "try{const l=require('./raw/eliasse/examens.json');for(const e of l)if(e.organeRef==='PO838901')console.log(e.uid)}catch{}"); do
+            curl -fsSL --retry 1 -o "raw/eliasse/$u.json" "$E/examens/$u/derouleur" || true
+          done
+          curl -fsSL --retry 2 -o raw/eliasse/derouleur.json https://www.assemblee-nationale.fr/local/derouleur/derouleur.json || true
+          echo "eLiasse : $(ls raw/eliasse | wc -l) fichiers"
+          if git fetch -q --depth 1 origin donnees 2>/dev/null; then
+            for x in memoire; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C raw || true; done
+          fi
+          ls raw/memoire | head
+
       - name: Récupérer les décryptages déjà générés
         # Les explications produites par l'IA sont conservées d'une collecte à l'autre.
         run: |
@@ -72,8 +90,11 @@ jobs:
           BASE: https://data.assemblee-nationale.fr/static/openData/repository/17
           EVENT: ${{ github.event_name }}
         run: |
-          H=$(date -u +%H); M=$(date -u +%M)
-          if [ "$EVENT" = "workflow_dispatch" ] || { [ "$M" -lt 30 ] && { [ "$H" = "05" ] || [ "$H" = "11" ] || [ "$H" = "17" ]; }; } || ! git ls-remote --exit-code origin donnees >/dev/null; then
+          # GitHub décale souvent les passages programmés : on recalcule dès que la dernière
+          # publication a plus de 5 heures (et toujours à la demande), au lieu d'heures fixes.
+          AGE=$(node -e "fetch('https://raw.githubusercontent.com/${{ github.repository }}/donnees/activite-resume.json').then(r=>r.json()).then(j=>console.log(Math.round((Date.now()-Date.parse(j.genereLe))/36e5))).catch(()=>console.log(99))")
+          echo "Dernier calcul de l'activité : il y a $AGE h"
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$AGE" -ge 5 ] || ! git ls-remote --exit-code origin donnees >/dev/null; then
             dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$BASE/$2" && unzip -q -o "zips/$1.zip" -d "raw/$1" && rm -f "zips/$1.zip"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
             dl amendements loi/amendements_div_legis/Amendements.json.zip
             dl questions_ecrites questions/questions_ecrites/Questions_ecrites.json.zip
@@ -85,6 +106,9 @@ jobs:
             git fetch -q --depth 1 origin donnees
             for x in activite questions amendements documents index activite-resume.json; do git archive FETCH_HEAD "$x" 2>/dev/null | tar -x -C out || true; done; echo "Activité reprise de la dernière publication ($(ls out/activite | wc -l) députés)"
           fi
+
+      - name: Vérifier et corriger les statuts (direct officiel, fin de séance, contrôle de cohérence)
+        run: node collecte/corriger.mjs raw out
 
       - name: Décryptages par l'IA (si la clé ANTHROPIC_API_KEY est configurée)
         continue-on-error: true
