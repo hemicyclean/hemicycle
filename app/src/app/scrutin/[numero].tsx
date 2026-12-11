@@ -17,6 +17,7 @@ export default function FicheScrutin() {
   const { data } = useData();
   const { donnees: s, chargement, erreur } = useFichier<DetailScrutin>(`scrutins/${numero}.json`);
   const [groupe, setGroupe] = useState<string | null>(null);
+  const [vote, setVote] = useState<'pours' | 'contres' | 'abstentions' | null>(null);
   if (chargement) return <Screen back><ActivityIndicator /></Screen>;
   if (!s || erreur) return (
     <Screen back>
@@ -48,10 +49,33 @@ export default function FicheScrutin() {
       </Section>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Stat value={String(s.pour)} label="Pour" color="#1E8449" />
-        <Stat value={String(s.contre)} label="Contre" color="#C0392B" />
-        <Stat value={String(s.abstention)} label="Abstentions" color="#B7950B" />
+        {([['pours', s.pour, 'Pour', '#1E8449'], ['contres', s.contre, 'Contre', '#C0392B'], ['abstentions', s.abstention, 'Abstentions', '#B7950B']] as const).map(([k, n, l, col]) => (
+          <View key={k} style={{ flex: 1, borderRadius: 18, borderWidth: vote === k ? 2 : 0, borderColor: col }}>
+            <Stat value={String(n)} label={`${l} ${vote === k ? '▲' : '▼'}`} color={col} onPress={n ? () => setVote(vote === k ? null : k) : undefined} />
+          </View>
+        ))}
       </View>
+      {vote ? (
+        <Card style={{ padding: 14, gap: 12 }}>
+          <Kicker>{`${vote === 'pours' ? 'Ont voté pour' : vote === 'contres' ? 'Ont voté contre' : 'Se sont abstenus'} · ${groupes.reduce((a, g) => a + g.brut[vote].length, 0)} députés`}</Kicker>
+          {groupes.filter((g) => g.brut[vote].length).sort((a, b) => b.brut[vote].length - a.brut[vote].length).map((g) => (
+            <View key={g.id} style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: g.couleur }} />
+                <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.ink }}>{`${g.nom} · ${g.brut[vote].length}`}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {[...g.brut[vote]].sort((a, b) => nom(a).localeCompare(nom(b), 'fr')).map((id) => (
+                  <Pressable key={id} accessibilityRole="link" onPress={() => go(`/depute/${id}`)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line }}>
+                    <Text style={{ fontFamily: F.ui7, fontSize: 13, color: c.acc }}>{nom(id)}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+          <T3>Délégations de vote comprises. Touchez un nom pour ouvrir la fiche du député.</T3>
+        </Card>
+      ) : <T3>Touchez « Pour », « Contre » ou « Abstentions » pour voir la liste des députés.</T3>}
       <T3>{s.categorie === 'censure' ? `Majorité requise : 289 voix (majorité absolue des membres de l’Assemblée).` : `${s.votants} votants, ${s.exprimes} suffrages exprimés ; majorité requise : ${s.requis}. Les abstentions ne comptent pas dans les suffrages exprimés.`}</T3>
 
       <Section>

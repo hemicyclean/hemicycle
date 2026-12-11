@@ -36,7 +36,7 @@ export default function ScrutinArchive() {
         {demandeur ? <T3>{`Scrutin demandé par : ${demandeur}`}</T3> : null}
       </Section>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Stat value={pour} label="pour" color={c.ok} /><Stat value={contre} label="contre" color={c.live} /><Stat value={abst} label="abstention" color={c.warn} />
+        <Stat value={pour} label="pour" color={c.ok} onPress={() => setPos('P')} /><Stat value={contre} label="contre" color={c.live} onPress={() => setPos('C')} /><Stat value={abst} label="abstention" color={c.warn} onPress={() => setPos('A')} />
       </View>
       {dossier ? <Pressable accessibilityRole="link" onPress={() => go(`/dossier/${dossier}`)}><Card style={{ padding: 14, gap: 4 }}><Kicker>Texte concerné</Kicker><T1>{titreDossier}</T1></Card></Pressable> : null}
       {groupes.length ? (
