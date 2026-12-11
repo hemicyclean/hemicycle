@@ -61,7 +61,56 @@ export function EspaceDepute({ d }: { d: Depute }) {
         {reunions.length ? <Card>{reunions.map((e, i) => <ReunionItem key={e.id} e={e} withDate last={i === reunions.length - 1} />)}</Card> : <Card><Empty>Aucune réunion annoncée pour votre commission.</Empty></Card>}
       </Section2>
       <AmendementsADefendre id={d.id} ouvrir={(q) => go(`/depute/${d.id}/activite?${q}`)} />
+      <TableauPro d={d} />
     </View>
+  );
+}
+
+const plusJours = (iso: string, n: number) => { const [y, m, j] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, j + n)).toISOString().slice(0, 10); };
+/** L'essentiel pour gagner du temps : votes annoncés, textes suivis, résultats récents, changements d'ordre du jour. */
+function TableauPro({ d }: { d: Depute }) {
+  const c = useTheme();
+  const { data, suivis } = useData();
+  const n = maintenantParis();
+  const { lignes, titres } = useAmendements(d.id);
+  const fin = plusJours(n.date, 7);
+  const aVenir = (e: Reunion) => e.date > n.date || (e.date === n.date && minutes(e.heure) > n.minutes);
+  const votes = data.agenda.filter((e) => e.organe === 'seance' && aVenir(e) && e.date <= fin && e.etat !== 'annulee' && ((e.genres ?? []).some((g) => ['vote-solennel', 'censure'].includes(g)) || (e.points ?? []).some((p) => /^vote|explications de vote/i.test(p)))).slice(0, 3);
+  const textesSuivis = data.textes.filter((t) => suivis.textes.includes(t.id)).sort((a, b) => ((a.derniereActivite ?? '') < (b.derniereActivite ?? '') ? 1 : -1)).slice(0, 3);
+  const recents = lignes.filter((l) => l.role === 'A' && l.etat === 'adopte' && l.dateEtat >= plusJours(n.date, -14)).sort((a, b) => (a.dateEtat < b.dateEtat ? 1 : -1));
+  const changements = data.agenda.filter((e) => e.date >= n.date && e.date <= fin && (e.etat === 'annulee' || e.etat === 'reportee') && (e.organe === d.commission || e.organe === 'seance'));
+  return (
+    <>
+      {votes.length ? (
+        <Section2 titre="Prochains votes annoncés" lien="/agenda">
+          <Card>{votes.map((e, i) => <ReunionItem key={e.id} e={e} withDate last={i === votes.length - 1} />)}</Card>
+        </Section2>
+      ) : null}
+      {textesSuivis.length ? (
+        <Section2 titre="Mes textes suivis" lien="/suivis">
+          <Card>{textesSuivis.map((t, i) => <TexteRow key={t.id} t={t} last={i === textesSuivis.length - 1} />)}</Card>
+        </Section2>
+      ) : null}
+      {recents.length ? (
+        <Section2 titre={`Résultats récents · ${recents.length} amendement${recents.length > 1 ? 's' : ''} adopté${recents.length > 1 ? 's' : ''}`} lien={`/depute/${d.id}/activite?vue=amendements&role=A&groupe=termine`}>
+          <Card>
+            {recents.slice(0, 3).map((l, i) => (
+              <Pressable key={l.uid} accessibilityRole="link" onPress={() => go(`/amendement/${l.uid}`)} style={{ padding: 12, gap: 2, borderTopWidth: i ? 1 : 0, borderTopColor: c.line2 }}>
+                <T1 style={{ fontSize: 15 }}>{`Amendement n° ${l.numero} adopté`}</T1>
+                <T3 numberOfLines={2}>{`${titres[l.dossier] ?? l.texte} · ${formatJour(l.dateEtat, n.date)}`}</T3>
+              </Pressable>
+            ))}
+          </Card>
+        </Section2>
+      ) : null}
+      {changements.length ? (
+        <Section2 titre="Changements d’ordre du jour">
+          <Card style={{ padding: 12, gap: 4 }}>
+            {changements.slice(0, 4).map((e) => <T2 key={e.id}>{`${formatJour(e.date, n.date)} · ${e.heure} · ${e.organe === 'seance' ? 'séance publique' : data.organes[e.organe]?.court ?? 'commission'} : ${e.etat === 'annulee' ? 'annulée' : 'reportée'}`}</T2>)}
+          </Card>
+        </Section2>
+      ) : null}
+    </>
   );
 }
 

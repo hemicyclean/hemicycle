@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p zips raw
-          dl () { curl -fsSL --retry 4 --retry-delay 10 -o "zips/$1.zip" "$BASE/$2"; unzip -q -o "zips/$1.zip" -d "raw/$1"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
+          dl () { for n in 1 2 3 4 5 6; do curl --http1.1 -fsSL -C - --retry 3 --retry-all-errors -o "zips/$1.zip" "$BASE/$2" && unzip -tq "zips/$1.zip" >/dev/null && break; echo "reprise $1 ($n)"; sleep 5; done; unzip -q -o "zips/$1.zip" -d "raw/$1"; echo "$1 : $(find raw/$1 -name '*.json' | wc -l) fichiers"; }
           dl acteurs  amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip
           dl agenda   vp/reunions/Agenda.json.zip
           dl scrutins loi/scrutins/Scrutins.json.zip
@@ -119,6 +119,10 @@ jobs:
 
       - name: Vérifier et corriger les statuts (direct officiel, fin de séance, contrôle de cohérence)
         run: node collecte/corriger.mjs raw out
+
+      - name: Exposés des motifs (pourquoi chaque texte est proposé)
+        continue-on-error: true
+        run: node collecte/exposes.mjs raw out
 
       - name: Décryptages par l'IA (si la clé ANTHROPIC_API_KEY est configurée)
         continue-on-error: true

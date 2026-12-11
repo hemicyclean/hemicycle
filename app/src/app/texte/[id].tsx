@@ -1,5 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
+import { situationTexte } from '@/data/situation';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { BoutonEnClair, MentionIA } from '@/components/comprendre';
@@ -47,6 +48,7 @@ export default function FicheTexte() {
   const detail = useFichier<DetailScrutin>(voteRef ? `scrutins/${voteRef.numero}.json` : null);
 
   const est = useEstimationSeance();
+  const expose = useFichier<{ extrait: string; source: string }>(t?.texteInitial ? `memoire/exposes/${t.texteInitial}.json` : null).donnees;
   if (!t) return <Screen back><Empty>Ce texte n’est pas dans Hémicycle (seuls les textes actifs ces 90 derniers jours y figurent).</Empty></Screen>;
   const suivi = suit('textes', t.id);
   const enDirect = !!direct.seance?.examenEnCours && direct.seance.dossier === t.id;
@@ -58,6 +60,7 @@ export default function FicheTexte() {
   const aVerti = suivi && (notifs[`textes:${t.id}`]?.votes ?? true);
   const auteurs = (t.origine?.auteurs ?? []).map((a) => data.deputes.find((d) => d.id === a)).filter((d): d is NonNullable<typeof d> => !!d);
   const promulgue = (t.chronologie ?? []).some((a) => a.code.startsWith('PROM'));
+  const sit = situationTexte(t);
   const NonDispo = ({ quoi }: { quoi: string }) => <T3>{`${quoi} : analyse non encore disponible. Elle sera rédigée automatiquement à partir du texte officiel dès l’activation des décryptages ; en attendant, consultez le dossier officiel.`}</T3>;
 
   return (
@@ -68,7 +71,7 @@ export default function FicheTexte() {
         <Title size={27}>{t.titre}</Title>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <Pill tone={t.tone}>{t.statut}</Pill>
-          <Pill tone={promulgue ? 'done' : 'neutral'}>{promulgue ? 'Loi promulguée' : 'Pas encore applicable'}</Pill>
+          <Pill tone={promulgue ? 'done' : sit.niveau === 'definitif' ? 'live' : 'neutral'}>{promulgue ? 'Loi promulguée' : sit.niveau === 'definitif' ? 'Adopté définitivement · pas encore promulgué' : 'Pas encore applicable'}</Pill>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <T3>À l’origine :</T3>
@@ -80,6 +83,16 @@ export default function FicheTexte() {
         </View>
       </Section>
 
+      {/* L'essentiel, en trois questions */}
+      <Card style={{ padding: 16, gap: 10 }}>
+        {[['Où en est-il ?', sit.ou], ['Qu’est-ce qui a été voté ?', sit.vote], ['Est-il applicable ?', sit.applicable]].map(([q, r]) => (
+          <View key={q} style={{ gap: 2 }}>
+            <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.mut }}>{q}</Text>
+            <T1 style={{ fontSize: 15, lineHeight: 21 }}>{r}</T1>
+          </View>
+        ))}
+      </Card>
+
       {/* 2. Résumé */}
       <Section>
         <H2>De quoi parle ce texte ?</H2>
@@ -89,7 +102,14 @@ export default function FicheTexte() {
             {section(/pourquoi/i) ? <T2 style={{ color: c.ink }}>{section(/pourquoi/i)}</T2> : null}
             <MentionIA e={explication} />
           </Card>
-        ) : <Card style={{ padding: 16, gap: 6 }}><TexteExplique texte={t.titre} style={{ fontSize: 16 }} /><NonDispo quoi="Résumé en langage courant" /></Card>}
+        ) : expose?.extrait ? (
+          <Card style={{ padding: 16, gap: 8 }}>
+            <Kicker>Pourquoi est-il proposé ? · selon ses auteurs</Kicker>
+            <TexteExplique texte={expose.extrait} />
+            <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(expose.source)}><Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.acc }}>Extrait de l’exposé des motifs officiel ↗</Text></Pressable>
+            <T3>Ce sont les arguments des auteurs du texte, pas une analyse neutre. Le résumé neutre rédigé par l’IA s’affichera ici quand les décryptages seront activés.</T3>
+          </Card>
+        ) : <Card style={{ padding: 16, gap: 6 }}><T2>{`${t.type}${t.origine?.gouvernement ? ' présenté par le Gouvernement' : ''}. ${sit.ou}`}</T2><NonDispo quoi="Résumé en langage courant" /></Card>}
       </Section>
 
       {/* 3. Prochaine échéance : quand sera-t-il voté ? */}

@@ -50,3 +50,10 @@ const cens = evenement({ date: '2026-12-11', textes: [{ id: 'P', titre: 'Projet 
 assert.equal(cens.titre, 'Deux motions de censure');
 assert.equal(cens.phrase, 'Après le recours au 49.3 sur le budget de la Sécurité sociale, les députés examinent deux motions de censure.');
 console.log('Tests de la vérification des statuts : OK');
+
+// Exposé des motifs
+const { extraireExpose } = await import('../exposes.mjs');
+const html = '<p>EXPOSÉ DES MOTIFS</p><p>Mesdames, Messieurs,</p><p>La simplification de l&#8217;action publique est une exigence démocratique autant qu&rsquo;un impératif d’efficacité.</p><p>Elle est d’abord une exigence démocratique, parce que la complexité des règles crée des inégalités.</p>';
+assert.equal(extraireExpose(html), 'La simplification de l’action publique est une exigence démocratique autant qu’un impératif d’efficacité.\n\nElle est d’abord une exigence démocratique, parce que la complexité des règles crée des inégalités.');
+assert.equal(extraireExpose('<p>rien</p>'), '');
+console.log('Tests de l’exposé des motifs : OK');
