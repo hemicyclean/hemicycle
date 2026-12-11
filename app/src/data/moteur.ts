@@ -400,10 +400,11 @@ export function comprendre(brut: string, ctx: Contexte): Comprehension {
   }
 
   // Compte rendu de la compréhension
-  if (sujets.length) compris.push(`Sujet : ${sujets.map((s) => SUJETS.find((x) => x.cle === s)!.libelle).join(', ')}`);
+  if (sujets.length && !(expression.length >= 2 && expression.length <= 5)) compris.push(`Sujet : ${sujets.map((s) => SUJETS.find((x) => x.cle === s)!.libelle).join(', ')}`);
   if (nomme) compris.push(`Député : ${nomme.d.nom}`);
   else if (pourMoi && profilDeps.length) compris.push(profilDeps.length === 1 ? `Votre député : ${data.deputes.find((d) => d.id === profilDeps[0])?.nom ?? ''}` : `Vos ${profilDeps.length} députés`);
   if (criteres.expression && sujets.length) compris.push(`Expression : « ${criteres.expression.join(' ')} »`);
+  if (criteres.expression && expressionsProches(criteres.expression).length) compris.push(`Élargi à : ${PROCHES.find(([re]) => re.test(criteres.expression!.join(' ')))![1].slice(0, 3).join(', ')}…`);
   if (statut) compris.push(`Statut : ${{ adopte: 'adoptés', promulgue: 'devenus des lois', rejete: 'rejetés', 'non-examine': 'jamais examinés', 'en-discussion': 'en discussion', seance: 'passés en séance publique' }[statut]}`);
   if (typeDoc) compris.push(`Type : ${{ proposition: 'propositions de loi', projet: 'projets de loi', resolution: 'propositions de résolution' }[typeDoc]}`);
   if (position) compris.push(`Vote : ${{ C: 'contre', P: 'pour', A: 'abstention' }[position]}`);
@@ -526,16 +527,40 @@ export interface Sources {
   acteurs?: Record<string, string> | null;
 }
 
+/** Expressions proches : une recherche intelligente élargit aux formulations voisines. */
+export const PROCHES: [RegExp, string[]][] = [
+  [/^polices? municipales?$/, ['forces de l’ordre', 'forces de sécurité intérieure', 'policiers', 'agents de police', 'gardes champêtres', 'police nationale', 'gendarmes', 'sécurité du quotidien']],
+  [/^forces? (de )?(l )?ordres?$/, ['policiers', 'gendarmes', 'police nationale', 'gendarmerie nationale', 'polices municipales', 'forces de sécurité intérieure', 'agents de police']],
+  [/^(policiers?|police nationale|polices? nationales?)$/, ['forces de l’ordre', 'gendarmes', 'polices municipales', 'forces de sécurité intérieure']],
+  [/^(gendarmes?|gendarmerie)/, ['forces de l’ordre', 'policiers', 'forces de sécurité intérieure']],
+  [/^(sapeurs? pompiers?|pompiers?)$/, ['sécurité civile', 'services d’incendie et de secours']],
+  [/^deserts? medicaux$/, ['accès aux soins', 'offre de soins', 'démographie médicale', 'installation des médecins']],
+  [/^fin de vie$/, ['aide à mourir', 'soins palliatifs']],
+  [/^pouvoir (d )?achat$/, ['salaires', 'prix', 'smic', 'inflation', 'carburants']],
+  [/^(elus? locaux|maires?)$/, ['statut de l’élu', 'collectivités territoriales', 'communes']],
+  [/^(narcotrafic|trafic de stupefiants)$/, ['stupéfiants', 'criminalité organisée', 'narcotrafic']],
+  [/^(violences? faites aux femmes|violences conjugales)$/, ['violences intrafamiliales', 'féminicides', 'violences conjugales']],
+  [/^(agriculteurs?|agriculture)$/, ['exploitants agricoles', 'éleveurs', 'paysans']],
+];
+export const expressionsProches = (expr: string[]) => {
+  const k = expr.join(' ');
+  const l = PROCHES.find(([re]) => re.test(k))?.[1] ?? [];
+  return l.map((p) => motsDe(p).filter((w) => !VIDES.has(w)));
+};
 /** L'expression précise figure-t-elle dans l'intitulé (pluriels tolérés) ? */
 export function contientExpression(titre: string, expr: string[]) {
   const t = ` ${norm(titre).replace(/[^a-z0-9]+/g, ' ')} `;
-  return new RegExp(` ${expr.map((w) => w.replace(/s$/, '') + 's?').join(' (?:\\w+ )?')} `).test(t);
+  return new RegExp(` ${expr.map((w) => w.replace(/s$/, '') + 's?').join(' (?:\\w+ ){0,2}')} `).test(t);
 }
 /** Score de pertinence d'un intitulé pour les critères. 0 = hors sujet. */
 export function pertinence(titre: string, c: Criteres): number {
   const n = norm(titre);
   let s = 0;
-  if (c.expression && (c as Criteres & { strict?: boolean }).strict) { if (!contientExpression(titre, c.expression)) return 0; s += 8; }
+  if (c.expression && (c as Criteres & { strict?: boolean }).strict) {
+    if (contientExpression(titre, c.expression)) s += 8;
+    else if (expressionsProches(c.expression).some((p) => contientExpression(titre, p))) s += 4;
+    else return 0;
+  }
   if (c.lieu) { const t = ` ${n.replace(/[^a-z0-9]+/g, ' ')} `; if (!(c.lieux ?? [norm(c.lieu)]).some((l) => t.includes(` ${l.replace(/[^a-z0-9]+/g, ' ')} `))) return 0; s += 4; }
   if (c.sujets.length) {
     const ok = c.sujets.map((k) => SUJETS.find((x) => x.cle === k)!).filter((x) => x.motif.test(titre));
@@ -561,7 +586,8 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
   const c: Criteres & { strict?: boolean } = { ...comp.criteres };
   if (c.expression) {
     const titres = [...data.textes.map((t) => t.titre), ...(src.dossiers?.lignes.map((l) => l[2]) ?? []), ...Object.values(src.scrutins ?? {}).flatMap((f) => f?.lignes.map((l) => `${l[3]} ${l[10]}`) ?? []), ...Object.values(src.questions ?? {}).flatMap((f) => f?.lignes.map((l) => `${l[4]} ${l[5]}`) ?? [])];
-    if (titres.some((t) => contientExpression(t, c.expression!))) { c.strict = true; c.sujets = []; c.mots = []; }
+    const proches = expressionsProches(c.expression);
+    if (titres.some((t) => contientExpression(t, c.expression!) || proches.some((p) => contientExpression(t, p)))) { c.strict = true; c.sujets = []; c.mots = []; }
   }
   const r: Resultats = { textes: [], amendements: [], questions: [], scrutins: [], total: { textes: 0, amendements: 0, questions: 0, scrutins: 0 }, parIssue: [], parAnnee: [], couverture: '', limites: [] };
   const legOk = (l: number) => !c.legislatures || c.legislatures.includes(l);
@@ -687,7 +713,7 @@ export function executer(comp: Comprehension, src: Sources, data: Donnees): Resu
   if (legs.length > 1) r.couverture = `législatures ${legs.map((l) => ['XIV', 'XV', 'XVI', 'XVII'][l - 14]).join(', ')} (depuis ${LEGISLATURES[legs[0]].du.slice(0, 4)})`;
   else if (legs.length === 1) r.couverture = `${LEGISLATURES[legs[0]].nom} (${LEGISLATURES[legs[0]].du.slice(0, 4)}${legs[0] === 17 ? ' à aujourd’hui' : `-${LEGISLATURES[legs[0]].au.slice(0, 4)}`})`;
   if (c.lieu) r.limites.push(`Textes dont l’intitulé nomme le département (${c.lieu}) ou une commune de la circonscription : un texte qui concerne ce territoire sans le nommer n’apparaît pas.`);
-  if (c.strict) r.limites.push(`Textes dont l’intitulé contient « ${c.expression!.join(' ')} ».`);
+  if (c.strict) r.limites.push(`Textes dont l’intitulé contient « ${c.expression!.join(' ')} »${expressionsProches(c.expression!).length ? ', puis ceux qui portent sur un sujet proche (classés après)' : ''}.`);
   else if (c.sujets.length || c.mots.length) r.limites.push('Repérage d’après les intitulés officiels : un texte qui ne mentionne pas le sujet dans son titre peut manquer.');
   return r;
 }

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { maintenantParis, useDirect, useStatutSeance, type EnDirect } from '@/data/direct';
 import { DEROULEUR_PAGE, directPour, PAGE_DIRECTS } from '@/data/seance';
-import { useData } from '@/data/store';
+import { useData, useFichier } from '@/data/store';
 import { F, useTheme } from '@/theme';
 import { BoutonVideo, go } from './items';
 import { SyntheseAmendements } from './Journee';
@@ -203,21 +203,33 @@ export function QuestionsCensure({ date }: { date?: string }) {
   const votes = points.filter((x) => /^vote sur la motion de censure/i.test(x.p));
   const motions = deposantsMotions(votes.map((x) => x.p), data);
   const deposants = motions.map((m) => `${m.groupes.length ? m.groupes.join(', ') : 'Groupe non identifié'} : motion de ${m.noms} (${m.signataires} signataires)`);
-  const scrutins = (data.scrutinsDirect ?? []).filter((x) => x.date === auj && /motion de censure/i.test(x.objet));
+  // Résultats : scrutins publics du jour (page des scrutins en direct, puis données ouvertes).
+  const vus = new Set<number>();
+  const scrutins = [
+    ...(data.scrutinsDirect ?? []).filter((x) => x.date === auj && /motion de censure/i.test(x.objet)).map((x) => ({ numero: x.numero, objet: x.objet, pour: x.pour, resultat: x.resultat })),
+    ...data.scrutins.filter((x) => x.date === auj && /motion de censure/i.test(x.objet)).map((x) => ({ numero: x.numero ?? 0, objet: x.objet, pour: x.decompte?.[0] ?? 0, resultat: x.resultat })),
+  ].filter((x) => x.numero && !vus.has(x.numero) && vus.add(x.numero)).sort((a, b) => a.numero - b.numero);
   const sur = tc.etiquettes.find((e) => /budget/.test(e));
   const passe = auj < maintenantParis().date;
   const quandJ = passe ? `le ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'aujourd’hui';
   const qr: [string, string][] = [
     ['Pourquoi ces motions ?', `${tc.etiquettes.includes('après un 49.3') ? `Le Gouvernement a engagé sa responsabilité (article 49.3)${sur ? ` sur le ${sur}` : ''} : le texte est considéré comme adopté sans vote, sauf si une motion de censure est adoptée. ` : ''}La motion de censure est le moyen pour les députés de contester le Gouvernement et de le renverser.`],
     ['Qui les a déposées ?', deposants.length ? `${deposants.map((d) => `• ${d}`).join('\n')}\nUne motion doit être signée par au moins 58 députés (un dixième de l’Assemblée).` : 'Les auteurs ne sont pas encore publiés dans l’ordre du jour officiel. Une motion doit être signée par au moins 58 députés.'],
-    ['Qui soutient quoi ?', scrutins.length ? scrutins.map((x) => `${x.objet} : ${x.pour} voix pour (majorité requise : 289). ${x.resultat === 'Adopté' ? 'Adoptée.' : 'Rejetée.'}`).join('\n') : 'Seuls les votes « pour » sont comptés. Les positions de chaque groupe seront connues au moment du vote, par scrutin public : Hémicycle les affichera dès leur publication.'],
-    [passe ? 'Quand ont-elles été votées ?' : 'Quand seront-elles votées ?', `${passe ? 'Le vote était prévu' : 'Aujourd’hui'} ${passe ? quandJ + ', ' : ''}à l’issue de la discussion (séance de ${(votes[0] ?? discussion).heure}).`],
+    ['Qui soutient quoi ?', scrutins.length ? 'Seuls les votes « pour » sont comptés. Le détail par groupe est affiché dans le résultat ci-dessus ; touchez une motion pour la liste des députés.' : 'Seuls les votes « pour » sont comptés. Les positions de chaque groupe seront connues au moment du vote, par scrutin public : Hémicycle les affichera dès leur publication.'],
+    [scrutins.length ? 'Quand ont-elles été votées ?' : passe ? 'Quand ont-elles été votées ?' : 'Quand seront-elles votées ?', `${passe ? 'Le vote était prévu' : 'Aujourd’hui'} ${passe ? quandJ + ', ' : ''}à l’issue de la discussion (séance de ${(votes[0] ?? discussion).heure}).`],
     ['Et si elles sont adoptées ou rejetées ?', 'Adoptée par au moins 289 députés : le Gouvernement doit démissionner et le texte est rejeté. Rejetée : le Gouvernement reste en place et le texte est considéré comme adopté pour cette lecture.'],
   ];
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: F.ui6, fontSize: 15, lineHeight: 21, color: '#E3E7F2' }}>{`${tc.titre} examinée${/^Une/.test(tc.titre) ? '' : 's'} ${quandJ}.${tc.etiquettes.includes('après un 49.3') && sur ? ` Après le recours au 49.3 sur le ${sur}, les députés examinent ${tc.titre.toLowerCase()}.` : ''}`}</Text>
-      {deposants.length ? (
+      {scrutins.length ? (
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Résultat des votes</Text>
+          {scrutins.map((x) => <ResultatMotion key={x.numero} {...x} />)}
+          <Text style={{ fontFamily: F.ui6, fontSize: 12, color: '#8C96B4' }}>Majorité requise : 289 voix (la moitié des sièges plus un). Seuls les votes « pour » sont comptés.</Text>
+        </View>
+      ) : null}
+      {deposants.length && !scrutins.length ? (
         <View style={{ gap: 3 }}>
           <Text style={{ fontFamily: F.ui8, fontSize: 12, letterSpacing: 0.8, color: '#FFB74D', textTransform: 'uppercase' }}>Déposées par</Text>
           {deposants.map((d) => <Text key={d} style={{ fontFamily: F.ui6, fontSize: 14, lineHeight: 19, color: '#E3E7F2' }}>{`• ${d}`}</Text>)}
@@ -230,5 +242,26 @@ export function QuestionsCensure({ date }: { date?: string }) {
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** Résultat d'une motion de censure : voix pour, issue, et d'où viennent ces voix (par groupe). */
+function ResultatMotion({ numero, objet, pour, resultat }: { numero: number; objet: string; pour: number; resultat: string }) {
+  const { data } = useData();
+  const det = useFichier<{ groupes: { groupe: string; pour: number; membres: number }[] }>(`scrutins/${numero}.json`).donnees;
+  const auteur = objet.match(/par (.+?)(?: et (\d+) (?:autres )?députés)?\.?$/i);
+  const groupes = (det?.groupes ?? []).filter((g) => g.pour > 0).sort((a, b) => b.pour - a.pour)
+    .map((g) => `${data.groupes.find((x) => x.id === g.groupe)?.abrege ?? g.groupe} ${g.pour}`);
+  const adoptee = /adopt/i.test(resultat);
+  return (
+    <Pressable accessibilityRole="link" onPress={() => go(`/scrutin/${numero}`)} style={{ backgroundColor: '#ffffff12', borderRadius: 12, padding: 12, gap: 4 }}>
+      <Text style={{ fontFamily: F.ui8, fontSize: 14, color: '#FFFFFF' }}>{`Motion de ${auteur?.[1] ?? '…'}`}</Text>
+      <Text style={{ fontFamily: F.serifX, fontSize: 20, color: adoptee ? '#FF8A80' : '#FFFFFF' }}>{`${pour} voix pour · ${adoptee ? 'adoptée : le Gouvernement est renversé' : 'rejetée'}`}</Text>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: '#ffffff22' }}>
+        <View style={{ width: `${Math.min(100, (pour / 289) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: adoptee ? '#FF8A80' : '#FFB74D' }} />
+      </View>
+      {groupes.length ? <Text style={{ fontFamily: F.ui6, fontSize: 13, color: '#C9D1E6' }}>{`Voix pour : ${groupes.join(' · ')}`}</Text> : null}
+      <Text style={{ fontFamily: F.ui7, fontSize: 13, color: '#9FB3FF' }}>Qui a voté quoi →</Text>
+    </Pressable>
   );
 }

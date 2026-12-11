@@ -108,7 +108,7 @@ export function compte(lignes, colonnes, role) {
 /* ---------- 4. Actualités ---------- */
 const NOMBRES = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq'];
 /** Un événement parlementaire par journée de séance, avec un titre court et une phrase. */
-export function evenement(j, agendaDuJour) {
+export function evenement(j, agendaDuJour, scrutins = []) {
   const points = agendaDuJour.flatMap((e) => e.points?.length ? e.points : [e.objet]);
   const motions = points.filter((p) => /motions? de censure/i.test(p));
   const disc = motions.filter((p) => !/^vote/i.test(p)); const nbMotions = disc.length ? disc.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0) : motions.length;
@@ -119,8 +119,10 @@ export function evenement(j, agendaDuJour) {
     type = 'niche'; titre = `Niche parlementaire · ${j.reserveA.replace(/^groupe /i, '')}`;
     phrase = `Journée réservée au groupe ${j.reserveA.replace(/^groupe /i, '')} : ${j.textes.length} texte${j.textes.length > 1 ? 's' : ''} inscrit${j.textes.length > 1 ? 's' : ''}.`;
   } else if (nbMotions) {
+    const votes = scrutins.filter((x) => x.date === j.date && /motion de censure/i.test(x.objet));
     type = 'censure'; titre = `${NOMBRES[nbMotions] ?? nbMotions} motion${nbMotions > 1 ? 's' : ''} de censure`;
-    phrase = /49[, ]*al(?:inéa|\.)? ?3|49\.3/i.test(motions.join(' ')) ? `Après le recours au 49.3${budget ? ` sur ${/s[ée]curit[ée] sociale/i.test(budget.titre) ? 'le budget de la Sécurité sociale' : 'le budget de l’État'}` : ''}, les députés examinent ${nbMotions > 1 ? `${NOMBRES[nbMotions].toLowerCase()} motions` : 'une motion'} de censure.` : 'Les députés examinent une motion de censure contre le Gouvernement.';
+    if (votes.length) phrase = `Après le recours au 49.3, les députés ont examiné ${nbMotions > 1 ? `${NOMBRES[nbMotions].toLowerCase()} motions` : 'une motion'} de censure. ${votes.length > 1 ? 'Toutes deux' : 'Elle'} ${votes.every((x) => /rejet/i.test(x.resultat)) ? (votes.length > 1 ? 'ont été rejetées' : 'a été rejetée') : 'ont été votées'} : ${votes.map((x) => `${x.decompte?.[0] ?? '?'} voix pour`).join(' et ')} (289 requises).`;
+    else phrase = /49[, ]*al(?:inéa|\.)? ?3|49\.3/i.test(motions.join(' ')) ? `Après le recours au 49.3${budget ? ` sur ${/s[ée]curit[ée] sociale/i.test(budget.titre) ? 'le budget de la Sécurité sociale' : 'le budget de l’État'}` : ''}, les députés examinent ${nbMotions > 1 ? `${NOMBRES[nbMotions].toLowerCase()} motions` : 'une motion'} de censure.` : 'Les députés examinent une motion de censure contre le Gouvernement.';
   } else if (budget) {
     type = 'budget'; titre = /s[ée]curit[ée] sociale/i.test(budget.titre) ? 'Budget de la Sécurité sociale' : 'Budget de l’État';
     phrase = `${j.textes.length} texte${j.textes.length > 1 ? 's' : ''} à l’ordre du jour, dont ${budget.titre.replace(/^Projet de loi/, 'le projet de loi')}.`;
@@ -214,7 +216,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (fs.existsSync(prec)) for (const f of fs.readdirSync(prec)) if (!fs.existsSync(path.join(dirJ, f))) fs.copyFileSync(path.join(prec, f), path.join(dirJ, f));
   for (const j of data.journees ?? []) if (j.date <= aujourdhui) {
     const agendaDuJour = (data.agenda ?? []).filter((e) => e.organe === 'seance' && e.date === j.date && e.etat !== 'annulee');
-    ecrire(path.join(dirJ, `${j.date}.json`), { ...j, evenement: evenement(j, agendaDuJour), points: agendaDuJour.map((e) => ({ heure: e.heure, objet: e.objet, points: e.points ?? [] })), verifieLe: data.genereLe ?? new Date().toISOString() });
+    ecrire(path.join(dirJ, `${j.date}.json`), { ...j, evenement: evenement(j, agendaDuJour, data.scrutins ?? []), points: agendaDuJour.map((e) => ({ heure: e.heure, objet: e.objet, points: e.points ?? [] })), verifieLe: data.genereLe ?? new Date().toISOString() });
   }
   const evenements = fs.readdirSync(dirJ).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse()
     .map((f) => lire(path.join(dirJ, f))?.evenement).filter(Boolean);
