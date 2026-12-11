@@ -64,9 +64,15 @@ jobs:
           echo "URL=$URL" >> "$GITHUB_ENV"
       - name: Vérifier que la veille tourne
         run: |
-          curl -fsS "$URL/"; echo
-          for i in 1 2 3 4; do sleep 45; E=$(curl -fsS "$URL/etat"); echo "$E"; echo "$E" | grep -q '"verifieLe":"20' && break; done
-          curl -fsS "$URL/alertes"; echo
+          # Une adresse workers.dev toute neuve peut mettre quelques minutes à répondre.
+          OK=non
+          for i in $(seq 1 16); do
+            E=$(curl -sS "$URL/etat" || true); echo "$(date -u +%H:%M:%S) $E"
+            if echo "$E" | grep -q '"verifieLe":"20'; then OK=oui; break; fi
+            sleep 30
+          done
+          curl -sS "$URL/alertes"; echo
+          test "$OK" = oui
       - name: Publier l'adresse pour l'appli
         run: |
           printf '{"url":"%s"}\n' "$URL" > config/veille.json
