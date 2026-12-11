@@ -33,13 +33,19 @@ assert.equal(ss.recours.length, 2, 'deux recours distincts au 49.3 sur le PLFSS'
 const [r1, r2] = ss.recours;
 assert.equal(r1.issue, 'rejetees'); assert.equal(r1.engagement.date, '2026-12-08');
 assert.deepEqual(r1.motions.map((m) => [m.scrutin.numero, m.scrutin.pour, m.groupes[0]]), [[10419, 125, 'La France insoumise'], [10420, 172, 'Socialistes']], 'chaque vote rattaché à sa motion');
-assert.equal(r2.issue, 'motions-a-voter'); assert.equal(r2.objet, 'la deuxième partie'); assert.deepEqual(r2.engagement, { date: '2026-12-11', source: 'annonce' }); assert.equal(r2.motions.length, 0, 'aucun vote de la 1re séquence rattaché à la 2e');
-assert.equal(ss.titre, 'Nouveau 49.3 : deux motions de censure votées lundi 14 décembre');
-assert.match(ss.resume, /deuxième partie du texte\. Vote lundi 14 décembre à 9 h.*Les deux motions précédentes ont été rejetées aujourd’hui\./);
-assert.equal(ss.prochaine.libelle, 'Vote de deux motions de censure');
+assert.equal(r2.issue, 'depot-annonce'); assert.equal(r2.objet, 'la deuxième partie'); assert.deepEqual(r2.engagement, { date: '2026-12-11', source: 'annonce' });
+assert.deepEqual(r2.motions.map((m) => [m.statut, m.depot, m.scrutin, m.examen.confirme]), [['depot-annonce', undefined, undefined, false], ['depot-annonce', undefined, undefined, false]], 'nouvelles motions : ni l’ancien dépôt ni les anciens votes');
+assert.notEqual(r1.id, r2.id); assert.equal(r1.motions[0].statut, 'rejetee'); assert.equal(r1.motions[0].depot, '2026-12-08');
+assert.equal(ss.titre, 'Nouveau 49.3 : deux motions de censure annoncées');
+assert.match(ss.resume, /deuxième partie du texte\. Examen annoncé lundi 14 décembre à 9 h, à confirmer par l’ordre du jour officiel\. Les deux motions précédentes ont été rejetées aujourd’hui\./);
+assert.equal(ss.prochaine.libelle, 'Examen annoncé de deux motions de censure');
 const plf = h.tous.find((d) => d.id === 'censure-DLR5L17N54629');
-assert.equal(plf.titre, '49.3 : deux motions de censure votées lundi 14 décembre'); assert.equal(plf.recours.length, 1);
-assert.deepEqual(h.une.map((d) => d.id), ['censure-DLR5L17N54951', 'censure-DLR5L17N54629'], 'les nouvelles séquences à la une');
+assert.equal(plf.titre, '49.3 : deux motions de censure annoncées'); assert.equal(plf.recours.length, 1);
+assert.deepEqual(h.une.map((d) => d.id), ['situation-censure'], 'une seule actualité d’ensemble à la une');
+const sit = h.une[0];
+assert.equal(sit.titre, 'Quatre motions de censure annoncées pour lundi 14 décembre');
+assert.deepEqual(sit.enfants.sort(), ['censure-DLR5L17N54629', 'censure-DLR5L17N54951']);
+assert.ok(!h.enCours.some((d) => d.type === 'censure'), 'les sous-dossiers ne sont pas répétés ailleurs');
 
 // Le 11 décembre au matin, avant les votes : la première séquence est à la une, votée aujourd'hui.
 h = construireDossiers({ ...data, scrutins: [] }, [], [], '2026-12-11');
@@ -47,7 +53,12 @@ assert.equal(h.une[0].titre, '49.3 : deux motions de censure votées aujourd’h
 
 // Lundi 14 après les votes (scrutins lus en direct) : titre et résumé suivent le dernier fait confirmé.
 const live = [{ numero: 10500, date: '2026-12-14', objet: 'La motion de censure déposée par Mme Mathilde Panot et 70 députés', pour: 130, resultat: 'Rejeté' }, { numero: 10501, date: '2026-12-14', objet: 'La motion de censure déposée par M. Boris Vallaud et 60 députés', pour: 160, resultat: 'Rejeté' }];
-const seul = { ...data, textes: [PLFSS] };
+// L'ordre du jour officiel confirme ensuite l'examen : statut « examen programmé ».
+const odj14 = { id: 2, organe: 'seance', date: '2026-12-14', heure: '9h00', etat: 'confirmee', objet: '', deputes: [], textes: ['DLR5L17N54951'], points: ["Discussion de deux motions de censure déposées en application de l'article 49, alinéa 3, de la Constitution (nouvelle lecture de la deuxième partie)", 'Vote sur la motion de censure déposée par Mme Panot et 70 députés', 'Vote sur la motion de censure déposée par M. Vallaud et 60 députés'] };
+h = construireDossiers({ ...data, textes: [PLFSS], agenda: [...data.agenda, odj14] }, [], annonces.slice(0, 1), '2026-12-12');
+const r2b = h.tous.find((d) => d.id === 'censure-DLR5L17N54951').recours[1];
+assert.deepEqual(r2b.motions.map((m) => [m.statut, m.auteurs, m.examen.confirme]), [['examen-programme', 'Mme Panot', true], ['examen-programme', 'M. Vallaud', true]]);
+const seul = { ...data, textes: [PLFSS], agenda: [...data.agenda, odj14] };
 h = construireDossiers(seul, live, annonces.slice(0, 1), '2026-12-14');
 const apres = h.tous[0];
 assert.equal(apres.recours[1].issue, 'rejetees');
@@ -58,6 +69,9 @@ assert.deepEqual(apres.recours[0].motions.map((m) => m.scrutin.numero), [10419, 
 // Fil : titres courts, et pas de doublon avec « À la une ».
 assert.equal(titreInfo('Décision de la CMP (accord) : Moderniser et rééquilibrer le fonctionnement du titre-restaurant'), 'Moderniser et rééquilibrer le fonctionnement du titre-restaurant : accord entre l’Assemblée et le Sénat');
 const avecFil = { ...data, fil: [{ id: 'vVTANR5L17V10419', date: '2026-12-11', heure: '', type: 'vote', important: true, titre: 'Motion de censure rejetée (125 pour, 0 contre) : x', lien: '/direct' }] };
+h = construireDossiers(avecFil, [], [], '2026-12-11');
+assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 0, 'le vote qui fait la une n’est pas répété');
 h = construireDossiers(avecFil, [], annonces, '2026-12-11');
-assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 0);
+assert.equal(h.infos.filter((i) => i.id === 'vVTANR5L17V10419').length, 1, 'une motion rejetée quitte la une mais reste dans les dernières informations');
+assert.equal(titreInfo('Décision de la CMP (Désaccord) : Projet de loi de finances pour 2027'), 'Projet de loi de finances 2027 : désaccord entre l’Assemblée et le Sénat');
 console.log('dossiers d’actualité : tous les tests passent');

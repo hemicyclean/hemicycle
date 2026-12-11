@@ -49,8 +49,8 @@ export function useAlertes(): Alerte[] {
       const nom = nomTexteVise(a);
       const nb = a.nombre > 1 ? `${['', 'une', 'deux', 'trois', 'quatre', 'cinq'][a.nombre] ?? a.nombre} motions de censure` : 'une motion de censure';
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: lienAnnonce(a, data.textes), source: 'Dérouleur officiel : annonce de la prochaine séance',
-        titre: `${nom ?? '49.3'} : ${nb} ${jourEnClair(a.date, n.date)}`,
-        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Discussion puis vote${a.heure ? ` à la séance de ${a.heure}` : ''}. Il faut 289 voix pour renverser le Gouvernement.` });
+        titre: `${nom ?? '49.3'} : ${nb} annoncée${a.nombre > 1 ? 's' : ''} pour ${jourEnClair(a.date, n.date)}`,
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel. Il faut 289 voix pour renverser le Gouvernement.` });
     }
     // 2. Fil publié (données ouvertes) : 49.3 et motions de censure récents.
     for (const f of data.fil ?? []) {

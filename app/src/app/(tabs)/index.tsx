@@ -1,37 +1,55 @@
+/**
+ * Accueil : un tableau de bord, lisible en cinq secondes.
+ * 1. le statut de la séance, en une ligne ; 2. l'information la plus importante du moment ;
+ * 3. la prochaine échéance ; 4. les raccourcis vers l'activité personnelle.
+ * Le détail (résultats des scrutins, répartition par groupe, explications) est à un clic,
+ * dans les pages de l'événement, de la séance (/direct) et du tableau de bord complet (/espace).
+ */
 import { RefreshControl, Pressable, Text, View } from 'react-native';
-import { CarteSeance } from '@/components/Direct';
-import { Empty, go, ReunionItem } from '@/components/items';
-import { Card, Chip, H2, Icon, Kicker, Screen, Section, T1, T3 } from '@/components/ui';
-import { maintenantParis, useDirect } from '@/data/direct';
-import { EspaceCitoyen, EspaceCollaborateur, EspaceDepute, Salutation } from '@/components/EspacePerso';
 import { CarteUne } from '@/components/Actu';
-import { useDossiersActu } from '@/data/useDossiersActu';
-import { ajouterJours, useData } from '@/data/store';
+import { LigneSeance } from '@/components/Direct';
+import { SelecteurDeputes, Salutation } from '@/components/EspacePerso';
+import { Empty, go } from '@/components/items';
+import { Card, Chip, H2, Kicker, Screen, Section, T1, T3 } from '@/components/ui';
+import { enSommeil, useAmendements } from '@/data/activite';
+import { maintenantParis, useDirect } from '@/data/direct';
+import { jourEnClair } from '@/data/dossiersActu';
+import { useFocusCollaborateur } from '@/data/profil';
+import { ajouterJours, minutes, useData } from '@/data/store';
 import { useNouveautes } from '@/data/suivis';
+import { titreCourt } from '@/data/titres';
+import type { Depute } from '@/data/types';
+import { useDossiersActu } from '@/data/useDossiersActu';
 import { F, useTheme } from '@/theme';
 
-/** Importance éditoriale d'un événement (hiérarchie fixe, sans jugement politique). */
+const MOIS_COURTS: Record<string, string> = { janvier: 'janv.', février: 'févr.', mars: 'mars', avril: 'avr.', mai: 'mai', juin: 'juin', juillet: 'juil.', août: 'août', septembre: 'sept.', octobre: 'oct.', novembre: 'nov.', décembre: 'déc.' };
+interface Echeance { date: string; heure?: string; libelle: string; sujet?: string; lien: string; source?: string }
 
 export default function Accueil() {
   const c = useTheme();
   const { data, erreur, profil, profilCharge, chargeA, actualiserDonnees } = useData();
   const direct = useDirect();
   const n = maintenantParis();
-  const nouveautes = useNouveautes();
-  const mesDeputes = (profil?.deputes ?? []).map((id) => data.deputes.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d);
-  const mesCommissions = [...new Set(mesDeputes.map((d) => d.commission).filter(Boolean))];
-  const agendaCommissions = data.agenda.filter((e) => mesCommissions.includes(e.organe) && e.date >= n.date && e.etat !== 'annulee').slice(0, 3);
-
   const dossiers = useDossiersActu();
-  // Les temps forts à venir : votes solennels, motions, déclarations, CMP.
-  const aVenir = data.agenda.filter((e) => (e.date > n.date || (e.date === n.date && Number(e.heure.split('h')[0]) * 60 + Number(e.heure.split('h')[1] || 0) > n.minutes)) && e.date <= ajouterJours(n.date, 7) && e.etat !== 'annulee' && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g))).slice(0, 4);
+  const essentiel = dossiers.une[0];
+  const dejaDansEssentiel = new Set([essentiel?.id, ...(essentiel?.enfants ?? [])]);
+
+  // Prochaine échéance : le premier événement majeur à venir qui n'est pas déjà l'essentiel.
+  const aVenir = (date: string, heure?: string) => date > n.date || (date === n.date && (!heure || minutes(heure) >= n.minutes));
+  const candidats: Echeance[] = [
+    ...dossiers.tous.filter((d) => d.prochaine && !dejaDansEssentiel.has(d.id) && d.type !== 'situation' && aVenir(d.prochaine.date, d.prochaine.heure))
+      .map((d) => ({ date: d.prochaine!.date, heure: d.prochaine!.heure, libelle: d.prochaine!.libelle, sujet: d.nom, lien: d.lien })),
+    // Temps forts de la séance publique seulement : votes solennels, motions, déclarations, textes de CMP.
+    ...data.agenda.filter((e) => e.organe === 'seance' && e.etat !== 'annulee' && e.date <= ajouterJours(n.date, 14) && aVenir(e.date, e.heure) && (e.genres ?? []).some((g) => ['vote-solennel', 'censure', 'declaration', 'cmp'].includes(g)))
+      .map((e) => { const p = (e.points?.length ? e.points : [e.objet]).find((x) => /vote|censure|d[ée]claration|commission mixte/i.test(x)) ?? e.objet; const tc = titreCourt(p); return { date: e.date, heure: e.heure, libelle: tc.titre, sujet: ['Séance publique', ...tc.etiquettes].join(' · '), lien: `/journee/${e.date}` }; })
+      .filter((e) => !(essentiel?.prochaine && e.date === essentiel.prochaine.date && /censure/i.test(e.libelle))),
+  ].sort((a, b) => (a.date + (a.heure ?? '').padStart(5, '0') < b.date + (b.heure ?? '').padStart(5, '0') ? -1 : 1));
+  const echeance = candidats[0];
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={false} onRefresh={() => { actualiserDonnees(); direct.actualiser(); }} />}>
       <Salutation />
-
-      {/* La séance en cours (ou la prochaine) d'abord, pour tous les profils. */}
-      <CarteSeance />
+      <LigneSeance />
 
       {profilCharge && !profil ? (
         <Pressable accessibilityRole="button" onPress={() => go('/profil')}>
@@ -42,36 +60,103 @@ export default function Accueil() {
         </Pressable>
       ) : null}
 
-      {profil?.type === 'depute' && mesDeputes[0] ? <EspaceDepute d={mesDeputes[0]} /> : profil?.type === 'collaborateur' ? <EspaceCollaborateur /> : profil ? <EspaceCitoyen /> : null}
-
-
-      {/* À la une : même hiérarchie automatique que l'onglet Actualités (data/dossiersActu.ts). */}
-      <Section>
-        <H2 right={<Chip onPress={() => go('/actualites')}>Tout voir</Chip>}>À la une</H2>
-        {dossiers.une.length ? dossiers.une.map((d, k) => <CarteUne key={d.id} d={d} auj={n.date} premiere={k === 0} />) : <Card><Empty>Pas d’événement majeur en ce moment.</Empty></Card>}
+      <Section gap={10}>
+        <H2 right={<Chip onPress={() => go('/actualites')}>Actualités</Chip>}>L’essentiel</H2>
+        {essentiel ? <CarteUne d={essentiel} auj={n.date} premiere enfants={dossiers.tous.filter((x) => essentiel.enfants?.includes(x.id))} /> : <Card><Empty>Pas d’événement majeur en ce moment.</Empty></Card>}
       </Section>
 
-      {nouveautes.total > 0 ? (
-        <Pressable accessibilityRole="button" onPress={() => go('/suivis')}>
-          <Card style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ minWidth: 34, height: 34, borderRadius: 17, backgroundColor: c.acc, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
-              <Text style={{ fontFamily: F.ui8, color: '#fff', fontSize: 15 }}>{nouveautes.total}</Text>
-            </View>
-            <T1 style={{ flex: 1, fontSize: 16 }}>{`nouveauté${nouveautes.total > 1 ? 's' : ''} dans vos suivis depuis votre dernière visite`}</T1>
-            <Icon name="next" size={18} />
-          </Card>
-        </Pressable>
-      ) : null}
-
-      {aVenir.length ? (
-        <Section>
-          <H2 right={<Chip onPress={() => go('/agenda')}>Agenda</Chip>}>Temps forts à venir</H2>
-          <Card>{aVenir.map((e, i) => <ReunionItem key={e.id} e={e} withDate last={i === aVenir.length - 1} />)}</Card>
+      {echeance ? (
+        <Section gap={10}>
+          <H2>Prochaine échéance</H2>
+          <Pressable accessibilityRole="link" onPress={() => go(echeance.lien)} style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
+            <Card style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ alignItems: 'center', minWidth: 54 }}>
+                <Text style={{ fontFamily: F.serifX, fontSize: 18, color: c.ink }}>{jourEnClair(echeance.date, n.date).replace(/^./, (x) => x.toUpperCase()).replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/, (m) => ` ${MOIS_COURTS[m.trim()]}`)}</Text>
+                {echeance.heure ? <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.mut }}>{echeance.heure.replace('h00', ' h')}</Text> : null}
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: F.ui8, fontSize: 15, lineHeight: 20, color: c.ink }}>{echeance.libelle}</Text>
+                {echeance.sujet ? <T3 numberOfLines={1}>{echeance.sujet}</T3> : null}
+              </View>
+              <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>
+            </Card>
+          </Pressable>
         </Section>
       ) : null}
+
+      <Raccourcis />
 
       {erreur ? <T3>{erreur}</T3> : null}
       <T3>{`Données officielles de l’Assemblée nationale mises à jour à ${data.maintenant}${chargeA ? `, rechargées à ${chargeA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}. Tirez vers le bas pour actualiser.`}</T3>
     </Screen>
+  );
+}
+
+/** Raccourcis vers l'activité personnelle : une tuile par espace, avec un seul chiffre utile. */
+function Raccourcis() {
+  const { data, profil } = useData();
+  const nouveautes = useNouveautes();
+  const { actifs, deputes } = useFocusCollaborateur();
+  const pro = profil?.type === 'depute' || profil?.type === 'collaborateur';
+  const d: Depute | undefined = profil?.type === 'depute' ? data.deputes.find((x) => x.id === profil.deputes[0]) : actifs.length === 1 ? actifs[0] : undefined;
+  const suivis = { titre: 'Mes suivis', detail: nouveautes.total ? `${nouveautes.total} nouveauté${nouveautes.total > 1 ? 's' : ''}` : 'À jour', lien: '/suivis', alerte: nouveautes.total > 0 };
+  if (!pro) {
+    const monDepute = data.deputes.find((x) => x.id === profil?.deputes[0]);
+    return (
+      <Grille titre="Raccourcis" tuiles={[
+        monDepute ? { titre: 'Mon député', detail: monDepute.nom, lien: `/depute/${monDepute.id}` } : { titre: 'Mon député', detail: 'À choisir', lien: '/profil' },
+        { titre: 'Aujourd’hui', detail: 'La séance du jour', lien: `/journee/${maintenantParis().date}` },
+        suivis,
+        { titre: 'Comprendre', detail: '49.3, motions, budget…', lien: '/comprendre' },
+      ]} plus={profil ? { libelle: 'Tout mon espace', lien: '/espace' } : undefined} />
+    );
+  }
+  return (
+    <View style={{ gap: 10 }}>
+      {profil?.type === 'collaborateur' ? <SelecteurDeputes /> : null}
+      {d ? <TuilesDepute d={d} suivis={suivis} /> : (
+        <Grille titre="Raccourcis" tuiles={[
+          { titre: 'Mes députés', detail: `${deputes.length} suivi${deputes.length > 1 ? 's' : ''}`, lien: '/mesdeputes' },
+          suivis, { titre: 'Agenda', detail: 'Séance et commissions', lien: '/agenda' }, { titre: 'Rechercher', detail: 'Textes, votes, députés', lien: '/recherche' },
+        ]} plus={{ libelle: 'Tout mon tableau de bord', lien: '/espace' }} />
+      )}
+    </View>
+  );
+}
+
+function TuilesDepute({ d, suivis }: { d: Depute; suivis: Tuile }) {
+  const { data } = useData();
+  const n = maintenantParis();
+  const { lignes } = useAmendements(d.id);
+  const aExaminer = lignes.filter((l) => l.role === 'A' && !enSommeil(l) && l.etat === 'aExaminer').length;
+  const com = data.organes[d.commission];
+  const reunion = data.agenda.find((e) => e.organe === d.commission && e.etat !== 'annulee' && (e.date > n.date || (e.date === n.date && minutes(e.heure) >= n.minutes)));
+  return (
+    <Grille titre={data.deputes.length && d ? `Raccourcis · ${d.nom}` : 'Raccourcis'} tuiles={[
+      { titre: 'Ma fiche', detail: data.groupes.find((g) => g.id === d.groupe)?.abrege ?? 'Votes et activité', lien: `/depute/${d.id}` },
+      { titre: 'Mes amendements', detail: aExaminer ? `${aExaminer} à examiner` : 'Aucun examen programmé', lien: `/depute/${d.id}/activite?vue=amendements&role=A&groupe=avenir`, alerte: aExaminer > 0 },
+      { titre: com?.court ?? 'Ma commission', detail: reunion ? `Prochaine réunion ${jourEnClair(reunion.date, n.date)}` : 'Aucune réunion annoncée', lien: d.commission ? `/organe/${d.commission}` : '/agenda' },
+      suivis,
+    ]} plus={{ libelle: 'Tout mon tableau de bord', lien: '/espace' }} />
+  );
+}
+
+interface Tuile { titre: string; detail: string; lien: string; alerte?: boolean }
+function Grille({ titre, tuiles, plus }: { titre: string; tuiles: Tuile[]; plus?: { libelle: string; lien: string } }) {
+  const c = useTheme();
+  return (
+    <Section gap={10}>
+      <H2 right={plus ? <Chip onPress={() => go(plus.lien)}>{plus.libelle}</Chip> : undefined}>{titre}</H2>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {tuiles.map((t) => (
+          <Pressable key={t.titre} accessibilityRole="link" accessibilityLabel={`${t.titre}, ${t.detail}`} onPress={() => go(t.lien)} style={({ pressed }) => ({ flexBasis: '47%', flexGrow: 1, opacity: pressed ? 0.75 : 1 })}>
+            <Card style={{ padding: 14, gap: 4, minHeight: 78 }}>
+              <Text style={{ fontFamily: F.ui8, fontSize: 15, color: c.ink }} numberOfLines={1}>{t.titre}</Text>
+              <Text style={{ fontFamily: F.ui6, fontSize: 13, lineHeight: 17, color: t.alerte ? c.acc : c.mut }} numberOfLines={2}>{t.detail}</Text>
+            </Card>
+          </Pressable>
+        ))}
+      </View>
+    </Section>
   );
 }

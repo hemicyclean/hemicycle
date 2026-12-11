@@ -44,6 +44,26 @@ const ETATS: Record<string, [string, string]> = {
 const NOTION_PHASE: Record<string, string> = { 'Discussion générale': 'discussion-generale', 'Discussion des articles': 'discussion-articles', 'Explications de vote': 'explications-vote', 'Vote solennel': 'vote-solennel', 'Questions au Gouvernement': 'qag', 'Motion de rejet préalable': 'motion-rejet' };
 
 /** Carte de la séance publique : statut confirmé par les sources officielles, débat en cours, vidéo. */
+/** Statut de la séance en une ligne discrète (accueil) ; le détail est sur la page Séance. */
+export function LigneSeance() {
+  const c = useTheme();
+  const st = useStatutSeance();
+  const [etiquette, couleur] = ETATS[st.etat];
+  const enCours = st.etat === 'en-cours' || st.etat === 'suspendue';
+  const precision = enCours && st.enDiscussion?.texte ? titreCourt(st.enDiscussion.texte).titre
+    : st.prochaine?.quand ? `Prochaine séance : ${st.prochaine.quand.charAt(0).toLowerCase() + st.prochaine.quand.slice(1)}`
+    : st.detail ?? '';
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${etiquette}. ${precision}`} onPress={() => go('/direct')}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: c.soft, opacity: pressed ? 0.75 : 1 })}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: enCours ? '#C0392B' : couleur }} />
+      <Text style={{ fontFamily: F.ui8, fontSize: 13, color: c.ink }}>{etiquette}</Text>
+      {precision ? <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.ui6, fontSize: 13, color: c.mut }}>{precision}</Text> : <View style={{ flex: 1 }} />}
+      <Text style={{ fontFamily: F.ui8, fontSize: 15, color: c.acc }}>›</Text>
+    </Pressable>
+  );
+}
+
 export function CarteSeance() {
   const { data } = useData();
   const direct = useDirect();

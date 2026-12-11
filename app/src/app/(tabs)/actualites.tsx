@@ -25,7 +25,7 @@ const jourLong = (iso: string) => versDate(iso).toLocaleDateString('fr-FR', { we
 export default function Actualites() {
   const { data, profil } = useData();
   const auj = maintenantParis().date;
-  const { une, enCours, infos } = useDossiersActu();
+  const { une, enCours, infos, tous } = useDossiersActu();
   const { evenements } = useActualites();
   const [tout, setTout] = useState(false);
   // Pour un député ou un collaborateur : ce qui touche ses textes suivis, à part de l'actualité générale.
@@ -44,7 +44,7 @@ export default function Actualites() {
 
       <Section gap={12}>
         <H2>À la une</H2>
-        {une.length ? une.map((d, k) => <CarteUne key={d.id} d={d} auj={auj} premiere={k === 0} />) : <Card style={{ padding: 16 }}><T2>Pas d’événement majeur en ce moment.</T2></Card>}
+        {une.length ? une.map((d, k) => <CarteUne key={d.id} d={d} auj={auj} premiere={k === 0} enfants={tous.filter((x) => d.enfants?.includes(x.id))} />) : <Card style={{ padding: 16 }}><T2>Pas d’événement majeur en ce moment.</T2></Card>}
       </Section>
 
       {pourVous.length ? (

@@ -5,7 +5,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { go } from '@/components/items';
 import { Card, Kicker, T2, T3 } from '@/components/ui';
-import { jourEnClair, type Dossier, type EtatDossier, type Etape, type Info } from '@/data/dossiersActu';
+import { jourEnClair, STATUTS_MOTION, type Dossier, type EtatDossier, type Etape, type Info, type StatutMotion } from '@/data/dossiersActu';
 import { F, useTheme } from '@/theme';
 
 export const ETATS: Record<EtatDossier, { libelle: string; couleur: string }> = {
@@ -27,7 +27,7 @@ export function PastilleEtat({ etat }: { etat: EtatDossier }) {
 const quand = (e: Etape | undefined, auj: string) => (e ? `${jourEnClair(e.date, auj).replace(/^./, (x) => x.toUpperCase())}${e.heure ? `, ${e.heure.replace('h00', ' h')}` : ''}` : '');
 
 /** Actualité majeure : surtitre, statut, titre court, résumé, prochaine échéance. */
-export function CarteUne({ d, auj, premiere }: { d: Dossier; auj: string; premiere?: boolean }) {
+export function CarteUne({ d, auj, premiere, enfants = [] }: { d: Dossier; auj: string; premiere?: boolean; enfants?: Dossier[] }) {
   const c = useTheme();
   const coul = ETATS[d.etat].couleur;
   return (
@@ -39,6 +39,7 @@ export function CarteUne({ d, auj, premiere }: { d: Dossier; auj: string; premie
         </View>
         <Text style={{ fontFamily: F.serifX, fontSize: premiere ? 24 : 20, lineHeight: premiere ? 29 : 25, color: c.ink }}>{d.titre}</Text>
         <T2 numberOfLines={premiere ? 4 : 3}>{d.resume}</T2>
+        {enfants.length ? <View style={{ gap: 6 }}>{enfants.map((e) => <LigneSousDossier key={e.id} d={e} />)}</View> : null}
         {d.prochaine ? (
           <View style={{ gap: 2, padding: 10, borderRadius: 12, backgroundColor: c.soft }}>
             <Text style={{ fontFamily: F.ui8, fontSize: 11, letterSpacing: 0.8, color: c.mut }}>PROCHAINE ÉTAPE</Text>
@@ -46,6 +47,33 @@ export function CarteUne({ d, auj, premiere }: { d: Dossier; auj: string; premie
           </View>
         ) : null}
       </Card>
+    </Pressable>
+  );
+}
+
+export function PastilleMotion({ statut }: { statut: StatutMotion }) {
+  const m = STATUTS_MOTION[statut];
+  return (
+    <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: m.couleur + '1F', alignSelf: 'flex-start' }}>
+      <Text style={{ fontFamily: F.ui8, fontSize: 11, color: m.couleur }}>{m.libelle}</Text>
+    </View>
+  );
+}
+
+/** Sous-dossier d'une actualité d'ensemble : un texte, son dernier recours au 49.3, le statut de ses motions. */
+export function LigneSousDossier({ d }: { d: Dossier }) {
+  const c = useTheme();
+  const r = d.recours[d.recours.length - 1];
+  const nb = r?.discussion?.nombre ?? r?.motions.length ?? 0;
+  const partie = r?.objet ? `, ${r.objet.replace(/^(la|le|les|l’) /, '')}` : '';
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={d.nom} onPress={() => go(d.lien)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: c.soft, opacity: pressed ? 0.75 : 1 })}>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text style={{ fontFamily: F.ui8, fontSize: 14, lineHeight: 18, color: c.ink }}>{d.nom}</Text>
+        <Text style={{ fontFamily: F.ui6, fontSize: 13, color: c.mut }}>{`${nb} motion${nb > 1 ? 's' : ''} · ${r?.rang === 1 ? '1er' : `${r?.rang}e`} recours au 49.3${partie}`}</Text>
+        {r?.motions[0] ? <PastilleMotion statut={r.motions[0].statut} /> : null}
+      </View>
+      <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>
     </Pressable>
   );
 }

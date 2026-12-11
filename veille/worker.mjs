@@ -60,8 +60,8 @@ export function detecter({ derouleur, scrutins }, aujourdhui) {
       const quand = jourEnClair(a.date, aujourdhui);
       out.push({ id: `annonce-${a.cle}`, gravite: a.article === '49-3' ? 'majeure' : 'importante', date: a.date, lien: `/journee/${a.date}`, annonce: a,
         source: 'Dérouleur officiel : annonce de la prochaine séance',
-        titre: `${nomTexteVise(a) ?? (a.article === '49-3' ? '49.3' : 'Censure')} : ${nb.toLowerCase()} ${quand}`,
-        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Discussion puis vote${a.heure ? ` à la séance de ${a.heure}` : ''}. Il faut 289 voix pour renverser le Gouvernement.` });
+        titre: `${nomTexteVise(a) ?? (a.article === '49-3' ? '49.3' : 'Censure')} : ${nb.toLowerCase()} annoncée${a.nombre > 1 ? 's' : ''} pour ${quand}`,
+        texte: `${a.article === '49-3' ? `Le Gouvernement a engagé sa responsabilité (49.3)${a.objet ? ` sur ${a.objet.replace(/ du (projet de loi[^,]*?) pour \d{4}$/, ' du texte')}` : ''}. ` : ''}Examen annoncé${a.heure ? ` à la séance de ${a.heure}` : ''}, à confirmer par l’ordre du jour officiel. Il faut 289 voix pour renverser le Gouvernement.` });
     }
   }
   // Résultats des motions de censure (page officielle des scrutins).

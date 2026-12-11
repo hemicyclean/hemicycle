@@ -6,17 +6,18 @@ import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Frise, PastilleEtat } from '@/components/Actu';
+import { Frise, LigneSousDossier, PastilleEtat, PastilleMotion } from '@/components/Actu';
 import { Empty, go } from '@/components/items';
 import { Card, H2, Icon, Kicker, Screen, Section, T2, T3, Title } from '@/components/ui';
 import { maintenantParis } from '@/data/direct';
-import { jourEnClair } from '@/data/dossiersActu';
+import { jourEnClair, STATUTS_MOTION } from '@/data/dossiersActu';
 import { NOTIONS } from '@/data/glossaire';
 import { useDossiersActu } from '@/data/useDossiersActu';
 import { F, useTheme } from '@/theme';
 
 const RANG = (n: number) => (n === 1 ? '1er' : `${n}e`);
 const ISSUE: Record<string, string> = {
+  'depot-annonce': 'Motions annoncées, dépôt officiel pas encore publié',
   'delai-depot': 'Délai de dépôt des motions (24 h)', 'motions-deposees': 'Motion déposée, vote à fixer', 'motions-a-voter': 'Motions à voter',
   'votes-en-cours': 'Votes en cours', 'resultat-attendu': 'Résultat pas encore publié', rejetees: 'Motions rejetées', adoptee: 'Motion adoptée', 'sans-motion': 'Pas de motion',
 };
@@ -47,6 +48,13 @@ export default function DossierActu() {
           <Text style={{ fontFamily: F.serifX, fontSize: 20, lineHeight: 25, color: '#FFFFFF' }}>{`${jourEnClair(d.prochaine.date, auj).replace(/^./, (x) => x.toUpperCase())}${d.prochaine.heure ? `, ${d.prochaine.heure.replace('h00', ' h')}` : ''}`}</Text>
           <Text style={{ fontFamily: F.ui6, fontSize: 15, color: '#F4F2EC' }}>{d.prochaine.libelle}</Text>
         </Card>
+      ) : null}
+
+      {d.enfants?.length ? (
+        <Section gap={8}>
+          <H2>Le détail, texte par texte</H2>
+          {tous.filter((x) => d.enfants!.includes(x.id)).map((e) => <LigneSousDossier key={e.id} d={e} />)}
+        </Section>
       ) : null}
 
       {d.questions.length > 1 ? (
@@ -82,17 +90,18 @@ export default function DossierActu() {
               <Kicker>{`${RANG(r.rang)} recours${r.lecture ? ` · ${r.lecture}` : ''}`}</Kicker>
               <Text style={{ fontFamily: F.ui8, fontSize: 16, color: c.ink }}>{`${r.objet ? r.objet.replace(/^./, (x) => x.toUpperCase()) : 'Objet précis non publié dans l’ordre du jour'}`}</Text>
               <T3>{`${r.engagement ? `Engagé ${jourEnClair(r.engagement.date, auj, true)}${r.engagement.source === 'annonce' ? ' (annoncé en séance)' : ''}` : 'Date d’engagement pas encore publiée'} · ${ISSUE[r.issue]}`}</T3>
-              {r.motions.map((m, k) => (
-                <Pressable key={k} disabled={!m.scrutin} accessibilityRole="link" onPress={() => m.scrutin && go(`/scrutin/${m.scrutin.numero}`)}
+              {r.motions.map((m) => (
+                <Pressable key={m.id} accessibilityRole="link" onPress={() => go(`/motion/${encodeURIComponent(m.id)}`)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: c.soft }}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.ink }}>{`Motion de ${m.auteurs ?? 'auteurs non publiés'}`}</Text>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={{ fontFamily: F.ui7, fontSize: 14, color: c.ink }}>{m.auteurs ? `Motion de ${m.auteurs}` : `Motion n° ${m.rang} · auteurs pas encore publiés`}</Text>
                     {m.groupes?.length || m.signataires ? <T3>{[m.groupes?.join(', '), m.signataires ? `${m.signataires} signataires` : ''].filter(Boolean).join(' · ')}</T3> : null}
+                    <PastilleMotion statut={m.statut} />
                   </View>
-                  {m.scrutin ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: m.scrutin.adoptee ? '#1E8449' : '#C0392B' }}>{`${m.scrutin.pour} / 289`}</Text> : <T3>vote à venir</T3>}
+                  {m.scrutin ? <Text style={{ fontFamily: F.ui8, fontSize: 14, color: m.scrutin.adoptee ? '#1E8449' : '#C0392B' }}>{`${m.scrutin.pour} / 289`}</Text> : <Text style={{ fontFamily: F.ui8, fontSize: 18, color: c.acc }}>›</Text>}
                 </Pressable>
               ))}
-              {!r.motions.length && r.discussion ? <T3>{`${r.discussion.nombre} motion${r.discussion.nombre > 1 ? 's' : ''} annoncée${r.discussion.nombre > 1 ? 's' : ''} ; les auteurs seront connus à la publication de l’ordre du jour.`}</T3> : null}
+              {r.motions[0] && !r.motions[0].scrutin ? <T3>{STATUTS_MOTION[r.motions[0].statut].explication}</T3> : null}
             </Card>
           ))}
         </Section>
