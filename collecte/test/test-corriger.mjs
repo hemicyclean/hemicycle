@@ -46,7 +46,7 @@ assert.equal(corrigerAmendement(am({ uid: 'S1', etat: 'adopte' }), ctx), null, '
 // Événement
 const ev = evenement(c, [{ points: ['Proposition de loi…'] }]);
 assert.equal(ev.type, 'niche'); assert.equal(ev.titre, 'Niche parlementaire · Les Démocrates');
-const cens = evenement({ date: '2026-12-11', textes: [{ id: 'P', titre: 'Projet de loi de financement de la sécurité sociale pour 2027' }] }, [{ objet: 'Deux motions de censure (art. 49, al. 3 de la Constitution ; nlle lect. PLFSS pour 2027)' }]);
+const cens = evenement({ date: '2026-12-11', textes: [{ id: 'P', titre: 'Projet de loi de financement de la sécurité sociale pour 2027' }] }, [{ objet: 'x', points: ['Discussion de deux motions de censure (art. 49, al. 3 de la Constitution ; nlle lect. PLFSS pour 2027)', 'Vote sur la motion de censure déposée par Mme A et 115 députés', 'Vote sur la motion de censure déposée par M. B et 59 députés'] }]);
 assert.equal(cens.titre, 'Deux motions de censure');
 assert.equal(cens.phrase, 'Après le recours au 49.3 sur le budget de la Sécurité sociale, les députés examinent deux motions de censure.');
 console.log('Tests de la vérification des statuts : OK');

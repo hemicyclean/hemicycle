@@ -111,7 +111,7 @@ const NOMBRES = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq'];
 export function evenement(j, agendaDuJour) {
   const points = agendaDuJour.flatMap((e) => e.points?.length ? e.points : [e.objet]);
   const motions = points.filter((p) => /motions? de censure/i.test(p));
-  const nbMotions = motions.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0);
+  const disc = motions.filter((p) => !/^vote/i.test(p)); const nbMotions = disc.length ? disc.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0) : motions.length;
   const compteT = {}; for (const t of j.textes) { const s = t.resultat?.statut ?? 'enAttente'; compteT[s] = (compteT[s] ?? 0) + 1; }
   const budget = j.textes.find((t) => /loi de finances|financement de la s[ée]curit[ée] sociale/i.test(t.titre));
   let type = 'seance'; let titre = 'Séance publique'; let phrase = '';

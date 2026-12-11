@@ -5,6 +5,7 @@ import { expliquerTexte, libelleCompte, SORTS_ELIASSE, STATUTS_TEXTE, useAmendem
 import type { DetailScrutin } from '@/data/scrutins';
 import { useData, useFichier } from '@/data/store';
 import { F, lisible, useTheme } from '@/theme';
+import { titreCourt } from '@/data/titres';
 import { go } from './items';
 import { Card, Kicker, T1, T2, T3 } from './ui';
 
@@ -110,7 +111,8 @@ export function CarteTexteJour({ t, date, couleur }: { t: TexteDuJour; date: str
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Text style={{ fontFamily: F.serifX, fontSize: 24, color: lisible(couleur ?? c.acc, c, c.card), width: 24 }}>{t.ordre}</Text>
         <View style={{ flex: 1, gap: 6 }}>
-          <T1 style={{ fontSize: 16 }}>{t.titre}</T1>
+          <T1 style={{ fontSize: 16 }}>{titreCourt(t.titre).titre}</T1>
+          {titreCourt(t.titre).titre !== t.titre ? <T3 numberOfLines={2}>{t.titre}</T3> : null}
           <T3>{[t.projet ? 'Projet de loi' : 'Proposition de loi', t.lecture, t.origineSenat ? 'déjà adopté par le Sénat' : ''].filter(Boolean).join(' · ')}</T3>
         </View>
       </View>
@@ -148,7 +150,7 @@ export function BilanJournee({ textes }: { textes: TexteDuJour[] }) {
   if (!total) return null;
   const ordre: StatutTexte[] = ['adopte', 'rejete', 'retire', 'interrompu', 'nonConfirme', 'enCours', 'reporte', 'nonExamine', 'aVenir'];
   const parts = ordre.map((k) => [k, textes.filter((t) => t.statut === k).length] as const).filter(([, n]) => n);
-  const examines = textes.filter((t) => ['adopte', 'rejete', 'retire', 'interrompu', 'nonConfirme', 'enCours'].includes(t.statut)).length;
+  const examines = textes.filter((t) => ['adopte', 'rejete', 'retire', 'interrompu', 'enCours'].includes(t.statut)).length;
   const sorts: Record<string, number> = {};
   let amTotal = 0;
   for (const t of textes) { amTotal += t.amendements?.total ?? 0; for (const [k, v] of Object.entries(t.amendements?.sorts ?? {})) sorts[k] = (sorts[k] ?? 0) + v; }
@@ -157,7 +159,7 @@ export function BilanJournee({ textes }: { textes: TexteDuJour[] }) {
     <Card style={{ padding: 16, gap: 14 }}>
       <Kicker>Bilan de la journée</Kicker>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Chiffre n={`${examines}/${total}`} l="textes examinés" />
+        <Chiffre n={`${examines}/${total}`} l="textes examinés (confirmé)" />
         <Chiffre n={String(textes.filter((t) => t.statut === 'adopte').length)} l="adoptés" couleur={STATUTS_TEXTE.adopte.couleur} />
         {amTotal ? <Chiffre n={`${amExamines}/${amTotal}`} l="amendements examinés" /> : null}
       </View>

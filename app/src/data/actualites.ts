@@ -18,7 +18,7 @@ export function evenementDe(j: Journee, agenda: Reunion[]): Evenement {
   const jour = agenda.filter((e) => e.organe === 'seance' && e.date === j.date && e.etat !== 'annulee');
   const points = jour.flatMap((e) => (e.points?.length ? e.points : [e.objet]));
   const motions = points.filter((p) => /motions? de censure/i.test(p));
-  const nb = motions.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0);
+  const disc = motions.filter((p) => !/^vote/i.test(p)); const nb = disc.length ? disc.reduce((n, p) => n + (/deux motions/i.test(p) ? 2 : /trois motions/i.test(p) ? 3 : 1), 0) : motions.length;
   const compte: Record<string, number> = {};
   for (const t of j.textes) { const s = t.resultat?.statut ?? 'enAttente'; compte[s] = (compte[s] ?? 0) + 1; }
   const budget = j.textes.find((t) => /loi de finances|financement de la s[ée]curit[ée] sociale/i.test(t.titre));
