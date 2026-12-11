@@ -165,7 +165,7 @@ export default function FicheTexte() {
         ) : null}
         {q.certitude !== 'acquis' ? (
           aVerti ? <T3 color={c.acc}>{'✓ Texte suivi : la date apparaîtra dans Mes suivis dès qu’elle sera publiée. (Les notifications sur le téléphone arrivent dans une prochaine étape.)'}</T3>
-            : <Button small icon="mark" onPress={() => { if (!suivi) basculer('textes', t.id); reglerNotif(`textes:${t.id}`, { veille: true, direct: true, votes: true }); }}>M’avertir dès que la date est connue</Button>
+            : <Button small icon="mark" onPress={() => { if (!suivi) basculer('textes', t.id); reglerNotif(`textes:${t.id}`, { veille: true, direct: true, votes: true }); }}>{q.certitude === 'inconnu' ? 'M’avertir dès que la date est connue' : 'M’avertir avant le vote'}</Button>
         ) : null}
       </Section>
 

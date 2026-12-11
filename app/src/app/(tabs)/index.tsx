@@ -37,11 +37,14 @@ export default function Accueil() {
   const agendaCommissions = data.agenda.filter((e) => mesCommissions.includes(e.organe) && e.date >= n.date && e.etat !== 'annulee').slice(0, 3);
 
   // « À la une » : les événements de la semaine, du plus important au plus récent, un seul par texte.
+  // Les motions de censure votées le même jour forment une seule carte.
   const limite = ajouterJours(n.date, -7);
   const tries = data.fil.filter((f) => f.date >= limite && importance(f) >= 40)
     .sort((a, b) => importance(b) - importance(a) || (a.date < b.date ? 1 : -1));
-  const vusTextes = new Set<string>();
-  const une = tries.filter((f) => { if (!f.texte) return true; if (vusTextes.has(f.texte)) return false; vusTextes.add(f.texte); return true; }).slice(0, 3);
+  const cleUne = (f: Flash) => f.texte || (f.type === 'vote' && /motions? de censure/i.test(f.titre) ? `censure-${f.date}` : f.id);
+  const groupesUne = new Map<string, Flash[]>();
+  for (const f of tries) { const k = cleUne(f); groupesUne.set(k, [...(groupesUne.get(k) ?? []), f]); }
+  const une = [...groupesUne.values()].slice(0, 5);
   // Journée réservée (« niche ») du jour, sinon la prochaine dans la semaine.
   const niche = data.agenda.find((e) => e.organe === 'seance' && e.reserveA && e.etat !== 'annulee' && e.date >= n.date && e.date <= ajouterJours(n.date, 7));
   const jn = useJournee(niche?.date ?? '');
@@ -91,9 +94,15 @@ export default function Accueil() {
             </Pressable>
           );
         })() : null}
-        {une.length ? une.map((f) => {
+        {une.length ? une.map((groupe) => {
+          const f = groupe[0];
           const notion = notionsDans(f.titre, 1)[0];
           const t = f.texte ? data.textes.find((x) => x.id === f.texte) : undefined;
+          // Plusieurs motions de censure le même jour : une carte, avec le nombre de voix de chacune.
+          const censures = !f.texte && groupe.length > 1 ? groupe : null;
+          const voix = censures?.map((x) => x.titre.match(/\((\d+) pour/)?.[1]).filter(Boolean) ?? [];
+          const issue = censures?.every((x) => /rejet/i.test(x.titre)) ? 'rejetées' : censures?.every((x) => /adopt/i.test(x.titre)) ? 'adoptées' : 'votées';
+          const titreCarte = censures ? `${['', 'Une', 'Deux', 'Trois', 'Quatre'][censures.length] ?? censures.length} motions de censure ${issue}` : t ? t.titre : f.titre;
           return (
             <Pressable key={f.id} accessibilityRole="button" onPress={() => go(`/evenement/${f.id}`)}>
               <Card style={{ padding: 16, gap: 8, borderLeftWidth: importance(f) >= 65 ? 5 : 1, borderLeftColor: importance(f) >= 65 ? c.live : c.line }}>
@@ -101,8 +110,8 @@ export default function Accueil() {
                   {importance(f) >= 95 ? <Pill tone="live">{/^49\.3/.test(f.titre) ? '49.3' : 'Censure'}</Pill> : null}
                   <Kicker>{formatJour(f.date, n.date)}</Kicker>
                 </View>
-                <Text style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: c.ink }}>{t ? t.titre : f.titre}</Text>
-                {t ? <T2>{f.titre.replace(/ : .*$/, '')}</T2> : null}
+                <Text style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: c.ink }}>{titreCarte}</Text>
+                {censures && voix.length ? <T2>{`${voix.join(' et ')} voix pour`}</T2> : t ? <T2>{f.titre.replace(/ : .*$/, '')}</T2> : null}
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Text style={{ fontFamily: F.ui8, fontSize: 14, color: c.acc }}>Comprendre →</Text>
                   {notion ? <BoutonEnClair cle={notion.cle} libelle={notion.titre.replace(/^(La |Le |L’|Les )/, '')} /> : null}

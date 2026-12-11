@@ -72,6 +72,7 @@ export const SUJETS: { cle: string; libelle: string; mots: RegExp; motif: RegExp
   { cle: 'environnement', libelle: 'l’environnement', mots: /^(environ|climat|ecolog|biodivers|pollution|dechet|eau)/, motif: /environnement|climat|biodiversit|pollution|d[ée]chets|\beau\b|[ée]cologi|plastique|for[êe]t/i },
   { cle: 'energie', libelle: 'l’énergie', mots: /^(energie|electric|nucleaire|eolien|solaire|gaz|petrole|renouvelable)/, motif: /[ée]nergi|[ée]lectricit|nucl[ée]aire|[ée]olien|solaire|renouvelable|hydrog[èe]ne|gaz\b/i },
   { cle: 'budget', libelle: 'le budget', mots: /^(budget|budgetaire|finances|plf|plfss|impot|fiscal|taxe|dette|deficit)/, motif: /loi de finances|financement de la s[ée]curit[ée] sociale|budg[ée]t|finances publiques|fiscal|imp[ôo]ts?|taxes?\b|dette|d[ée]ficit|comptes de l.[ÉE]tat|programmation des finances/i },
+  { cle: 'epargne-salariale', libelle: 'l’épargne salariale', mots: /^(interessement|epargne-salariale|pee|perco|actionnariat)$/, motif: /[ée]pargne salariale|int[ée]ressement|participation des salari|partage de la valeur|actionnariat salari/i },
   { cle: 'travail', libelle: 'le travail et l’emploi', mots: /^(travail|emploi|chomage|salarie|entreprise|apprenti)/, motif: /travail|emploi|ch[ôo]mage|salari[ée]s?|apprentissage|formation professionnelle|dialogue social/i },
   { cle: 'defense', libelle: 'la défense', mots: /^(defense|armee|militaire|soldat|guerre)/, motif: /d[ée]fense|arm[ée]es?\b|militaire|programmation militaire|anciens combattants/i },
   { cle: 'numerique', libelle: 'le numérique', mots: /^(numerique|internet|reseaux sociaux|ia|intelligence artificielle|donnees|cyber|ecran)/, motif: /num[ée]rique|internet|r[ée]seaux sociaux|intelligence artificielle|donn[ée]es personnelles|cyber|[ée]crans|plateformes en ligne/i },
@@ -100,6 +101,7 @@ export const COMMISSIONS: { alias: string[]; motif: RegExp }[] = [
 const SIGLES: [RegExp, string][] = [
   [/\bplfss\b/g, 'financement de la securite sociale'], [/\bplf\b/g, 'loi de finances'], [/\bplfr\b/g, 'loi de finances rectificative'],
   [/\bcmp\b/g, 'commission mixte paritaire'], [/\bqag\b/g, 'questions au gouvernement'], [/\bqe\b/g, 'questions ecrites'], [/\bqosd\b/g, 'questions orales sans debat'],
+  [/\b(tickets?|cheques?)[ -]?(resto|restos|restau|restaurants?|dejeuner)\b/g, 'titre restaurant'], [/\btitres?[ -]restaurants?\b/g, 'titre restaurant'],
   [/\bppl\b/g, 'proposition de loi'], [/\bpjl\b/g, 'projet de loi'], [/\bppr\b/g, 'proposition de resolution'], [/\b49 ?[.,]? ?3\b/g, '49-3'], [/\bsecu\b/g, 'securite sociale'],
 ];
 

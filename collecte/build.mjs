@@ -184,15 +184,19 @@ for (const d of stock.dossierParlementaire) {
   const comFond = liste.filter((a) => /-COM-FOND$/.test(a.code) || /-COM-FOND-SAISIE$/.test(a.code));
   const commission = comFond.map((a) => a.organe).find((o) => o) ?? '';
   const rapport = liste.filter((a) => /-COM-FOND-(RAPPORT|REUNION)$/.test(a.code)).pop();
+  // Après une CMP, le statut dit son issue : accord, échec, ou vote du texte commun en cours.
+  const decCmp = derniers.filter((a) => a.code === 'CMP-DEC').pop();
+  const echecCmp = !!decCmp && /d[ée]saccord|[ée]chec/i.test(decCmp.statut ?? '');
+  const statut = etape !== 4 ? STATUTS[etape][0] : /^CMP-DEBATS/.test(dernier.code) ? 'Vote du texte de la CMP' : decCmp ? (echecCmp ? 'Échec de la CMP' : 'Accord en CMP') : STATUTS[4][0];
   dossiers.push({
     id: uid, titre: majuscule(d.titreDossier?.titre ?? 'Texte sans titre'), type: typeDe(procedure), theme: 'Législation',
-    commission, etape, statut: STATUTS[etape][0], tone: STATUTS[etape][1], dates,
+    commission, etape, statut, tone: STATUTS[etape][1], dates,
     articles: 0, prochainVote: '', resume: '', objectifs: [], mesures: [], positions: {},
-    derniereEtape: { libelle: /^CMP/.test(dernier.code) ? 'Commission mixte paritaire : ' + (dernier.libelle || 'réunion').toLowerCase() : majuscule(dernier.libelle || STATUTS[etape][0]), date: dernier.date },
+    derniereEtape: { libelle: dernier.code === 'CMP-DEC' ? `Commission mixte paritaire : ${echecCmp ? 'pas d’accord' : 'accord'}` : /^CMP/.test(dernier.code) ? 'Commission mixte paritaire : ' + (dernier.libelle || 'réunion').toLowerCase() : majuscule(dernier.libelle || STATUTS[etape][0]), date: dernier.date },
     evenements: liste.filter((a) => a.date >= addDays(TODAY, -7) && a.date <= TODAY && /DGVT|MOTION|DEC$/.test(a.code)).map((a) => ({ code: a.code, libelle: a.libelle, date: a.date, statut: a.statut })),
     commissionResultat: { date: rapport ? court(rapport.date) : '', resultat: etape > 1 ? 'Examen terminé' : etape === 1 ? 'En cours' : 'Pas encore examiné', deposes: 0 },
     derniereActivite: dernier.date,
-    seanceProgrammee: liste.filter((x) => x.date > TODAY && etapeDe(x.code) === 2).map((x) => x.date).sort()[0] ?? '',
+    seanceProgrammee: liste.filter((x) => x.date > TODAY && (etapeDe(x.code) === 2 || /^CMP-DEBATS-AN/.test(x.code))).map((x) => x.date).sort()[0] ?? '',
     source: `https://www.assemblee-nationale.fr/dyn/17/dossiers/${uid}`,
     // Texte déposé (pour le décryptage) et chronologie complète des actes.
     texteInitial: liste.find((a) => /DEPOT$/.test(a.code) && a.texte)?.texte ?? '',
