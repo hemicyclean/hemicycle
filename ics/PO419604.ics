@@ -1,0 +1,234 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des affaires culturelles et de l'é
+ ducation
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461863@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T093000
+DTEND;TZID=Europe/Paris:20261202T113000
+SUMMARY:Culture et éducation : Examen de la proposition de loi\, adoptée
+  par le Sénat\, visant à conforter la filière cinématographique en Fr
+ ance (n° 131) (Mme Sophie…
+DESCRIPTION:Examen de la proposition de loi\, adoptée par le Sénat\, vis
+ ant à conforter la filière cinématographique en France (n° 131) (Mme 
+ Sophie…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19797986_6b0fd41a14f29.com
+ mission-des-affaires-culturelles--filiere-cinematographique-en-france--in
+ formation-sur-les-trav-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461864@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T163000
+DTEND;TZID=Europe/Paris:20261207T183000
+SUMMARY:Culture et éducation : Audition de M. Philippe Baptiste\, ministr
+ e de l’enseignement supérieur\, de la recherche et de l’espace\, sur
+  le projet de loi\, adopté par…
+DESCRIPTION:Audition de M. Philippe Baptiste\, ministre de l’enseignemen
+ t supérieur\, de la recherche et de l’espace\, sur le projet de loi\, 
+ adopté par…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19834431_6b16cf07da0b1.com
+ mission-des-affaires-culturelles--m-philippe-baptiste-ministre-de-l-ensei
+ gnement-superieur-de-7-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461865@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T164500
+DTEND;TZID=Europe/Paris:20261208T184500
+SUMMARY:Culture et éducation : Examen du projet de loi\, adopté par le S
+ énat\, après engagement de la procédure accélérée\, relatif à la r
+ égulation de l’enseignement…
+DESCRIPTION:Examen du projet de loi\, adopté par le Sénat\, après engag
+ ement de la procédure accélérée\, relatif à la régulation de l’en
+ seignement…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19839111_6b181f705530d.com
+ mission-des-affaires-culturelles--regulation-de-l-enseignement-superieur-
+ prive-8-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461866@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T210000
+DTEND;TZID=Europe/Paris:20261208T230000
+SUMMARY:Culture et éducation : Éventuellement\, suite de l’ordre du jo
+ ur de l’après-midi.
+DESCRIPTION:Éventuellement\, suite de l’ordre du jour de l’après-mid
+ i.\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841181_6b185ed4c4893.com
+ mission-des-affaires-culturelles--regulation-de-l-enseignement-superieur-
+ prive-suite-8-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461867@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:Culture et éducation : Suite de l’examen du projet de loi\, ado
+ pté par le Sénat\, après engagement de la procédure accélérée\, re
+ latif à la régulation de…
+DESCRIPTION:Suite de l’examen du projet de loi\, adopté par le Sénat\,
+  après engagement de la procédure accélérée\, relatif à la régulat
+ ion de…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841804_6b190f926687a.com
+ mission-des-affaires-culturelles--regulation-de-l-enseignement-superieur-
+ prive-suite-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461915@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Culture et éducation : Examen de la proposition de loi visant à 
+ créer une amende de responsabilisation scolaire (n° 3514) (Mme Béatric
+ e Piron\, rapporteure)
+DESCRIPTION:Examen de la proposition de loi visant à créer une amende de
+  responsabilisation scolaire (n° 3514) (Mme Béatrice Piron\, rapporteur
+ e)\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461916@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Culture et éducation : Table ronde sur le thème « les 40 ans du
+  baccalauréat professionnel : a-t-il atteint ses objectifs ? » réuniss
+ ant M. Lorenzo Bonoli\,…
+DESCRIPTION:Table ronde sur le thème « les 40 ans du baccalauréat profe
+ ssionnel : a-t-il atteint ses objectifs ? » réunissant M. Lorenzo Bonol
+ i\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461917@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T144500
+DTEND;TZID=Europe/Paris:20261216T164500
+SUMMARY:Culture et éducation : Audition de M. Martin Ajdari\, président 
+ de l’Autorité de régulation de la communication audiovisuelle et num
+ érique (Arcom)\, sur le rapport…
+DESCRIPTION:Audition de M. Martin Ajdari\, président de l’Autorité de 
+ régulation de la communication audiovisuelle et numérique (Arcom)\, sur
+  le rapport…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462032@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T093000
+DTEND;TZID=Europe/Paris:20270106T113000
+SUMMARY:Culture et éducation : Examen pour avis du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, portan
+ t diverses dispositions…
+DESCRIPTION:Examen pour avis du projet de loi\, adopté par le Sénat apr
+ ès engagement de la procédure accélérée\, portant diverses dispositi
+ ons…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

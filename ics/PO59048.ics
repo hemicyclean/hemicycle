@@ -1,0 +1,211 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des finances\, de l'économie gén
+ érale et du contrôle budgétaire
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461816@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T093500
+DTEND;TZID=Europe/Paris:20261202T113500
+SUMMARY:Finances : Examen\, en application de l’article 88 du Règlement
+ \, des amendements à la proposition de loi\, rejetée par le Sénat\, vi
+ sant à mieux…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements à la proposition de loi\, rejetée par le Sénat\, visant à
+  mieux…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461736@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T110000
+DTEND;TZID=Europe/Paris:20261202T130000
+SUMMARY:Finances : Audition\, sous forme de table ronde sur le nouveau nuc
+ léaire et conjointe avec la commission des affaires économiques\, de MM
+ . Joël Barre\,…
+DESCRIPTION:Audition\, sous forme de table ronde sur le nouveau nucléaire
+  et conjointe avec la commission des affaires économiques\, de MM. Joël
+  Barre\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19798045_6b0fd513810f4.com
+ mission-des-finances--financement-de-la-renovation-energetique-par-les-ec
+ onomies-d-energie-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461881@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:Finances : Examen\, en application de l’article 88 du Règlement
+ \, des amendements à la proposition de loi visant à faciliter le financ
+ ement de la…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements à la proposition de loi visant à faciliter le financement d
+ e la…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19844625_6b1963d1edf76.com
+ mission-des-finances--aides-publiques-aux-entreprises--adaptation-des-out
+ ils-d-evaluation-des-r-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461942@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T153500
+DTEND;TZID=Europe/Paris:20261209T173500
+SUMMARY:Finances : Présentation du rapport d’information relatif au co
+ ût\, à la légitimité et à l’efficacité des dispositifs d’aides 
+ publiques aux entreprises…
+DESCRIPTION:Présentation du rapport d’information relatif au coût\, à
+  la légitimité et à l’efficacité des dispositifs d’aides publique
+ s aux entreprises…\n\nSource : Assemblée nationale (agenda officiel). 
+ Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841840_6b19104d0e0cf.com
+ mission-des-finances--dispositions-d-adaptation-au-droit-de-l-ue-en-matie
+ re-economique-financie-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462011@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T160500
+DTEND;TZID=Europe/Paris:20261210T180500
+SUMMARY:Finances : Discussion sur la nouvelle lecture du projet de loi de 
+ finances pour 2027 (n°3609) (M. Philippe Juvin\, rapporteur général).
+DESCRIPTION:Discussion sur la nouvelle lecture du projet de loi de finance
+ s pour 2027 (n°3609) (M. Philippe Juvin\, rapporteur général).\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19861112_6b1abbe33f9b7.com
+ mission-des-finances--discussion-sur-la-nouvelle-lecture-du-projet-de-loi
+ -de-finances-pour-2027-10-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462012@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261211T140000
+DTEND;TZID=Europe/Paris:20261211T160000
+SUMMARY:Finances : Examen\, en nouvelle lecture\, en application de l’ar
+ ticle 88 du Règlement\, des amendements au projet de loi de finances pou
+ r 2027 (n°3609)…
+DESCRIPTION:Examen\, en nouvelle lecture\, en application de l’article 8
+ 8 du Règlement\, des amendements au projet de loi de finances pour 2027 
+ (n°3609)…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462065@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T113000
+DTEND;TZID=Europe/Paris:20261216T133000
+SUMMARY:Finances : Examen de la proposition de résolution européenne vis
+ ant à renforcer la transparence fiscale publique des multinationales dan
+ s l’Union…
+DESCRIPTION:Examen de la proposition de résolution européenne visant à 
+ renforcer la transparence fiscale publique des multinationales dans l’U
+ nion…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462068@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T204500
+DTEND;TZID=Europe/Paris:20261216T224500
+SUMMARY:Finances : Éventuellement\, examen\, en lecture définitive\, du 
+ projet de loi de finances pour 2027\, sous réserve de sa transmission pa
+ r le Sénat (M.…
+DESCRIPTION:Éventuellement\, examen\, en lecture définitive\, du projet 
+ de loi de finances pour 2027\, sous réserve de sa transmission par le S
+ énat (M.…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

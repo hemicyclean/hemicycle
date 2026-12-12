@@ -1,0 +1,60 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31115@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T140000
+DTEND;TZID=Europe/Paris:20261209T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Discussion\, s
+ ur le rapport de la commission mixte paritaire\, du projet de loi relatif
+  à la protection des enfants\n- Discussion\, sur le rapport de la commis
+ sion mixe paritaire\, de la proposition de loi visant à mettre fin au de
+ voir conjugal\n- Discussion du projet de loi\, adopté par le Sénat\, au
+ torisant la ratification de l'accord de passation conjointe de marché en
+  vue de l'acquisition d'une…\n- Discussion du projet de loi\, adopté p
+ ar le Sénat\, autorisant la ratification de l'accord de protection des i
+ nvestissements entre l'Union européenne et ses…\n- Discussion du proje
+ t de loi\, adopté par le Sénat\, autorisant l’approbation de l’acco
+ rd multilatéral entre autorités compétentes concernant l’échange…
+ \n- Discussion du projet de loi\, adopté par le Sénat\, autorisant l’
+ approbation de l’avenant à la convention entre la France et l’Inde d
+ u 29 septembre 1992 en vue…\n- Suite de la discussion du projet de loi\
+ , adopté par le Sénat\, relatif à la lutte contre les ingérences étr
+ angères dans la vie démocratique\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

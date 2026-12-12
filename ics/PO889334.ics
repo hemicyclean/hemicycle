@@ -1,0 +1,216 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Autre réunion
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461889@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261201T170000
+DTEND;TZID=Europe/Paris:20261201T190000
+SUMMARY:ANNULÉ – Autre réunion : Audition du général de corps d’ar
+ mée Frédéric Barbry\, directeur du service national et de la jeunesse 
+ (DSNJ).
+DESCRIPTION:Audition du général de corps d’armée Frédéric Barbry\, 
+ directeur du service national et de la jeunesse (DSNJ).\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461890@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T110000
+DTEND;TZID=Europe/Paris:20261203T130000
+SUMMARY:Autre réunion : Audition du général de division Damien Wallaert
+ \, directeur du projet « Service national »\, état-major des armées.
+DESCRIPTION:Audition du général de division Damien Wallaert\, directeur 
+ du projet « Service national »\, état-major des armées.\n\nSource : A
+ ssemblée nationale (agenda officiel). Horaires susceptibles d’évoluer
+ .
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461953@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T120000
+DTEND;TZID=Europe/Paris:20261208T140000
+SUMMARY:Autre réunion : Audition du Médecin général des armées Jacque
+ s Margery\, directeur central du Service de santé des armées (DCSSA).
+DESCRIPTION:Audition du Médecin général des armées Jacques Margery\, d
+ irecteur central du Service de santé des armées (DCSSA).\n\nSource : As
+ semblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461954@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T170000
+DTEND;TZID=Europe/Paris:20261208T190000
+SUMMARY:Autre réunion : Audition du Général de brigade Patrice Bellon\,
+  délégué interarmées aux réserves (DIAR) et de chef de la division 
+ « cohésion nationale »\,…
+DESCRIPTION:Audition du Général de brigade Patrice Bellon\, délégué i
+ nterarmées aux réserves (DIAR) et de chef de la division « cohésion n
+ ationale »\,…\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461955@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T111500
+DTEND;TZID=Europe/Paris:20261209T131500
+SUMMARY:Autre réunion : Audition du Général de corps d’armée Frédé
+ ric Barbry\, directeur du service national et de la jeunesse (DSNJ) et du
+  Général de brigade…
+DESCRIPTION:Audition du Général de corps d’armée Frédéric Barbry\, 
+ directeur du service national et de la jeunesse (DSNJ) et du Général de
+  brigade…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462096@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T110000
+SUMMARY:Autre réunion : Audition du vice-amiral Cyril Palfray Aubin de Ja
+ urias\, adjoint au directeur des ressources humaines du ministère des Ar
+ mées et des…
+DESCRIPTION:Audition du vice-amiral Cyril Palfray Aubin de Jaurias\, adjoi
+ nt au directeur des ressources humaines du ministère des Armées et des
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462097@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T110000
+DTEND;TZID=Europe/Paris:20261217T130000
+SUMMARY:Autre réunion : Audition de Mme Clémence Olsina\, directrice des
+  affaires juridiques du ministère des Armées et des Anciens combattants
+ .
+DESCRIPTION:Audition de Mme Clémence Olsina\, directrice des affaires jur
+ idiques du ministère des Armées et des Anciens combattants.\n\nSource :
+  Assemblée nationale (agenda officiel). Horaires susceptibles d’évolu
+ er.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462098@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T143000
+DTEND;TZID=Europe/Paris:20261217T163000
+SUMMARY:Autre réunion : Audition de M. Xavier Brunetière\, directeur de 
+ la protection et de la sécurité de l'État au Secrétariat général de
+  la défense et de la…
+DESCRIPTION:Audition de M. Xavier Brunetière\, directeur de la protection
+  et de la sécurité de l'État au Secrétariat général de la défense 
+ et de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462099@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T160000
+DTEND;TZID=Europe/Paris:20261217T180000
+SUMMARY:Autre réunion : Audition de Mme Muriel Sobry\, directrice de la s
+ écurité et de l’intelligence économique d'Électricité de France (E
+ DF)\, de MM. Bertrand Le…
+DESCRIPTION:Audition de Mme Muriel Sobry\, directrice de la sécurité et 
+ de l’intelligence économique d'Électricité de France (EDF)\, de MM. 
+ Bertrand Le…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

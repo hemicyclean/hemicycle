@@ -1,0 +1,155 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission de la défense nationale et des for
+ ces armées
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461896@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T120000
+DTEND;TZID=Europe/Paris:20261201T140000
+SUMMARY:Défense : Examen\, en application de l’article 88 du Règlement
+ \, des amendements déposés sur la proposition de loi\, modifiée par le
+  Sénat\, visant à…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements déposés sur la proposition de loi\, modifiée par le Sénat
+ \, visant à…\n\nSource : Assemblée nationale (agenda officiel). Horai
+ res susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461607@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T090000
+DTEND;TZID=Europe/Paris:20261202T110000
+SUMMARY:Défense : Audition décentralisée sur les sites du Groupement d
+ ’intervention de la gendarmerie nationale (GIGN) et du Groupement blind
+ é de la…
+DESCRIPTION:Audition décentralisée sur les sites du Groupement d’inter
+ vention de la gendarmerie nationale (GIGN) et du Groupement blindé de la
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461683@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T090000
+DTEND;TZID=Europe/Paris:20261209T110000
+SUMMARY:Défense : Audition\, à huis clos\, de M. Emmanuel Puig\, délég
+ ué à la planification stratégique à la direction générale des relat
+ ions internationales…
+DESCRIPTION:Audition\, à huis clos\, de M. Emmanuel Puig\, délégué à 
+ la planification stratégique à la direction générale des relations in
+ ternationales…\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461685@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Défense : Audition\, ouverte à la presse\, de Mme Alice Rufo\, m
+ inistre déléguée auprès de la ministre des Armées et des Anciens com
+ battants (cycle «…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Alice Rufo\, ministre
+  déléguée auprès de la ministre des Armées et des Anciens combattant
+ s (cycle «…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462043@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:ANNULÉ – Défense : Audition\, ouverte à la presse\, de Mme Al
+ ice Rufo\, ministre déléguée auprès de la ministre des Armées et des
+  Anciens combattants (cycle «…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Alice Rufo\, ministre
+  déléguée auprès de la ministre des Armées et des Anciens combattant
+ s (cycle «…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461684@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Défense : Examen\, ouvert à la presse\, du rapport de la mission
+  d’information sur l’avenir de la cavalerie (MM. Michel Criaud et Rom
+ ain Tonussi\,…
+DESCRIPTION:Examen\, ouvert à la presse\, du rapport de la mission d’in
+ formation sur l’avenir de la cavalerie (MM. Michel Criaud et Romain Ton
+ ussi\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

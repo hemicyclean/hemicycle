@@ -1,0 +1,1832 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Séances publiques
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31099@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T160000
+DTEND;TZID=Europe/Paris:20261130T193000
+SUMMARY:Séance publique : Discussion de la proposition de loi visant à a
+ ssurer une meilleure équité en matière de pension alimentaire pour les
+  familles…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi visant 
+ à assurer une meilleure équité en matière de pension alimentaire pour
+  les familles monoparentales en cas de…\n- Discussion de la proposition
+  de loi visant à renforcer les interdictions de détenir un animal par l
+ a création d’un fichier national\n- Discussion de la proposition de lo
+ i visant à favoriser le travail en continu et en journée via la command
+ e publique afin d’améliorer les conditions relatives…\n- Discussion 
+ de la proposition de loi visant à moderniser les communications d’urge
+ nce\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19783317_6b0d8bf149581.1er
+ e-seance--equite-en-matiere-de-pension-alimentaire
+pour-les-familles-mono
+ parentales--renforcer--30-novembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31100@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T213000
+DTEND;TZID=Europe/Paris:20261130T230000
+SUMMARY:Séance publique : Suite de la discussion d'une proposition de loi
+  visant à assurer une meilleure équité en matière de pension alimenta
+ ire pour les familles…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion d'une proposition de
+  loi visant à assurer une meilleure équité en matière de pension alim
+ entaire pour les familles monoparentales en…\n- Suite de la discussion 
+ d'une proposition de loi visant à renforcer les interdictions de déteni
+ r un animal par la création d’un fichier national\n- Suite de la discu
+ ssion d'une proposition de loi visant à favoriser le travail en continu 
+ et en journée via la commande publique afin d’améliorer les…\n- Sui
+ te de la discussion d'une proposition de loi visant à moderniser les com
+ munications d’urgence\n\nSource : Assemblée nationale (agenda officiel
+ ). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19785508_6b0dd94a45820.2em
+ e-seance--renforcer-les-interdictions-de-detenir-un-animal
+par-la-creatio
+ n-d-un-fichier-national-30-novembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31104@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T150000
+DTEND;TZID=Europe/Paris:20261201T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Élection de d
+ eux juges suppléants à la Cour de justice de la République\n- Discussi
+ on\, en deuxième lecture\, de la proposition de loi visant à reconnaît
+ re les victimes de l’exposition aux essais nucléaires français et à 
+ améliorer leur…\n- Éventuellement\, discussion\, sur le rapport de la
+  commission mixte paritaire\, du projet de loi de financement de la sécu
+ rité sociale pour 2027\n- Discussion de la proposition de loi visant à 
+ interdire la vente de chiens et de chats dans les foires et salons\n- Dis
+ cussion de la proposition de loi portant création d’un ordre national 
+ des audioprothésistes\n- Discussion de la proposition de loi visant à a
+ utoriser le diagnostic préimplantatoire des aneuploïdies au bénéfice 
+ des couples\, et des femmes engagées dans…\n- Discussion de la proposi
+ tion de loi\, adoptée par le Sénat\, portant réforme de la loi du 9 f
+ évrier 1895 sur les fraudes en matière artistique\n\nSource : Assemblé
+ e nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19790098_6b0ecf60ab7a2.1er
+ e-seance--questions-au-gouvernement--election-de-deux-juges-suppleants-a-
+ la-cour-de-justice-de--1-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31105@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T213000
+DTEND;TZID=Europe/Paris:20261201T230000
+SUMMARY:Séance publique : Suite de la discussion\, en deuxième lecture\,
+  de la proposition de loi visant à reconnaître les victimes de l’expo
+ sition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi visant à autoriser
+  le diagnostic préimplantatoire des aneuploïdies au bénéfice des coup
+ les\, et des femmes…\n- Suite de la discussion de la proposition de loi
+ \, adoptée par le Sénat\, portant réforme de la loi du 9 février 1895
+  sur les fraudes en matière artistique\n- Suite de la discussion\, en de
+ uxième lecture\, de la proposition de loi visant à reconnaître une pol
+ itique nationale d’adaptation au changement climatique et à…\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19793661_6b0f2b494990b.2em
+ e-seance--interdire-la-vente-de-chiens-et-de-chats-dans-les-foires-et-sal
+ ons-suite-1-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31106@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T140000
+DTEND;TZID=Europe/Paris:20261202T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Prestation de 
+ serment de deux juges suppléants à la Cour de justice de la République
+ \n- Suite de la discussion\, en deuxième lecture\, de la proposition de 
+ loi visant à reconnaître les victimes de l’exposition aux essais nucl
+ éaires français et à…\n- Suite de la discussion de la proposition de
+  loi visant à interdire la vente de chiens et de chats dans les foires e
+ t salons\n- Suite de la discussion de la proposition de loi portant créa
+ tion d’un ordre national des audioprothésistes\n- Suite de la discussi
+ on de la proposition de loi visant à autoriser le diagnostic préimplant
+ atoire des aneuploïdies au bénéfice des couples\, et des femmes…\n- 
+ Suite de la discussion de la proposition de loi\, adoptée par le Sénat\
+ , portant réforme de la loi du 9 février 1895 sur les fraudes en matiè
+ re artistique\n- Suite de la discussion\, en deuxième lecture\, de la pr
+ oposition de loi visant à reconnaître une politique nationale d’adapt
+ ation au changement climatique et à…\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19802800_6b1012cf9199c.1er
+ e-seance--questions-au-gouvernement--prestation-de-serment-de-deux-juges-
+ suppleants-a-la-cour-d-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31107@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T213000
+DTEND;TZID=Europe/Paris:20261202T230000
+SUMMARY:Séance publique : Suite de la discussion\, en deuxième lecture\,
+  de la proposition de loi visant à reconnaître les victimes de l’expo
+ sition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi visant à autoriser
+  le diagnostic préimplantatoire des aneuploïdies au bénéfice des coup
+ les\, et des femmes…\n- Suite de la discussion de la proposition de loi
+ \, adoptée par le Sénat\, portant réforme de la loi du 9 février 1895
+  sur les fraudes en matière artistique\n- Suite de la discussion\, en de
+ uxième lecture\, de la proposition de loi visant à reconnaître une pol
+ itique nationale d’adaptation au changement climatique et à…\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19807163_6b107cbf1e062.2em
+ e-seance--autoriser-le-diagnostic-preimplantatoire-des-aneuploidies-suite
+ --reformer-la-loi-su-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31101@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T090000
+DTEND;TZID=Europe/Paris:20261203T123000
+SUMMARY:Séance publique : Discussion de la proposition de résolution\, d
+ éposée en application de l’article 34-1 de la Constitution\, visant 
+ à faire reconnaître…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de résolution
+ \, déposée en application de l’article 34-1 de la Constitution\, visa
+ nt à faire reconnaître l’origine professionnelle…\n- Discussion de 
+ la proposition de loi visant à la réparation des préjudices résultant
+  de la traite et de l’esclavage\n- Discussion\, en deuxième lecture\, 
+ de la proposition de loi visant à mieux indemniser les dégâts sur les 
+ biens immobiliers causés par le retrait-gonflement de…\n- Discussion d
+ e la proposition de loi visant à renforcer le droit de retrait en pério
+ de de canicule et à instaurer un congé climatique\n- Discussion de la p
+ roposition de loi visant à faire contribuer davantage les héritiers les
+  plus fortunés\n- Discussion de la proposition de loi visant à garantir
+  l’accès à un panier diversifié de denrées alimentaires favorables 
+ à la santé et vendues à prix coûtant\n- Discussion de la proposition 
+ de loi visant à protéger nos forêts en encadrant les coupes rases\n- D
+ iscussion de la proposition de loi visant à créer un parc social d’un
+  million d’automobiles électriques à loyer modéré\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19808340_6b111e01ad179.1er
+ e-seance--diverses-propositions-de-resolution-et-de-loi-dans-le-cadre-de-
+ la-journee-reservee-du--3-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31102@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T150000
+DTEND;TZID=Europe/Paris:20261203T183000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de ré
+ solution\, déposée en application de l’article 34-1 de la Constitutio
+ n\, visant à faire…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  résolution\, déposée en application de l’article 34-1 de la Constit
+ ution\, visant à faire reconnaître l’origine…\n- Suite de la discus
+ sion de la proposition de loi visant à renforcer le droit de retrait en 
+ période de canicule et à instaurer un congé climatique\n- Suite de la 
+ discussion de la proposition de loi visant à faire contribuer davantage 
+ les héritiers les plus fortunés\n- Suite de la discussion de la proposi
+ tion de loi visant à la réparation des préjudices résultant de la tra
+ ite et de l’esclavage\n- Suite de la discussion de la proposition de lo
+ i visant à garantir l’accès à un panier diversifié de denrées alim
+ entaires favorables à la santé et vendues à…\n- Suite de la discussi
+ on\, en deuxième lecture\, de la proposition de loi visant à mieux inde
+ mniser les dégâts sur les biens immobiliers causés par le…\n- Suite 
+ de la discussion de la proposition de loi visant à protéger nos forêts
+  en encadrant les coupes rases\n- Suite de la discussion de la propositio
+ n de loi visant à créer un parc social d’un million d’automobiles 
+ électriques à loyer modéré\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19812139_6b11726e16056.2em
+ e-seance--diverses-propositions-de-resolution-et-de-loi-dans-le-cadre-de-
+ la-journee-reservee-du--3-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31103@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T213000
+DTEND;TZID=Europe/Paris:20261203T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de ré
+ solution\, déposée en application de l’article 34-1 de la Constitutio
+ n\, visant à faire…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  résolution\, déposée en application de l’article 34-1 de la Constit
+ ution\, visant à faire reconnaître l’origine…\n- Suite de la discus
+ sion de la proposition de loi visant à garantir l’accès à un panier 
+ diversifié de denrées alimentaires favorables à la santé et vendues 
+ à…\n- Suite de la discussion de la proposition de loi visant à renfor
+ cer le droit de retrait en période de canicule et à instaurer un congé
+  climatique\n- Suite de la discussion de la proposition de loi visant à 
+ protéger nos forêts en encadrant les coupes rases\n- Suite de la discus
+ sion de la proposition de loi visant à faire contribuer davantage les h
+ éritiers les plus fortunés\n- Suite de la discussion de la proposition 
+ de loi visant à la réparation des préjudices résultant de la traite e
+ t de l’esclavage\n- Suite de la discussion de la proposition de loi vis
+ ant à créer un parc social d’un million d’automobiles électriques 
+ à loyer modéré\n- Suite de la discussion\, en deuxième lecture\, de l
+ a proposition de loi visant à mieux indemniser les dégâts sur les bien
+ s immobiliers causés par le…\n\nSource : Assemblée nationale (agenda 
+ officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19814553_6b11cdd4a4d0e.3em
+ e-seance--diverses-propositions-de-resolution-et-de-loi-dans-le-cadre-de-
+ la-journee-reservee-du--3-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31138@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261204T090000
+DTEND;TZID=Europe/Paris:20261204T123000
+SUMMARY:Séance publique : Suite de la discussion\, en deuxième lecture\,
+  de la proposition de loi visant à reconnaître les victimes de l’expo
+ sition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi\, adoptée par le S
+ énat\, portant réforme de la loi du 9 février 1895 sur les fraudes en 
+ matière artistique\n- Suite de la discussion de la proposition de loi vi
+ sant à autoriser le diagnostic préimplantatoire des aneuploïdies au b
+ énéfice des couples\, et des femmes…\n- Discussion\, en deuxième lec
+ ture\, de la proposition de loi visant à reconnaître une politique nati
+ onale d’adaptation au changement climatique et à adapter les…\n\nSou
+ rce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19817759_6b126fd061e67.1er
+ e-seance--reforme-de-la-loi-sur-les-fraudes-en-matiere-artistique-suite--
+ reconnaitre-une-poli-4-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31139@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261204T150000
+DTEND;TZID=Europe/Paris:20261204T183000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en deuxiè
+ me lecture\, de la proposition de loi visant à reconnaître les victimes
+  de l’exposition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi\, adoptée par le S
+ énat\, portant réforme de la loi du 9 février 1895 sur les fraudes en 
+ matière artistique\n- Suite de la discussion de la proposition de loi vi
+ sant à autoriser le diagnostic préimplantatoire des aneuploïdies au b
+ énéfice des couples\, et des femmes…\n- Suite de la discussion\, en d
+ euxième lecture\, de la proposition de loi visant à reconnaître une po
+ litique nationale d’adaptation au changement climatique et à…\n\nSou
+ rce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31140@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261204T213000
+DTEND;TZID=Europe/Paris:20261204T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en deuxiè
+ me lecture\, de la proposition de loi visant à reconnaître les victimes
+  de l’exposition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi\, adoptée par le S
+ énat\, portant réforme de la loi du 9 février 1895 sur les fraudes en 
+ matière artistique\n- Suite de la discussion de la proposition de loi vi
+ sant à autoriser le diagnostic préimplantatoire des aneuploïdies au b
+ énéfice des couples\, et des femmes…\n- Suite de la discussion\, en d
+ euxième lecture\, de la proposition de loi visant à reconnaître une po
+ litique nationale d’adaptation au changement climatique et à…\n\nSou
+ rce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31110@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T160000
+DTEND;TZID=Europe/Paris:20261207T193000
+SUMMARY:Séance publique : Discussion du projet de loi\, adopté par le S
+ énat\, autorisant l’approbation de l’avenant à la convention entre 
+ le Gouvernement de la…
+DESCRIPTION:Ordre du jour :\n- Discussion du projet de loi\, adopté par l
+ e Sénat\, autorisant l’approbation de l’avenant à la convention ent
+ re le Gouvernement de la République Française et le…\n- Discussion\, 
+ en nouvelle lecture\, du projet de loi de financement de la sécurité so
+ ciale (PLFSS) pour 2027\n- Discussion\, sur le rapport de la commission m
+ ixte paritaire\, de la proposition de loi visant à améliorer les moyens
+  d’action de l’Agence de gestion et de…\n- Discussion du projet de 
+ loi\, adopté par le Sénat\, autorisant la ratification de l'accord de p
+ rotection des investissements entre l'Union européenne et ses…\n- Disc
+ ussion du projet de loi\, adopté par le Sénat\, autorisant l’approbat
+ ion de l’accord multilatéral entre autorités compétentes concernant 
+ l’échange…\n- Discussion de la proposition de loi\, adoptée par le 
+ Sénat\, après engagement de la procédure accélérée\, visant à faci
+ liter la création et le fonctionnement des…\n- Discussion\, sur le rap
+ port de la commission mixte paritaire\, de la proposition de loi visant 
+ à mettre fin au devoir conjugal\n- Discussion\, sur le rapport de la com
+ mission mixte paritaire\, de la proposition de loi visant à améliorer l
+ es moyens d'action de l'Agence de gestion et de…\n\nSource : Assemblée
+  nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19834243_6b16c67255da0.1er
+ e-seance--ameliorer-les-moyens-d-action-de-l-agence-de-gestion-et-de-reco
+ uvrement-des-avoirs-sai-7-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31111@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261207T213000
+DTEND;TZID=Europe/Paris:20261207T230000
+SUMMARY:ANNULÉ – Séance publique : Éventuellement\, suite de la discu
+ ssion\, sur le rapport de la commission mixte paritaire\, de la propositi
+ on de loi visant à mettre fin au…
+DESCRIPTION:Ordre du jour :\n- Éventuellement\, suite de la discussion\, 
+ sur le rapport de la commission mixte paritaire\, de la proposition de lo
+ i visant à mettre fin au devoir conjugal\n- Suite de la discussion\, en 
+ nouvelle lecture\, du projet de loi de financement de la sécurité socia
+ le (PLFSS) pour 2027\n- Suite de la discussion\, sur le rapport de la com
+ mission mixte paritaire\, de la proposition de loi visant à améliorer l
+ es moyens d’action de l’Agence de…\n- Suite de la discussion de la 
+ proposition de loi\, adoptée par le Sénat\, après engagement de la pro
+ cédure accélérée\, visant à faciliter la création et le…\n- Suite
+  de la discussion\, sur le rapport de la commission mixte paritaire\, de 
+ la proposition de loi visant à améliorer les moyens d'action de l'Agenc
+ e de…\n- Suite de la discussion de la proposition de loi\, adoptée par
+  le Sénat\, visant à faciliter la création et le fonctionnement des co
+ mmunes nouvelles\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31112@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T090000
+DTEND;TZID=Europe/Paris:20261208T123000
+SUMMARY:Séance publique : Questions orales sans débat (salle Lamartine)
+DESCRIPTION:Ordre du jour :\n- Questions orales sans débat (salle Lamarti
+ ne)\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19835825_6b17b5fd88de7.1er
+ e-seance--questions-orales-sans-debat-8-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31113@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T150000
+DTEND;TZID=Europe/Paris:20261208T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Éventuellemen
+ t\, discussion\, sur le rapport de la commission mixte paritaire\, du pro
+ jet de loi relatif à la protection des enfants\n- Discussion\, en nouvel
+ le lecture\, du projet de loi de financement de la sécurité sociale (PL
+ FSS) pour 2027\n- Discussion\, sur le rapport de la commission mixe parit
+ aire\, de la proposition de loi visant à mettre fin au devoir conjugal\n
+ - Discussion\, sur le rapport de la commission mixte paritaire\, de la pr
+ oposition de loi visant à améliorer les moyens d’action de l’Agence
+  de gestion et de…\n- Suite de la discussion\, en nouvelle lecture\, du
+  projet de loi de financement de la sécurité sociale (PLFSS) pour 2027\
+ n\nSource : Assemblée nationale (agenda officiel). Horaires susceptibles
+  d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19838085_6b1809e266b36.2em
+ e-seance--questions-au-gouvernement--projet-de-loi-de-financement-de-la-s
+ ecurite-sociale-pour-2-8-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31114@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261208T213000
+DTEND;TZID=Europe/Paris:20261208T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion de la propos
+ ition de loi\, adoptée par le Sénat\, visant à faciliter la création 
+ et le fonctionnement des communes…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi\, adoptée par le Sénat\, visant à faciliter la création et le fo
+ nctionnement des communes nouvelles\n- Éventuellement\, suite de la disc
+ ussion\, sur le rapport de la commission mixte paritaire\, du projet de l
+ oi relatif à la protection des enfants\n- Suite de la discussion\, en no
+ uvelle lecture\, du projet de loi de financement de la sécurité sociale
+  (PLFSS) pour 2027\n- Suite de la discussion du projet de loi\, adopté p
+ ar le Sénat\, relatif à la lutte contre les ingérences étrangères da
+ ns la vie démocratique\n- Éventuellement\, suite de la discussion\, sur
+  le rapport de la commission mixe paritaire\, de la proposition de loi vi
+ sant à mettre fin au devoir conjugal\n- Éventuellement\, suite de la di
+ scussion\, sur le rapport de la commission mixte paritaire\, de la propos
+ ition de loi visant à améliorer les moyens d’action de…\n\nSource :
+  Assemblée nationale (agenda officiel). Horaires susceptibles d’évolu
+ er.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31167@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T090000
+DTEND;TZID=Europe/Paris:20261209T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19857212_6b1a5cb73d9de.1er
+ e-seance--questions-au-gouvernement--examen-de-diverses-propositions-de-l
+ oi-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31115@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T140000
+DTEND;TZID=Europe/Paris:20261209T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Discussion\, s
+ ur le rapport de la commission mixte paritaire\, du projet de loi relatif
+  à la protection des enfants\n- Discussion\, sur le rapport de la commis
+ sion mixe paritaire\, de la proposition de loi visant à mettre fin au de
+ voir conjugal\n- Discussion du projet de loi\, adopté par le Sénat\, au
+ torisant la ratification de l'accord de passation conjointe de marché en
+  vue de l'acquisition d'une…\n- Discussion du projet de loi\, adopté p
+ ar le Sénat\, autorisant la ratification de l'accord de protection des i
+ nvestissements entre l'Union européenne et ses…\n- Discussion du proje
+ t de loi\, adopté par le Sénat\, autorisant l’approbation de l’acco
+ rd multilatéral entre autorités compétentes concernant l’échange…
+ \n- Discussion du projet de loi\, adopté par le Sénat\, autorisant l’
+ approbation de l’avenant à la convention entre la France et l’Inde d
+ u 29 septembre 1992 en vue…\n- Suite de la discussion du projet de loi\
+ , adopté par le Sénat\, relatif à la lutte contre les ingérences étr
+ angères dans la vie démocratique\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31116@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261209T213000
+DTEND;TZID=Europe/Paris:20261209T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, sur le rap
+ port de la commission mixte paritaire\, du projet de loi relatif à la pr
+ otection des enfants
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sur le rapport de 
+ la commission mixte paritaire\, du projet de loi relatif à la protection
+  des enfants\n- Suite de la discussion\, sur le rapport de la commission 
+ mixe paritaire\, de la proposition de loi visant à mettre fin au devoir 
+ conjugal\n- Suite de la discussion du projet de loi\, adopté par le Sén
+ at\, autorisant la ratification de l'accord de passation conjointe de mar
+ ché en vue de l'acquisition…\n- Suite de la discussion du projet de lo
+ i\, adopté par le Sénat\, autorisant la ratification de l'accord de pro
+ tection des investissements entre l'Union…\n- Suite de la discussion du
+  projet de loi\, adopté par le Sénat\, autorisant l’approbation de l
+ ’accord multilatéral entre autorités compétentes concernant…\n- Su
+ ite de la discussion du projet de loi\, adopté par le Sénat\, autorisan
+ t l’approbation de l’avenant à la convention entre la France et l’
+ Inde du 29 septembre…\n- Suite de la discussion du projet de loi\, adop
+ té par le Sénat\, relatif à la lutte contre les ingérences étrangèr
+ es dans la vie démocratique\n- Suite de la discussion\, en nouvelle lect
+ ure\, du projet de loi de financement de la sécurité sociale (PLFSS) po
+ ur 2027\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31117@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T090000
+DTEND;TZID=Europe/Paris:20261210T123000
+SUMMARY:Séance publique : Discussion de la proposition de loi\, adoptée 
+ par le Sénat\, relative aux modalités de recouvrement de la contributio
+ n aux frais de garderie…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi\, adopt
+ ée par le Sénat\, relative aux modalités de recouvrement de la contrib
+ ution aux frais de garderie et de la…\n- Discussion de la proposition d
+ e loi\, adoptée par le Sénat\, visant à conforter la filière cinémat
+ ographique en France\n- Discussion de la proposition de loi visant à fac
+ iliter le financement de la rénovation énergétique par les économies 
+ d’énergie\n- Discussion de la proposition de loi visant à mieux prot
+ éger\, mieux gérer et mieux valoriser la forêt et ses produits pour r
+ épondre aux enjeux de lutte contre…\n- Discussion de la proposition de
+  loi constitutionnelle visant à instaurer une motion de censure construc
+ tive\n- Discussion de la proposition de loi visant à améliorer l’effi
+ cacité de l’État au niveau local\n- Discussion de la proposition de l
+ oi visant à renforcer la protection et l’accompagnement des dirigeants
+  d’entreprise confrontés à la maladie\n- Discussion de la proposition
+  de loi visant à instaurer une négociation obligatoire sur la situation
+  des parents isolés\n\nSource : Assemblée nationale (agenda officiel). 
+ Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19855057_6b1a5880b2517.1er
+ e-seance--diverses-propositions-de-loi-dans-le-cadre-de-la-journee-reserv
+ ee-du-groupe-dem--10-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31168@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T090000
+DTEND;TZID=Europe/Paris:20261210T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19858536_6b1aacdf5ee73.2em
+ e-seance--diverses-propositions-de-loi-dans-le-cadre-de-la-journee-reserv
+ ee-du-groupe-dem-suite-10-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31118@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T150000
+DTEND;TZID=Europe/Paris:20261210T183000
+SUMMARY:Séance publique : Discussion de la proposition de loi visant à m
+ ieux protéger\, mieux gérer et mieux valoriser la forêt et ses produit
+ s pour répondre aux…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi visant 
+ à mieux protéger\, mieux gérer et mieux valoriser la forêt et ses pro
+ duits pour répondre aux enjeux de lutte contre…\n- Suite de la discuss
+ ion de la proposition de loi\, adoptée par le Sénat\, relative aux moda
+ lités de recouvrement de la contribution aux frais de garderie et de…\
+ n- Discussion de la proposition de loi constitutionnelle visant à instau
+ rer une motion de censure constructive\n- Suite de la discussion de la pr
+ oposition de loi\, adoptée par le Sénat\, visant à conforter la filiè
+ re cinématographique en France\n- Discussion de la proposition de loi vi
+ sant à améliorer l’efficacité de l’État au niveau local\n- Suite 
+ de la discussion de la proposition de loi visant à faciliter le financem
+ ent de la rénovation énergétique par les économies d’énergie\n- Di
+ scussion de la proposition de loi visant à renforcer la protection et l
+ ’accompagnement des dirigeants d’entreprise confrontés à la maladie
+ \n- Discussion de la proposition de loi visant à instaurer une négociat
+ ion obligatoire sur la situation des parents isolés\n\nSource : Assembl
+ ée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19862216_6b1b084670e0f.3em
+ e-seance--diverses-propositions-de-loi-dans-le-cadre-de-la-journee-reserv
+ ee-du-groupe-dem-suite-10-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31119@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T213000
+DTEND;TZID=Europe/Paris:20261210T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  constitutionnelle visant à instaurer une motion de censure constructive
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi constitutionnelle visant à instaurer une motion de censure construc
+ tive\n- Suite de la discussion de la proposition de loi visant à amélio
+ rer l’efficacité de l’État au niveau local\n- Suite de la discussio
+ n de la proposition de loi visant à mieux protéger\, mieux gérer et mi
+ eux valoriser la forêt et ses produits pour répondre aux enjeux de…\n
+ - Suite de la discussion de la proposition de loi visant à renforcer la 
+ protection et l’accompagnement des dirigeants d’entreprise confronté
+ s à la maladie\n- Suite de la discussion de la proposition de loi\, adop
+ tée par le Sénat\, relative aux modalités de recouvrement de la contri
+ bution aux frais de garderie et de…\n- Discussion de la proposition de 
+ loi visant à instaurer une négociation obligatoire sur la situation des
+  parents isolés\n- Suite de la discussion de la proposition de loi\, ado
+ ptée par le Sénat\, visant à conforter la filière cinématographique 
+ en France\n- Suite de la discussion de la proposition de loi visant à fa
+ ciliter le financement de la rénovation énergétique par les économies
+  d’énergie\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31120@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261211T090000
+DTEND;TZID=Europe/Paris:20261211T123000
+SUMMARY:Séance publique : Discussion de deux motions de censure déposée
+ s en application de l'article 49\, alinéa 3\, de la Constitution (nouvel
+ le lecture de l'article…
+DESCRIPTION:Ordre du jour :\n- Discussion de deux motions de censure dépo
+ sées en application de l'article 49\, alinéa 3\, de la Constitution (no
+ uvelle lecture de l'article liminaire et de la…\n- Vote sur la motion d
+ e censure déposée par Mme Panot\, Mme Chatelain\, M. Peu et 115 déput
+ és\n- Vote sur la motion de censure déposée par M. Vallaud et 59 dépu
+ tés\n- Suite de la discussion du projet de loi\, adopté par le Sénat\,
+  relatif à la lutte contre les ingérences étrangères dans la vie dém
+ ocratique\n- Suite de la discussion\, en nouvelle lecture\, du projet de 
+ loi de financement de la sécurité sociale (PLFSS) pour 2027\n\nSource :
+  Assemblée nationale (agenda officiel). Horaires susceptibles d’évolu
+ er.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19864650_6b1baa09d9279.1er
+ e-seance--deux-motions-de-censure--plfss--2027
+nouvelle-lecture-suite-11-
+ decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31121@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261211T150000
+DTEND;TZID=Europe/Paris:20261211T183000
+SUMMARY:Séance publique : Discussion de deux motions de censure déposée
+ s en application de l'article 49\, alinéa 3\, de la Constitution (nouvel
+ le lecture de l'article…
+DESCRIPTION:Ordre du jour :\n- Discussion de deux motions de censure dépo
+ sées en application de l'article 49\, alinéa 3\, de la Constitution (no
+ uvelle lecture de l'article liminaire et de la…\n- Vote sur la motion d
+ e censure déposée par Mme Chatelain\, Mme Panot\, M. Peu et 115 déput
+ és\n- Suite de la discussion\, en nouvelle lecture\, du projet de loi de
+  financement de la sécurité sociale (PLFSS) pour 2027\n- Suite de la di
+ scussion du projet de loi\, adopté par le Sénat\, relatif à la lutte c
+ ontre les ingérences étrangères dans la vie démocratique\n- Nouvelle 
+ lecture du projet de loi de finances pour 2027\n\nSource : Assemblée nat
+ ionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19867577_6b1bfe3cf34f5.2em
+ e-seance--projet-de-loi-de-finances-pour-2027-nouvelle-lecture--engagemen
+ t-de-responsabilite--11-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31122@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261211T213000
+DTEND;TZID=Europe/Paris:20261211T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en nouvell
+ e lecture\, du projet de loi de financement de la sécurité sociale (PLF
+ SS) pour 2027
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Suite de la discussion du projet de loi\, adopté par le Sénat\
+ , relatif à la lutte contre les ingérences étrangères dans la vie dé
+ mocratique\n- Suite de la nouvelle lecture du projet de loi de finances p
+ our 2027\n- Suite de la discussion Éventuellement\, CMP ou nouvelle lect
+ ure du projet de loi de finances pour 2027\n\nSource : Assemblée nationa
+ le (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31164@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261213T160000
+DTEND;TZID=Europe/Paris:20261213T193000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en nouvell
+ e lecture\, du projet de loi de financement de la sécurité sociale (PLF
+ SS) pour 2027
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Éventuellement\, suite de la discussion\, en nouvelle lecture\,
+  du projet de loi de finances pour 2027\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31166@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261213T213000
+DTEND;TZID=Europe/Paris:20261213T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en nouvell
+ e lecture\, du projet de loi de financement de la sécurité sociale (PLF
+ SS) pour 2027
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Éventuellement\, suite de la discussion\, en nouvelle lecture\,
+  du projet de loi de finances pour 2027\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31165@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T090000
+DTEND;TZID=Europe/Paris:20261214T123000
+SUMMARY:Séance publique : Discussion de deux motions de censure déposée
+ s en application de l'article 49\, alinéa 3\, de la Constitution (nouvel
+ le lecture de la…
+DESCRIPTION:Ordre du jour :\n- Discussion de deux motions de censure dépo
+ sées en application de l'article 49\, alinéa 3\, de la Constitution (no
+ uvelle lecture de la deuxième partie du projet…\n- Vote solennel Vote 
+ sur la motion de censure déposée par Mme Chatelain\, Mme Panot\, M. Peu
+  et 115 députés\n- Vote solennel Vote sur la motion de censure déposé
+ e par M. Vallaud et 60 députés\n- Suite de la discussion\, en nouvelle 
+ lecture\, du projet de loi de financement de la sécurité sociale (PLFSS
+ ) pour 2027\n- Discussion de deux motions de censure déposées en applic
+ ation de l'article 49\, alinéa 3\, de la Constitution (nouvelle lecture 
+ de la première partie du PLF…\n- Vote sur la motion de censure dépos
+ ée par Mme Panot\, Mme Chatelain\, M. Peu et 113 députés\n- Vote sur l
+ a motion de censure déposée par M. Vallaud et 60 députés\n- Suite de 
+ la nouvelle lecture du projet de loi de finances pour 2027\n\nSource : As
+ semblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31125@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T193000
+SUMMARY:ANNULÉ – Séance publique : Discussion\, sous réserve de leur 
+ dépôt\, des conclusions de la commission mixte paritaire sur la proposi
+ tion de loi visant à garantir…
+DESCRIPTION:Ordre du jour :\n- Discussion\, sous réserve de leur dépôt\
+ , des conclusions de la commission mixte paritaire sur la proposition de 
+ loi visant à garantir l’information et la…\n- Discussion du projet d
+ e loi\, adopté par le Sénat après engagement de la procédure accélé
+ rée\, relatif à la régulation de l’enseignement supérieur privé\n\
+ nSource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31150@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T193000
+SUMMARY:Séance publique : Discussion\, sur le rapport de la commission mi
+ xte paritaire\, de la proposition de loi visant à garantir l’informati
+ on et la protection…
+DESCRIPTION:Ordre du jour :\n- Discussion\, sur le rapport de la commissio
+ n mixte paritaire\, de la proposition de loi visant à garantir l’infor
+ mation et la protection effective des victimes…\n- Discussion\, sur le 
+ rapport de la commission mixte paritaire\, de la proposition de loi visan
+ t à moderniser et rééquilibrer le fonctionnement du titre-restaurant\n
+ - Éventuellement\, discussion sur le rapport de la commission mixte pari
+ taire\, de la proposition de loi visant au renforcement de l'attractivit
+ é de l'épargne…\n- Discussion\, sur le rapport de la commission mixte
+  paritaire\, du projet de loi relatif à la résilience des infrastructur
+ es critiques et au renforcement de la…\n- Discussion du projet de loi\,
+  adopté par le Sénat\, autorisant l’approbation de l’accord entre l
+ e Gouvernement de la République française et le Gouvernement de…\n- S
+ uite de la discussion\, en nouvelle lecture\, du projet de loi de finance
+ ment de la sécurité sociale (PLFSS) pour 2027\n- Discussion du projet d
+ e loi\, adopté par le Sénat\, après engagement de la procédure accél
+ érée\, autorisant l’approbation de la convention entre le Gouvernemen
+ t…\n- Suite de la nouvelle lecture du projet de loi de finances pour 20
+ 27\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31126@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261214T213000
+DTEND;TZID=Europe/Paris:20261214T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, sous rése
+ rve de leur dépôt\, des conclusions de la commission mixte paritaire su
+ r la proposition de loi visant à…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sous réserve de l
+ eur dépôt\, des conclusions de la commission mixte paritaire sur la pro
+ position de loi visant à garantir l’information…\n- Suite de la disc
+ ussion du projet de loi\, adopté par le Sénat après engagement de la p
+ rocédure accélérée\, relatif à la régulation de l’enseignement su
+ périeur…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31151@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T213000
+DTEND;TZID=Europe/Paris:20261214T230000
+SUMMARY:Séance publique : Suite de la discussion\, sur le rapport de la c
+ ommission mixte paritaire\, de la proposition de loi visant à garantir l
+ ’information et la…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sur le rapport de 
+ la commission mixte paritaire\, de la proposition de loi visant à garant
+ ir l’information et la protection effective…\n- Suite de la discussio
+ n\, sur le rapport de la commission mixte paritaire\, de la proposition d
+ e loi visant à moderniser et rééquilibrer le fonctionnement du…\n- S
+ uite de la discussion\, sur le rapport de la commission mixte paritaire\,
+  du projet de loi relatif à la résilience des infrastructures critiques
+  et au…\n- Suite de la discussion\, sur le rapport de la commission mix
+ te paritaire\, de la proposition de loi visant au renforcement de l'attra
+ ctivité de l'épargne…\n- Suite de la discussion du projet de loi\, ad
+ opté par le Sénat\, autorisant l’approbation de l’accord entre le G
+ ouvernement de la République française et le…\n- Suite de la discussi
+ on du projet de loi\, adopté par le Sénat\, après engagement de la pro
+ cédure accélérée\, autorisant l’approbation de la convention entre 
+ le…\n- Suite de la discussion\, en nouvelle lecture\, du projet de loi 
+ de financement de la sécurité sociale (PLFSS) pour 2027\n- Suite de la 
+ nouvelle lecture du projet de loi de finances pour 2027\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31127@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T150000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Discussion sur
+  le rapport de la commission mixte paritaire\, de la proposition de loi v
+ isant au renforcement de l'attractivité de l'épargne salariale et à la
+ …\n- Discussion\, sous réserve de leur dépôt\, des conclusions de la
+  commission mixte paritaire sur le projet de loi relatif à la résilienc
+ e des infrastructures…\n- Éventuellement\, discussion\, sur le rapport
+  de la commission mixte paritaire\, du projet de loi visant la relance et
+  la décentralisation du logement\n- Nouvelle lecture du projet de loi vi
+ sant la relance et la décentralisation du logement\n- Discussion\, sous 
+ réserve de leur dépôt\, des conclusions de la commission mixte paritai
+ re sur la proposition de loi visant à garantir l’information et la…\
+ n- Discussion du projet de loi\, adopté par le Sénat\, relatif à la r
+ égulation de l’enseignement supérieur privé\n\nSource : Assemblée n
+ ationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31128@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T213000
+DTEND;TZID=Europe/Paris:20261215T230000
+SUMMARY:Séance publique : Suite de la discussion\, sur le rapport de la c
+ ommission mixte paritaire\, de la proposition de loi visant au renforceme
+ nt de l'attractivité…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sur le rapport de 
+ la commission mixte paritaire\, de la proposition de loi visant au renfor
+ cement de l'attractivité de l'épargne…\n- Suite de la discussion du p
+ rojet de loi\, adopté par le Sénat après engagement de la procédure a
+ ccélérée\, relatif à la régulation de l’enseignement supérieur…
+ \n- Questions au Gouvernement\n- Suite de la nouvelle lecture du projet d
+ e loi visant la relance et la décentralisation du logement\n- Suite de l
+ a discussion du projet de loi\, adopté par le Sénat\, relatif à la ré
+ gulation de l’enseignement supérieur privé\n\nSource : Assemblée nat
+ ionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31169@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T123000
+SUMMARY:Séance publique : Suite de la discussion\, en nouvelle lecture\, 
+ du projet de loi de financement de la sécurité sociale (PLFSS) pour 202
+ 7
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Suite de la nouvelle lecture du projet de loi de finances pour 2
+ 027\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31129@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T140000
+DTEND;TZID=Europe/Paris:20261216T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion\, sur le rapport de la commission mixte paritaire\, de la propos
+ ition de loi visant au renforcement de l'attractivité de l'épargne…\n
+ - Discussion du projet de loi\, adopté par le Sénat\, autorisant l’ap
+ probation de l’accord entre le Gouvernement de la République français
+ e et le Gouvernement de…\n- Suite de la nouvelle lecture du projet de l
+ oi visant la relance et la décentralisation du logement\n- Discussion du
+  projet de loi\, adopté par le Sénat après engagement de la procédure
+  accélérée\, autorisant l’approbation de la convention entre le Gouv
+ ernement…\n- Éventuellement\, discussion\, sur le rapport de la CMP\, 
+ de la proposition de loi visant au renforcement de l’attractivité de l
+ ’épargne salariale et à la mise en…\n- Éventuellement\, discussion
+ \, sur le rapport de la CMP\, de la proposition de loi visant à modernis
+ er et rééquilibrer le fonctionnement du titre-restaurant\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat après engagement de
+  la procédure accélérée\, relatif à la régulation de l’enseigneme
+ nt supérieur…\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31130@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T213000
+DTEND;TZID=Europe/Paris:20261216T230000
+SUMMARY:Séance publique : Suite de la discussion\, sur le rapport de la c
+ ommission mixte paritaire\, de la proposition de loi visant au renforceme
+ nt de l'attractivité…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sur le rapport de 
+ la commission mixte paritaire\, de la proposition de loi visant au renfor
+ cement de l'attractivité de l'épargne…\n- Suite de la discussion du p
+ rojet de loi\, adopté par le Sénat après engagement de la procédure a
+ ccélérée\, relatif à la régulation de l’enseignement supérieur…
+ \n- Suite de la nouvelle lecture du projet de loi visant la relance et la
+  décentralisation du logement\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31131@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31132@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T150000
+DTEND;TZID=Europe/Paris:20261217T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31133@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T213000
+DTEND;TZID=Europe/Paris:20261217T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31135@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261218T090000
+DTEND;TZID=Europe/Paris:20261218T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31136@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261218T150000
+DTEND;TZID=Europe/Paris:20261218T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31137@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261218T213000
+DTEND;TZID=Europe/Paris:20261218T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31142@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T150000
+DTEND;TZID=Europe/Paris:20270105T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Débat sur le 
+ thème : « Le coût de l’immigration en France » (salle Lamartine)\n-
+  Débat sur le thème : « Pour un emprunt citoyen national afin de desse
+ rrer l’étau de la dette » (salle Lamartine)\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31143@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T213000
+DTEND;TZID=Europe/Paris:20270105T230000
+SUMMARY:Séance publique : Suite du débat sur le thème : « Pour un empr
+ unt citoyen national afin de desserrer l’étau de la dette » (salle La
+ martine)
+DESCRIPTION:Ordre du jour :\n- Suite du débat sur le thème : « Pour un 
+ emprunt citoyen national afin de desserrer l’étau de la dette » (sall
+ e Lamartine)\n- Débat sur le thème : « La prise en charge de l’autis
+ me en France » (salle Lamartine)\n\nSource : Assemblée nationale (agend
+ a officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31144@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T140000
+DTEND;TZID=Europe/Paris:20270106T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Débat avec in
+ vités extérieurs sur le thème : « Cybersécurité et ingérences étr
+ angères : protéger les Français dans un monde sous tension » (salle L
+ amartine)\n- Débat sur le thème : « Gestion de crise et sécurité civ
+ ile face au changement climatique : prévenir\, protéger\, anticiper et 
+ s’adapter après l’été 2026 »…\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31145@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T213000
+DTEND;TZID=Europe/Paris:20270106T230000
+SUMMARY:Séance publique : Débat sur la liberté d’expression\, le plur
+ alisme et la régulation des médias
+DESCRIPTION:Ordre du jour :\n- Débat sur la liberté d’expression\, le 
+ pluralisme et la régulation des médias\n- Questions sur le thème : « 
+ Santé et ruralité : comment garantir l’équité entre les territoires
+  ? »\n\nSource : Assemblée nationale (agenda officiel). Horaires suscep
+ tibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31146@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T090000
+DTEND;TZID=Europe/Paris:20270107T123000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Discussion de la proposition de lo
+ i visant à améliorer l’accueil des gens du voyage au sein des collect
+ ivités locales et à renforcer l’encadrement juridique…\n- Discussio
+ n de la proposition de loi constitutionnelle visant l’instauration d’
+ une règle d’or budgétaire pour un retour à l’équilibre des financ
+ es publiques\n- Discussion de la proposition de loi visant à créer une 
+ amende de responsabilisation scolaire\n- Discussion de la proposition de 
+ loi visant à simplifier le régime des nullités en procédure pénale\n
+ - Discussion de la proposition de loi relative à l’autonomie des coll
+ èges et des lycées\n- Discussion de la proposition de résolution\, dé
+ posée en application de l’article 34 1 de la Constitution\, visant à 
+ renforcer la protection de la santé publique…\n- Discussion de la prop
+ osition de loi visant à ce que toute amende soit payée\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31147@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T150000
+DTEND;TZID=Europe/Paris:20270107T183000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Suite de la discussion de la propo
+ sition de loi visant à améliorer l’accueil des gens du voyage au sein
+  des collectivités locales et à renforcer l’encadrement…\n- Suite d
+ e la discussion de la proposition de loi constitutionnelle visant l’ins
+ tauration d’une règle d’or budgétaire pour un retour à l’équili
+ bre des finances…\n- Suite de la discussion de la proposition de loi vi
+ sant à créer une amende de responsabilisation scolaire\n- Suite de la d
+ iscussion de la proposition de loi visant à simplifier le régime des nu
+ llités en procédure pénale\n- Suite de la discussion de la proposition
+  de loi relative à l’autonomie des collèges et des lycées\n- Suite d
+ e la discussion de la proposition de résolution\, déposée en applicati
+ on de l’article 34 1 de la Constitution\, visant à renforcer la protec
+ tion de la…\n- Suite de la discussion de la proposition de loi visant 
+ à ce que toute amende soit payée\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31148@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T213000
+DTEND;TZID=Europe/Paris:20270107T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Suite de la discussion de la propo
+ sition de loi visant à améliorer l’accueil des gens du voyage au sein
+  des collectivités locales et à renforcer l’encadrement…\n- Suite d
+ e la discussion de la proposition de loi constitutionnelle visant l’ins
+ tauration d’une règle d’or budgétaire pour un retour à l’équili
+ bre des finances…\n- Suite de la discussion de la proposition de loi vi
+ sant à créer une amende de responsabilisation scolaire\n- Suite de la d
+ iscussion de la proposition de loi visant à simplifier le régime des nu
+ llités en procédure pénale\n- Suite de la discussion de la proposition
+  de loi relative à l’autonomie des collèges et des lycées\n- Suite d
+ e la discussion de la proposition de résolution\, déposée en applicati
+ on de l’article 34 1 de la Constitution\, visant à renforcer la protec
+ tion de la…\n- Suite de la discussion de la proposition de loi visant 
+ à ce que toute amende soit payée\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31152@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270111T160000
+DTEND;TZID=Europe/Paris:20270111T193000
+SUMMARY:Séance publique : Discussion de la proposition de loi organique\,
+  adoptée par le Sénat\, après engagement de la procédure accélérée
+ \, portant renforcement de…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi organiq
+ ue\, adoptée par le Sénat\, après engagement de la procédure accélé
+ rée\, portant renforcement de la chaîne pénale…\n- Discussion de la 
+ proposition de loi\, adoptée par le Sénat\, après engagement de la pro
+ cédure accélérée\, visant à dématérialiser l’état civil des bé
+ néficiaires…\n- Discussion du projet de loi\, adopté par le Sénat\, 
+ après engagement de la procédure accélérée\, relatif à la lutte con
+ tre les ingérences étrangères dans la vie…\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31153@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270111T213000
+DTEND;TZID=Europe/Paris:20270111T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  organique\, adoptée par le Sénat\, après engagement de la procédure 
+ accélérée\, portant…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi organique\, adoptée par le Sénat\, après engagement de la procéd
+ ure accélérée\, portant renforcement de la chaîne…\n- Suite de la d
+ iscussion de la proposition de loi\, adoptée par le Sénat\, après enga
+ gement de la procédure accélérée\, visant à dématérialiser l’ét
+ at civil des…\n- Suite de la discussion du projet de loi\, adopté par 
+ le Sénat\, après engagement de la procédure accélérée\, relatif à 
+ la lutte contre les ingérences étrangères…\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31154@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T150000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion de la proposition de loi organique\, adoptée par le Sénat\, ap
+ rès engagement de la procédure accélérée\, portant renforcement de l
+ a chaîne…\n- Suite de la discussion du projet de loi\, adopté par le 
+ Sénat\, après engagement de la procédure accélérée\, relatif à la 
+ lutte contre les ingérences étrangères…\n- Suite de la discussion de
+  la proposition de loi\, adoptée par le Sénat\, après engagement de la
+  procédure accélérée\, visant à dématérialiser l’état civil des
+ …\n- Discussion du projet de loi\, adopté par le Sénat\, relatif à l
+ a régulation de l’enseignement supérieur privé\n\nSource : Assemblé
+ e nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31155@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T213000
+DTEND;TZID=Europe/Paris:20270112T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31156@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T140000
+DTEND;TZID=Europe/Paris:20270113T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion du projet de loi\, adopté par le Sénat\, après engagement de 
+ la procédure accélérée\, relatif à la lutte contre les ingérences 
+ étrangères…\n- Suite de la discussion du projet de loi\, adopté par 
+ le Sénat\, relatif à la régulation de l’enseignement supérieur priv
+ é\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31157@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T213000
+DTEND;TZID=Europe/Paris:20270113T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31158@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T090000
+DTEND;TZID=Europe/Paris:20270114T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Discussion 
+ du projet de loi\, adopté par le Sénat\, autorisant l’approbation de 
+ l’accord entre le Gouvernement de la République française et le Gouve
+ rnement de…\n- Discussion du projet de loi\, adopté par le Sénat\, ap
+ rès engagement de la procédure accélérée\, autorisant l’approbatio
+ n de la convention entre le Gouvernement…\n- Suite de la discussion du 
+ projet de loi\, adopté par le Sénat\, relatif à la régulation de l’
+ enseignement supérieur privé\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31159@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T150000
+DTEND;TZID=Europe/Paris:20270114T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31160@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T213000
+DTEND;TZID=Europe/Paris:20270114T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31161@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T090000
+DTEND;TZID=Europe/Paris:20270115T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31162@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T150000
+DTEND;TZID=Europe/Paris:20270115T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31163@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T213000
+DTEND;TZID=Europe/Paris:20270115T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

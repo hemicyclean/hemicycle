@@ -1,0 +1,55 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31111@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261207T213000
+DTEND;TZID=Europe/Paris:20261207T230000
+SUMMARY:ANNULÉ – Séance publique : Éventuellement\, suite de la discu
+ ssion\, sur le rapport de la commission mixte paritaire\, de la propositi
+ on de loi visant à mettre fin au…
+DESCRIPTION:Ordre du jour :\n- Éventuellement\, suite de la discussion\, 
+ sur le rapport de la commission mixte paritaire\, de la proposition de lo
+ i visant à mettre fin au devoir conjugal\n- Suite de la discussion\, en 
+ nouvelle lecture\, du projet de loi de financement de la sécurité socia
+ le (PLFSS) pour 2027\n- Suite de la discussion\, sur le rapport de la com
+ mission mixte paritaire\, de la proposition de loi visant à améliorer l
+ es moyens d’action de l’Agence de…\n- Suite de la discussion de la 
+ proposition de loi\, adoptée par le Sénat\, après engagement de la pro
+ cédure accélérée\, visant à faciliter la création et le…\n- Suite
+  de la discussion\, sur le rapport de la commission mixte paritaire\, de 
+ la proposition de loi visant à améliorer les moyens d'action de l'Agenc
+ e de…\n- Suite de la discussion de la proposition de loi\, adoptée par
+  le Sénat\, visant à faciliter la création et le fonctionnement des co
+ mmunes nouvelles\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR

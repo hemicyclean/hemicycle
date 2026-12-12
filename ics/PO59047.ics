@@ -1,0 +1,178 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des affaires étrangères
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461609@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T090000
+DTEND;TZID=Europe/Paris:20261202T110000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, et vote sur
+  les projets de loi suivants
+DESCRIPTION:Examen\, ouvert à la presse\, et vote sur les projets de loi 
+ suivants\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461688@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T103000
+DTEND;TZID=Europe/Paris:20261202T123000
+SUMMARY:Affaires étrangères : Table ronde\, ouverte à la presse\, sur l
+ es conséquences des élections américaines de mi-mandat -ou Midterms- d
+ u 3 novembre 2026 sur la…
+DESCRIPTION:Table ronde\, ouverte à la presse\, sur les conséquences des
+  élections américaines de mi-mandat -ou Midterms- du 3 novembre 2026 su
+ r la…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19797637_6b0fcdceec720.com
+ mission-des-affaires-etrangeres--examen-de-deux-projets-de-loi--consequen
+ ces-des-elections-amer-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461768@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T090500
+DTEND;TZID=Europe/Paris:20261209T110500
+SUMMARY:Affaires étrangères : Table ronde\, ouverte à la presse\, sur l
+ a situation aux Proche et Moyen-Orients\, avec la participation de M. Rom
+ aric Roignan\, directeur de…
+DESCRIPTION:Table ronde\, ouverte à la presse\, sur la situation aux Proc
+ he et Moyen-Orients\, avec la participation de M. Romaric Roignan\, direc
+ teur de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841679_6b190853767f3.com
+ mission-des-affaires-etrangeres--situation-aux-proche-et-moyen-orients-9-
+ decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461921@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261209T110000
+DTEND;TZID=Europe/Paris:20261209T130000
+SUMMARY:ANNULÉ – Affaires étrangères : Présentation\, à huis clos\,
+  par certains membres de la commission de leurs activités récentes et d
+ erniers déplacements à l’étranger en lien…
+DESCRIPTION:Présentation\, à huis clos\, par certains membres de la comm
+ ission de leurs activités récentes et derniers déplacements à l’ét
+ ranger en lien…\n\nSource : Assemblée nationale (agenda officiel). Hor
+ aires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461868@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, et vote sur
+  l’autorisation de la publication du rapport d’information valant avi
+ s de la commission sur le…
+DESCRIPTION:Examen\, ouvert à la presse\, et vote sur l’autorisation de
+  la publication du rapport d’information valant avis de la commission s
+ ur le…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461869@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T110000
+DTEND;TZID=Europe/Paris:20261216T130000
+SUMMARY:Affaires étrangères : Présentation\, ouverte à la presse\, du 
+ bilan annuel d’activité des délégations françaises auprès de l’U
+ nion interparlementaire et des…
+DESCRIPTION:Présentation\, ouverte à la presse\, du bilan annuel d’act
+ ivité des délégations françaises auprès de l’Union interparlementa
+ ire et des…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461870@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T170000
+DTEND;TZID=Europe/Paris:20261216T190000
+SUMMARY:Affaires étrangères : Audition\, à strict huis clos\, de M. Jea
+ n-Noël Barrot\, ministre de l’Europe et des affaires étrangères\, su
+ r la situation internationale.
+DESCRIPTION:Audition\, à strict huis clos\, de M. Jean-Noël Barrot\, min
+ istre de l’Europe et des affaires étrangères\, sur la situation inter
+ nationale.\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

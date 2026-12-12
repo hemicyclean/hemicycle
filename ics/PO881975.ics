@@ -1,0 +1,136 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Mission d'information sur le maillage scolaire
+  à l'épreuve du défi démographique
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461819@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261202T150000
+DTEND;TZID=Europe/Paris:20261202T170000
+SUMMARY:ANNULÉ – Mission d'information sur le maillage scolaire à l'é
+ preuve du défi démographique : Élection\, à huis clos\, du président
+  de la mission d’information
+DESCRIPTION:Élection\, à huis clos\, du président de la mission d’inf
+ ormation\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461820@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T163000
+DTEND;TZID=Europe/Paris:20261208T183000
+SUMMARY:Mission d'information sur le maillage scolaire à l'épreuve du d
+ éfi démographique : Audition conjointe\, ouverte à la presse\, de
+DESCRIPTION:Audition conjointe\, ouverte à la presse\, de\n\nSource : Ass
+ emblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19839088_6b181f38ebd84.mai
+ llage-scolaire-a-l-epreuve-du-defi-demographique--representants-d-univers
+ ites-et-de-l-education--8-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le maillage scolaire à l'épreuve d
+ u défi démographique
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461821@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T150500
+DTEND;TZID=Europe/Paris:20261209T170500
+SUMMARY:Mission d'information sur le maillage scolaire à l'épreuve du d
+ éfi démographique : Élection\, à huis clos\, du président de la miss
+ ion d’information.
+DESCRIPTION:Élection\, à huis clos\, du président de la mission d’inf
+ ormation.\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le maillage scolaire à l'épreuve d
+ u défi démographique
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461919@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T153000
+DTEND;TZID=Europe/Paris:20261209T173000
+SUMMARY:Mission d'information sur le maillage scolaire à l'épreuve du d
+ éfi démographique : Audition\, ouverte à la presse\, de MM. Emmanuel S
+ uard\, président de section à la 3e chambre de la Cour des comptes\, et
+  François…
+DESCRIPTION:Audition\, ouverte à la presse\, de MM. Emmanuel Suard\, pré
+ sident de section à la 3e chambre de la Cour des comptes\, et François
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le maillage scolaire à l'épreuve d
+ u défi démographique
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461822@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T164500
+DTEND;TZID=Europe/Paris:20261209T184500
+SUMMARY:Mission d'information sur le maillage scolaire à l'épreuve du d
+ éfi démographique : Audition\, ouverte à la presse\, de M. Édouard Ge
+ ffray ministre de l’éducation nationale.
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Édouard Geffray minis
+ tre de l’éducation nationale.\n\nSource : Assemblée nationale (agenda
+  officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19844612_6b196390117b9.mai
+ llage-scolaire-a-l-epreuve-du-defi-demographique--representants-de-la-3e-
+ chambre-de-la-cour-des--9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le maillage scolaire à l'épreuve d
+ u défi démographique
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

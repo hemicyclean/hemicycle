@@ -1,0 +1,98 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Mission d'information : Arcom : nouveaux usage
+ s\, nouveaux enjeux
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462064@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T093000
+DTEND;TZID=Europe/Paris:20261215T113000
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition de Google et YouTube – M. Arnaud Vergnes et Mme Sarah Cledy\
+ , responsables des affaires publiques et institutionnelles.
+DESCRIPTION:Audition de Google et YouTube – M. Arnaud Vergnes et Mme Sar
+ ah Cledy\, responsables des affaires publiques et institutionnelles.\n\nS
+ ource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462066@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T140000
+DTEND;TZID=Europe/Paris:20261215T160000
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition du Bureau de liaison des industries cinématographiques (Blic)
+  – Mme Hélène Herschel\, secrétaire générale\, et déléguée gén
+ érale de…
+DESCRIPTION:Audition du Bureau de liaison des industries cinématographiqu
+ es (Blic) – Mme Hélène Herschel\, secrétaire générale\, et délég
+ uée générale de…\n\nSource : Assemblée nationale (agenda officiel).
+  Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462067@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T144500
+DTEND;TZID=Europe/Paris:20261215T164500
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition du Bureau de liaison des organisations du cinéma (Bloc) – M
+ . Stéphane Demoustier\, coprésident et membre du conseil…
+DESCRIPTION:Audition du Bureau de liaison des organisations du cinéma (Bl
+ oc) – M. Stéphane Demoustier\, coprésident et membre du conseil…\n\
+ nSource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,115 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Autre réunion
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462003@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T140000
+DTEND;TZID=Europe/Paris:20261209T160000
+SUMMARY:Autre réunion : Table ronde : -- vitrines de Rouen – Associatio
+ n des Commerçants et Artisans de Rouen (ACAR) M. Fabrice Antoncic\, pré
+ sident -- association…
+DESCRIPTION:Table ronde : -- vitrines de Rouen – Association des Commer
+ çants et Artisans de Rouen (ACAR) M. Fabrice Antoncic\, président -- as
+ sociation…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462117@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T140000
+DTEND;TZID=Europe/Paris:20261216T160000
+SUMMARY:Autre réunion : Audition conjointe : -- CCI France: M. Luc Chouzy
+ \, directeur Entreprises\; Mme Louise Olnois\, directrice Affaires publiq
+ ues et territoires\;…
+DESCRIPTION:Audition conjointe : -- CCI France: M. Luc Chouzy\, directeur 
+ Entreprises\; Mme Louise Olnois\, directrice Affaires publiques et territ
+ oires\;…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462118@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T150000
+DTEND;TZID=Europe/Paris:20261216T170000
+SUMMARY:Autre réunion : Table ronde : -- confédération des commerçants
+  de France (CDF): M. Pierre Bosche\, président\; Mme Laure Brunet - Ruin
+ art de Brimont\,…
+DESCRIPTION:Table ronde : -- confédération des commerçants de France (C
+ DF): M. Pierre Bosche\, président\; Mme Laure Brunet - Ruinart de Brimon
+ t\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462119@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T161500
+DTEND;TZID=Europe/Paris:20261216T181500
+SUMMARY:Autre réunion : Audition en visioconférence : -- fédération Ma
+ rseille Centre: M. Guillaume Sicard\, président\; Mme Marianne Tiberghie
+ n\, chargée de mission…
+DESCRIPTION:Audition en visioconférence : -- fédération Marseille Centr
+ e: M. Guillaume Sicard\, président\; Mme Marianne Tiberghien\, chargée 
+ de mission…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

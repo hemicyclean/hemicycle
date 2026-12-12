@@ -1,0 +1,59 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31120@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261211T090000
+DTEND;TZID=Europe/Paris:20261211T123000
+SUMMARY:Séance publique : Discussion de deux motions de censure déposée
+ s en application de l'article 49\, alinéa 3\, de la Constitution (nouvel
+ le lecture de l'article…
+DESCRIPTION:Ordre du jour :\n- Discussion de deux motions de censure dépo
+ sées en application de l'article 49\, alinéa 3\, de la Constitution (no
+ uvelle lecture de l'article liminaire et de la…\n- Vote sur la motion d
+ e censure déposée par Mme Panot\, Mme Chatelain\, M. Peu et 115 déput
+ és\n- Vote sur la motion de censure déposée par M. Vallaud et 59 dépu
+ tés\n- Suite de la discussion du projet de loi\, adopté par le Sénat\,
+  relatif à la lutte contre les ingérences étrangères dans la vie dém
+ ocratique\n- Suite de la discussion\, en nouvelle lecture\, du projet de 
+ loi de financement de la sécurité sociale (PLFSS) pour 2027\n\nSource :
+  Assemblée nationale (agenda officiel). Horaires susceptibles d’évolu
+ er.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19864650_6b1baa09d9279.1er
+ e-seance--deux-motions-de-censure--plfss--2027
+nouvelle-lecture-suite-11-
+ decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

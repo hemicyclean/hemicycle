@@ -1,0 +1,64 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31101@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T090000
+DTEND;TZID=Europe/Paris:20261203T123000
+SUMMARY:Séance publique : Discussion de la proposition de résolution\, d
+ éposée en application de l’article 34-1 de la Constitution\, visant 
+ à faire reconnaître…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de résolution
+ \, déposée en application de l’article 34-1 de la Constitution\, visa
+ nt à faire reconnaître l’origine professionnelle…\n- Discussion de 
+ la proposition de loi visant à la réparation des préjudices résultant
+  de la traite et de l’esclavage\n- Discussion\, en deuxième lecture\, 
+ de la proposition de loi visant à mieux indemniser les dégâts sur les 
+ biens immobiliers causés par le retrait-gonflement de…\n- Discussion d
+ e la proposition de loi visant à renforcer le droit de retrait en pério
+ de de canicule et à instaurer un congé climatique\n- Discussion de la p
+ roposition de loi visant à faire contribuer davantage les héritiers les
+  plus fortunés\n- Discussion de la proposition de loi visant à garantir
+  l’accès à un panier diversifié de denrées alimentaires favorables 
+ à la santé et vendues à prix coûtant\n- Discussion de la proposition 
+ de loi visant à protéger nos forêts en encadrant les coupes rases\n- D
+ iscussion de la proposition de loi visant à créer un parc social d’un
+  million d’automobiles électriques à loyer modéré\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19808340_6b111e01ad179.1er
+ e-seance--diverses-propositions-de-resolution-et-de-loi-dans-le-cadre-de-
+ la-journee-reservee-du--3-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,115 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Autre réunion
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461878@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T150000
+DTEND;TZID=Europe/Paris:20261130T170000
+SUMMARY:Autre réunion : Audition de M. Etienne Crépon\, directeur géné
+ ral du Centre d’études et d’expertise sur les risques\, l’environn
+ ement\, la mobilité et…
+DESCRIPTION:Audition de M. Etienne Crépon\, directeur général du Centre
+  d’études et d’expertise sur les risques\, l’environnement\, la mo
+ bilité et…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461879@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T160000
+DTEND;TZID=Europe/Paris:20261130T180000
+SUMMARY:Autre réunion : Audition de MM. Augustin Colette\, responsable de
+  l’unité Modélisation atmosphérique et cartographie environnementale
+  de l’Institut…
+DESCRIPTION:Audition de MM. Augustin Colette\, responsable de l’unité M
+ odélisation atmosphérique et cartographie environnementale de l’Insti
+ tut…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462020@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T150000
+DTEND;TZID=Europe/Paris:20261214T170000
+SUMMARY:Autre réunion : Audition de M. Cédric Audenis directeur des étu
+ des et synthèses économiques de l’Institut national de la statistique
+  et des études…
+DESCRIPTION:Audition de M. Cédric Audenis directeur des études et synth
+ èses économiques de l’Institut national de la statistique et des étu
+ des…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462021@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T180000
+SUMMARY:Autre réunion : Audition de Mme Karima Delli\, présidente de l'a
+ ssociation Respire\, accompagnée de M. Tony Renucci\, directeur généra
+ l.
+DESCRIPTION:Audition de Mme Karima Delli\, présidente de l'association Re
+ spire\, accompagnée de M. Tony Renucci\, directeur général.\n\nSource 
+ : Assemblée nationale (agenda officiel). Horaires susceptibles d’évol
+ uer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

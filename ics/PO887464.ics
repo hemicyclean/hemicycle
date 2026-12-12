@@ -1,0 +1,215 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Autre réunion
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461897@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T163000
+DTEND;TZID=Europe/Paris:20261201T183000
+SUMMARY:Autre réunion : Table ronde : – Fédération syndicale unitaire
+  (FSU) – Mme Sophie Vénétitay\, secrétaire nationale\, et M. Axel Be
+ noist\, secrétaire national…
+DESCRIPTION:Table ronde : – Fédération syndicale unitaire (FSU) – Mm
+ e Sophie Vénétitay\, secrétaire nationale\, et M. Axel Benoist\, secr
+ étaire national…\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461898@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T181500
+DTEND;TZID=Europe/Paris:20261201T201500
+SUMMARY:Autre réunion : Inspection générale de l'éducation\, du sport 
+ et de la recherche (IGÉSR) – Mme Dominique Marchand\, cheffe de l’in
+ spection générale\, M.…
+DESCRIPTION:Inspection générale de l'éducation\, du sport et de la rech
+ erche (IGÉSR) – Mme Dominique Marchand\, cheffe de l’inspection gén
+ érale\, M.…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461899@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T090000
+DTEND;TZID=Europe/Paris:20261202T110000
+SUMMARY:Autre réunion : Association de la convention citoyenne sur les te
+ mps de l’enfant – M. Mathieu Alison\, co-président\, Mme Thérèse C
+ ollinet\, M. Mohamed…
+DESCRIPTION:Association de la convention citoyenne sur les temps de l’en
+ fant – M. Mathieu Alison\, co-président\, Mme Thérèse Collinet\, M. 
+ Mohamed…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461900@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T173000
+DTEND;TZID=Europe/Paris:20261202T193000
+SUMMARY:Autre réunion : Table ronde : – Direction générale de la Poli
+ ce nationale (DGPN) – Mme Virginie Brunner\, directrice générale adjo
+ inte de la police…
+DESCRIPTION:Table ronde : – Direction générale de la Police nationale 
+ (DGPN) – Mme Virginie Brunner\, directrice générale adjointe de la po
+ lice…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461901@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T140000
+DTEND;TZID=Europe/Paris:20261203T160000
+SUMMARY:Autre réunion : Table ronde : – Secrétariat général des mini
+ stères de l’éducation nationale\, de l’enseignement supérieur et d
+ e la recherche – Mme Mélanie…
+DESCRIPTION:Table ronde : – Secrétariat général des ministères de l
+ ’éducation nationale\, de l’enseignement supérieur et de la recherc
+ he – Mme Mélanie…\n\nSource : Assemblée nationale (agenda officiel)
+ . Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461902@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T163000
+DTEND;TZID=Europe/Paris:20261203T183000
+SUMMARY:Autre réunion : Mme Valérie Pécresse\, présidente de la régio
+ n Île-de-France\, MM. Olivier Achtouk\, directeur de cabinet adjoint\, e
+ t Madjid Ouriachi\,…
+DESCRIPTION:Mme Valérie Pécresse\, présidente de la région Île-de-Fra
+ nce\, MM. Olivier Achtouk\, directeur de cabinet adjoint\, et Madjid Ouri
+ achi\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461984@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T153000
+DTEND;TZID=Europe/Paris:20261209T173000
+SUMMARY:Autre réunion : M. François Dubet et Mme Marie Duru-Bellat\, soc
+ iologues et auteurs de l’article « Comment être lycéen ».
+DESCRIPTION:M. François Dubet et Mme Marie Duru-Bellat\, sociologues et a
+ uteurs de l’article « Comment être lycéen ».\n\nSource : Assemblée
+  nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461985@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T163000
+DTEND;TZID=Europe/Paris:20261209T183000
+SUMMARY:Autre réunion : Table ronde réunissant
+DESCRIPTION:Table ronde réunissant\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461986@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T180000
+DTEND;TZID=Europe/Paris:20261209T200000
+SUMMARY:Autre réunion : Table ronde réunissant
+DESCRIPTION:Table ronde réunissant\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

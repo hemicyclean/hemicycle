@@ -1,0 +1,53 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462041@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T110000
+DTEND;TZID=Europe/Paris:20261214T130000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Jean-Pierre Bellon\, président du Centre de ressources et 
+ d’études systémiques contre les…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Jean-Pierre Bellon\, p
+ résident du Centre de ressources et d’études systémiques contre les
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

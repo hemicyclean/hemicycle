@@ -1,0 +1,62 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31147@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T150000
+DTEND;TZID=Europe/Paris:20270107T183000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Suite de la discussion de la propo
+ sition de loi visant à améliorer l’accueil des gens du voyage au sein
+  des collectivités locales et à renforcer l’encadrement…\n- Suite d
+ e la discussion de la proposition de loi constitutionnelle visant l’ins
+ tauration d’une règle d’or budgétaire pour un retour à l’équili
+ bre des finances…\n- Suite de la discussion de la proposition de loi vi
+ sant à créer une amende de responsabilisation scolaire\n- Suite de la d
+ iscussion de la proposition de loi visant à simplifier le régime des nu
+ llités en procédure pénale\n- Suite de la discussion de la proposition
+  de loi relative à l’autonomie des collèges et des lycées\n- Suite d
+ e la discussion de la proposition de résolution\, déposée en applicati
+ on de l’article 34 1 de la Constitution\, visant à renforcer la protec
+ tion de la…\n- Suite de la discussion de la proposition de loi visant 
+ à ce que toute amende soit payée\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

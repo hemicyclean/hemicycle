@@ -1,0 +1,141 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des affaires européennes
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461612@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T150500
+DTEND;TZID=Europe/Paris:20261202T170500
+SUMMARY:Commission des affaires européennes : Interdiction de la multipro
+ priété des clubs de football professionnel au niveau européen (n° 306
+ 1) : examen de la proposition de…
+DESCRIPTION:Interdiction de la multipropriété des clubs de football prof
+ essionnel au niveau européen (n° 3061) : examen de la proposition de…
+ \n\nSource : Assemblée nationale (agenda officiel). Horaires susceptible
+ s d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19804303_6b10223bb9745.com
+ mission-des-affaires-europeennes--interdiction-de-la-multipropriete-des-c
+ lubs-de-football-profes-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461419@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T150000
+DTEND;TZID=Europe/Paris:20261209T170000
+SUMMARY:Commission des affaires européennes : Nomination de rapporteur su
+ r la proposition de résolution européenne visant à la création d’un
+  statut de réfugié climatique au sein de…
+DESCRIPTION:Nomination de rapporteur sur la proposition de résolution eur
+ opéenne visant à la création d’un statut de réfugié climatique au 
+ sein de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19844275_6b195e23d827c.com
+ mission-des-affaires-europeennes--creation-d-un-statut-de-refugie-climati
+ que-au-sein-de-l-ue--r-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461760@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T150000
+DTEND;TZID=Europe/Paris:20261216T170000
+SUMMARY:Commission des affaires européennes : Nécessité pour l’Union 
+ européenne de se donner les moyens financiers\, industriels et politique
+ s de déployer une infrastructure…
+DESCRIPTION:Nécessité pour l’Union européenne de se donner les moyens
+  financiers\, industriels et politiques de déployer une infrastructure
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462038@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Commission des affaires européennes : Extension des compétences 
+ du parquet européen à la question des traites d’êtres humains : comm
+ unication et examen d’un projet d’avis…
+DESCRIPTION:Extension des compétences du parquet européen à la question
+  des traites d’êtres humains : communication et examen d’un projet d
+ ’avis…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462039@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T150000
+DTEND;TZID=Europe/Paris:20270113T170000
+SUMMARY:Commission des affaires européennes : Audition de S.E.M. Arnoldas
+  Pranckevičius\, ambassadeur de Lituanie en France\, sur les priorités 
+ de la présidence du Conseil
+DESCRIPTION:Audition de S.E.M. Arnoldas Pranckevičius\, ambassadeur de Li
+ tuanie en France\, sur les priorités de la présidence du Conseil\n\nSou
+ rce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

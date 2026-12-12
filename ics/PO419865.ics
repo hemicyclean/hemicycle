@@ -1,0 +1,238 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission du développement durable et de l'a
+ ménagement du territoire
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461721@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261201T144500
+DTEND;TZID=Europe/Paris:20261201T164500
+SUMMARY:ANNULÉ – Développement durable : Éventuellement\, examen\, en
+  application de l’article 88 du règlement\, des amendements restant en
+  discussion sur la proposition de loi\,…
+DESCRIPTION:Éventuellement\, examen\, en application de l’article 88 du
+  règlement\, des amendements restant en discussion sur la proposition de
+  loi\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461774@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T163000
+DTEND;TZID=Europe/Paris:20261201T183000
+SUMMARY:Développement durable : Examen\, en application de l’article 88
+  du règlement\, des amendements restant en discussion sur la proposition
+  de loi\, modifiée par le…
+DESCRIPTION:Examen\, en application de l’article 88 du règlement\, des 
+ amendements restant en discussion sur la proposition de loi\, modifiée p
+ ar le…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19791663_6b0ee876d4888.com
+ mission-du-developpement-durable--impact-environnemental-des-aliments-ult
+ ra-transformes--recouv-1-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461775@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261201T213000
+DTEND;TZID=Europe/Paris:20261201T233000
+SUMMARY:ANNULÉ – Développement durable : Éventuellement\, suite de l'
+ ordre du jour de l'après-midi.
+DESCRIPTION:Éventuellement\, suite de l'ordre du jour de l'après-midi.\n
+ \nSource : Assemblée nationale (agenda officiel). Horaires susceptibles 
+ d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461755@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T093000
+DTEND;TZID=Europe/Paris:20261202T113000
+SUMMARY:Développement durable : Désignation de rapporteurs sur le contr
+ ôle de l’application des lois
+DESCRIPTION:Désignation de rapporteurs sur le contrôle de l’applicatio
+ n des lois\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19804327_6b102273443e4.com
+ mission-du-developpement-durable--mieux-proteger-mieux-gerer-et-mieux-val
+ oriser-la-foret-et-ses-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461756@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T150000
+DTEND;TZID=Europe/Paris:20261202T170000
+SUMMARY:Développement durable : Suite de l'examen de la proposition de lo
+ i visant à mieux protéger\, mieux gérer et mieux valoriser la forêt e
+ t ses produits pour répondre…
+DESCRIPTION:Suite de l'examen de la proposition de loi visant à mieux pro
+ téger\, mieux gérer et mieux valoriser la forêt et ses produits pour r
+ épondre…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19798029_6b0fd49980433.com
+ mission-du-developpement-durable--mieux-proteger-mieux-gerer-et-mieux-val
+ oriser-la-foret-et-ses-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461722@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T084500
+DTEND;TZID=Europe/Paris:20261203T104500
+SUMMARY:Développement durable : Examen\, en application de l’article 88
+  du règlement\, des amendements restant en discussion sur
+DESCRIPTION:Examen\, en application de l’article 88 du règlement\, des 
+ amendements restant en discussion sur\n\nSource : Assemblée nationale (a
+ genda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461628@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:Développement durable : Table ronde sur les algues vertes\, avec 
+ la participation de M. Patrick Durand\, directeur de recherche à l’INR
+ AE\, M. Vincent Rebours\, maire…
+DESCRIPTION:Table ronde sur les algues vertes\, avec la participation de M
+ . Patrick Durand\, directeur de recherche à l’INRAE\, M. Vincent Rebou
+ rs\, maire…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841816_6b190ff5f336f.com
+ mission-du-developpement-durable--table-ronde-sur-les-algues-vertes-9-dec
+ embre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461776@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261210T084500
+DTEND;TZID=Europe/Paris:20261210T104500
+SUMMARY:Développement durable : Examen\, en application de l’article 88
+  du règlement\, des amendements restant en discussion sur
+DESCRIPTION:Examen\, en application de l’article 88 du règlement\, des 
+ amendements restant en discussion sur\n\nSource : Assemblée nationale (a
+ genda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461943@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Développement durable : Désignation de rapporteurs sur la missio
+ n flash sur la gestion des événements climatiques de l’été 2026 et 
+ les moyens d’y faire face à…
+DESCRIPTION:Désignation de rapporteurs sur la mission flash sur la gestio
+ n des événements climatiques de l’été 2026 et les moyens d’y fair
+ e face à…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462107@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T103000
+DTEND;TZID=Europe/Paris:20261216T123000
+SUMMARY:Développement durable : Audition de M. Stéphane Delpeyrat-Vincen
+ t\, maire de Saint-Médard-en-Jalles\, et de Mme Marylène Moucheron\, ma
+ ire de Die\, sur les…
+DESCRIPTION:Audition de M. Stéphane Delpeyrat-Vincent\, maire de Saint-M
+ édard-en-Jalles\, et de Mme Marylène Moucheron\, maire de Die\, sur les
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

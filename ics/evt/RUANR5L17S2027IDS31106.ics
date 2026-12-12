@@ -1,0 +1,61 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31106@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T140000
+DTEND;TZID=Europe/Paris:20261202T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Prestation de 
+ serment de deux juges suppléants à la Cour de justice de la République
+ \n- Suite de la discussion\, en deuxième lecture\, de la proposition de 
+ loi visant à reconnaître les victimes de l’exposition aux essais nucl
+ éaires français et à…\n- Suite de la discussion de la proposition de
+  loi visant à interdire la vente de chiens et de chats dans les foires e
+ t salons\n- Suite de la discussion de la proposition de loi portant créa
+ tion d’un ordre national des audioprothésistes\n- Suite de la discussi
+ on de la proposition de loi visant à autoriser le diagnostic préimplant
+ atoire des aneuploïdies au bénéfice des couples\, et des femmes…\n- 
+ Suite de la discussion de la proposition de loi\, adoptée par le Sénat\
+ , portant réforme de la loi du 9 février 1895 sur les fraudes en matiè
+ re artistique\n- Suite de la discussion\, en deuxième lecture\, de la pr
+ oposition de loi visant à reconnaître une politique nationale d’adapt
+ ation au changement climatique et à…\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19802800_6b1012cf9199c.1er
+ e-seance--questions-au-gouvernement--prestation-de-serment-de-deux-juges-
+ suppleants-a-la-cour-d-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

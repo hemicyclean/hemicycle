@@ -1,0 +1,294 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Mission d’information sur les mesures et dis
+ positifs mis en œuvre par l’État pour renforcer la protection des per
+ sonnels éducatifs à la suite de l’assassinat de Samuel Paty
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461853@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T153000
+DTEND;TZID=Europe/Paris:20261130T173000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de Mme Élisabeth Carrara et M. Roger Vrand\, inspecteurs génér
+ aux de l’éducation\, du sport et de la…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Élisabeth Carrara et
+  M. Roger Vrand\, inspecteurs généraux de l’éducation\, du sport et 
+ de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19783240_6b0d859da402a.ren
+ forcer-la-protection-des-personnels-educatifs--mme-elisabeth-carrara-et-m
+ -roger-vrand-inspecte-30-novembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461854@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261203T100000
+DTEND;TZID=Europe/Paris:20261203T120000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition conjointe\, ouver
+ te à la presse\, des organisations syndicales représentatives des chefs
+  d’établissements\, réunissant : - MM. Loïc…
+DESCRIPTION:Audition conjointe\, ouverte à la presse\, des organisations 
+ syndicales représentatives des chefs d’établissements\, réunissant :
+  - MM. Loïc…\n\nSource : Assemblée nationale (agenda officiel). Horai
+ res susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19809083_6b112d6a442f9.ren
+ forcer-la-protection-des-personnels-educatifs---representants-des-organis
+ ations-syndicales-repre-3-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461922@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T100000
+DTEND;TZID=Europe/Paris:20261207T120000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de MM. Didier Lemaire\, secrétaire général de l’association 
+ Défense des serviteurs de la République\, Joaquin…
+DESCRIPTION:Audition\, ouverte à la presse\, de MM. Didier Lemaire\, secr
+ étaire général de l’association Défense des serviteurs de la Répub
+ lique\, Joaquin…\n\nSource : Assemblée nationale (agenda officiel). Ho
+ raires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19833847_6b16b5919e368.ren
+ forcer-la-protection-des-personnels-educatifs--m-didier-lemaire-secretair
+ e-general-de-l-associ-7-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461923@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T110000
+DTEND;TZID=Europe/Paris:20261207T130000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition de Me Céline Boy
+ ard\, avocate.
+DESCRIPTION:Audition de Me Céline Boyard\, avocate.\n\nSource : Assemblé
+ e nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461924@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T120000
+DTEND;TZID=Europe/Paris:20261207T140000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Nicolas Bourez\, médiateur de prévention de la violence s
+ colaire de la circonscription de Drancy…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Nicolas Bourez\, médi
+ ateur de prévention de la violence scolaire de la circonscription de Dra
+ ncy…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19832931_6b1691bd6f660.ren
+ forcer-la-protection-des-personnels-educatifs--m-nicolas-bourez-mediateur
+ -de-prevention-de-la--7-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461925@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T140000
+DTEND;TZID=Europe/Paris:20261207T160000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de Mme Magda Tomasini\, directrice de l’évaluation\, de la pro
+ spective et de la performance (Depp) du…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Magda Tomasini\, dire
+ ctrice de l’évaluation\, de la prospective et de la performance (Depp)
+  du…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19833397_6b16aca13e6cf.ren
+ forcer-la-protection-des-personnels-educatifs--mme-magda-tomasini-directr
+ ice-de-l-evaluation-d-7-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461926@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261207T150000
+DTEND;TZID=Europe/Paris:20261207T170000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition de Mme Céline Be
+ rthon\, directrice générale de la sécurité intérieure (DGSI).
+DESCRIPTION:Audition de Mme Céline Berthon\, directrice générale de la 
+ sécurité intérieure (DGSI).\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462040@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T100000
+DTEND;TZID=Europe/Paris:20261214T120000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Georges Fotinos\, ancien inspecteur d’académie-inspecteu
+ r pédagogique régional (IA-IPR)\, chargé de…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Georges Fotinos\, anci
+ en inspecteur d’académie-inspecteur pédagogique régional (IA-IPR)\, 
+ chargé de…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462041@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T110000
+DTEND;TZID=Europe/Paris:20261214T130000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Jean-Pierre Bellon\, président du Centre de ressources et 
+ d’études systémiques contre les…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Jean-Pierre Bellon\, p
+ résident du Centre de ressources et d’études systémiques contre les
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462042@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T120000
+DTEND;TZID=Europe/Paris:20261214T140000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de MM. Grégory Maciazek\, directeur de cabinet du recteur de l
+ ’académie de Nice\, Jean-Claude Nicolas\, chef…
+DESCRIPTION:Audition\, ouverte à la presse\, de MM. Grégory Maciazek\, d
+ irecteur de cabinet du recteur de l’académie de Nice\, Jean-Claude Nic
+ olas\, chef…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

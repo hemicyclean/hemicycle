@@ -1,0 +1,324 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des affaires sociales
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461742@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T160000
+DTEND;TZID=Europe/Paris:20261130T180000
+SUMMARY:Affaires sociales : Examen\, en nouvelle lecture\, du projet de lo
+ i de financement de la sécurité sociale pour 2027 (M. Thibault Bazin\, 
+ rapporteur général \; Mme…
+DESCRIPTION:Examen\, en nouvelle lecture\, du projet de loi de financement
+  de la sécurité sociale pour 2027 (M. Thibault Bazin\, rapporteur gén
+ éral \; Mme…\n\nSource : Assemblée nationale (agenda officiel). Horai
+ res susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19783377_6b0d8cec488b3.com
+ mission-des-affaires-sociales--projet-de-loi-de-financement-de-la-securit
+ e-sociale-pour-2027--30-novembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461743@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261130T213000
+DTEND;TZID=Europe/Paris:20261130T233000
+SUMMARY:Affaires sociales : Examen\, en nouvelle lecture\, du projet de lo
+ i de financement de la sécurité sociale pour 2027 (M. Thibault Bazin\, 
+ rapporteur général \; Mme…
+DESCRIPTION:Examen\, en nouvelle lecture\, du projet de loi de financement
+  de la sécurité sociale pour 2027 (M. Thibault Bazin\, rapporteur gén
+ éral \; Mme…\n\nSource : Assemblée nationale (agenda officiel). Horai
+ res susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19785520_6b0dda60cb5a3.com
+ mission-des-affaires-sociales--projet-de-loi-de-financement-de-la-securit
+ e-sociale-pour-2027-su-30-novembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461744@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T163000
+DTEND;TZID=Europe/Paris:20261201T183000
+SUMMARY:Affaires sociales : Examen\, en application de l’article 88 du R
+ èglement\, des amendements à la proposition de loi autorisant le diagno
+ stic préimplantatoire des…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements à la proposition de loi autorisant le diagnostic préimplant
+ atoire des…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19794670_6b0f2c3353ac1.com
+ mission-des-affaires-sociales--projet-de-loi-de-financement-de-la-securit
+ e-sociale-pour-2027-su-1-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461745@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261201T213000
+DTEND;TZID=Europe/Paris:20261201T233000
+SUMMARY:Affaires sociales : Suite de l’examen\, en nouvelle lecture\, du
+  projet de loi de financement de la sécurité sociale pour 2027 (M. Thib
+ ault Bazin\, rapporteur…
+DESCRIPTION:Suite de l’examen\, en nouvelle lecture\, du projet de loi d
+ e financement de la sécurité sociale pour 2027 (M. Thibault Bazin\, rap
+ porteur…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19791547_6b0ee5a5b94bb.com
+ mission-des-affaires-sociales--projet-de-loi-de-financement-de-la-securit
+ e-sociale-pour-2027-su-1-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461746@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T093000
+DTEND;TZID=Europe/Paris:20261202T113000
+SUMMARY:Affaires sociales : Nomination de rapporteurs sur les propositions
+  de loi
+DESCRIPTION:Nomination de rapporteurs sur les propositions de loi\n\nSourc
+ e : Assemblée nationale (agenda officiel). Horaires susceptibles d’év
+ oluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19804315_6b10225fddc8b.com
+ mission-des-affaires-sociales--projet-de-loi-de-financement-de-la-securit
+ e-sociale-pour-2027-su-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461747@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261202T150000
+DTEND;TZID=Europe/Paris:20261202T170000
+SUMMARY:Affaires sociales : Suite de l’examen\, en nouvelle lecture\, du
+  projet de loi de financement de la sécurité sociale pour 2027 (M. Thib
+ ault Bazin\, rapporteur…
+DESCRIPTION:Suite de l’examen\, en nouvelle lecture\, du projet de loi d
+ e financement de la sécurité sociale pour 2027 (M. Thibault Bazin\, rap
+ porteur…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19798002_6b0fd44af378f.com
+ mission-des-affaires-sociales--protection-et-accompagnement-des-dirigeant
+ s-d-entreprise-confront-2-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461748@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261202T213000
+DTEND;TZID=Europe/Paris:20261202T233000
+SUMMARY:ANNULÉ – Affaires sociales : Suite de l’examen\, en nouvelle 
+ lecture\, du projet de loi de financement de la sécurité sociale pour 2
+ 027 (M. Thibault Bazin\, rapporteur…
+DESCRIPTION:Suite de l’examen\, en nouvelle lecture\, du projet de loi d
+ e financement de la sécurité sociale pour 2027 (M. Thibault Bazin\, rap
+ porteur…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461927@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T144500
+DTEND;TZID=Europe/Paris:20261208T164500
+SUMMARY:Affaires sociales : Examen\, en application de l’article 88 du R
+ èglement\, des amendements au projet de loi de financement de la sécuri
+ té sociale pour 2027\, en…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements au projet de loi de financement de la sécurité sociale pour
+  2027\, en…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461835@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:ANNULÉ – Affaires sociales : Audition de M. Thibaut Guilluy\, d
+ ont le renouvellement aux fonctions de directeur général de l’institu
+ tion nationale publique mentionnée à…
+DESCRIPTION:Audition de M. Thibaut Guilluy\, dont le renouvellement aux fo
+ nctions de directeur général de l’institution nationale publique ment
+ ionnée à…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461928@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:Affaires sociales : Examen\, en application de l’article 88 du R
+ èglement\, des amendements à
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements à\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841828_6b19102452db1.com
+ mission-des-affaires-sociales--m-thibaut-guilluy-propose-aux-fonctions-de
+ -directeur-general-de-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462112@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Affaires sociales : Table ronde sur le rôle des facteurs environn
+ ementaux dans la recrudescence des épidémies
+DESCRIPTION:Table ronde sur le rôle des facteurs environnementaux dans la
+  recrudescence des épidémies\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461929@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:ANNULÉ – Affaires sociales : Examen de la proposition de loi vi
+ sant à ce que toute amende soit payée (n° 3516) (Mme Nathalie Colin Oe
+ sterlé\, rapporteure)
+DESCRIPTION:Examen de la proposition de loi visant à ce que toute amende 
+ soit payée (n° 3516) (Mme Nathalie Colin Oesterlé\, rapporteure)\n\nSo
+ urce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462113@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:Affaires sociales : Examen de la proposition de loi visant à ce q
+ ue toute amende soit payée (n° 3516) (Mme Nathalie Colin Oesterlé\, ra
+ pporteure)
+DESCRIPTION:Examen de la proposition de loi visant à ce que toute amende 
+ soit payée (n° 3516) (Mme Nathalie Colin Oesterlé\, rapporteure)\n\nSo
+ urce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462114@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Affaires sociales : Table ronde sur les aliments ultratransformés
+DESCRIPTION:Table ronde sur les aliments ultratransformés\n\nSource : Ass
+ emblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

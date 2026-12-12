@@ -1,0 +1,55 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31139@hemicycle
+DTSTAMP:20261212T141719Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261204T150000
+DTEND;TZID=Europe/Paris:20261204T183000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en deuxiè
+ me lecture\, de la proposition de loi visant à reconnaître les victimes
+  de l’exposition aux essais…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en deuxième lectu
+ re\, de la proposition de loi visant à reconnaître les victimes de l’
+ exposition aux essais nucléaires français et à…\n- Suite de la discu
+ ssion de la proposition de loi visant à interdire la vente de chiens et 
+ de chats dans les foires et salons\n- Suite de la discussion de la propos
+ ition de loi portant création d’un ordre national des audioprothésist
+ es\n- Suite de la discussion de la proposition de loi\, adoptée par le S
+ énat\, portant réforme de la loi du 9 février 1895 sur les fraudes en 
+ matière artistique\n- Suite de la discussion de la proposition de loi vi
+ sant à autoriser le diagnostic préimplantatoire des aneuploïdies au b
+ énéfice des couples\, et des femmes…\n- Suite de la discussion\, en d
+ euxième lecture\, de la proposition de loi visant à reconnaître une po
+ litique nationale d’adaptation au changement climatique et à…\n\nSou
+ rce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR
