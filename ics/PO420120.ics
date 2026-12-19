@@ -1,0 +1,208 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Commission des affaires sociales
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461927@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261208T144500
+DTEND;TZID=Europe/Paris:20261208T164500
+SUMMARY:Affaires sociales : Examen\, en application de l’article 88 du R
+ èglement\, des amendements au projet de loi de financement de la sécuri
+ té sociale pour 2027\, en…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements au projet de loi de financement de la sécurité sociale pour
+  2027\, en…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461835@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:ANNULÉ – Affaires sociales : Audition de M. Thibaut Guilluy\, d
+ ont le renouvellement aux fonctions de directeur général de l’institu
+ tion nationale publique mentionnée à…
+DESCRIPTION:Audition de M. Thibaut Guilluy\, dont le renouvellement aux fo
+ nctions de directeur général de l’institution nationale publique ment
+ ionnée à…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461928@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261209T093000
+DTEND;TZID=Europe/Paris:20261209T113000
+SUMMARY:Affaires sociales : Examen\, en application de l’article 88 du R
+ èglement\, des amendements à
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements à\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19841828_6b19102452db1.com
+ mission-des-affaires-sociales--m-thibaut-guilluy-propose-aux-fonctions-de
+ -directeur-general-de-9-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462112@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T164000
+DTEND;TZID=Europe/Paris:20261215T184000
+SUMMARY:Affaires sociales : Table ronde sur le rôle des facteurs environn
+ ementaux dans la recrudescence des épidémies
+DESCRIPTION:Table ronde sur le rôle des facteurs environnementaux dans la
+  recrudescence des épidémies\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19876648_6b215a847f73f.com
+ mission-des-affaires-sociales--role-des-facteurs-environnementaux-dans-la
+ -recrudescence-des-epid-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461929@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:ANNULÉ – Affaires sociales : Examen de la proposition de loi vi
+ sant à ce que toute amende soit payée (n° 3516) (Mme Nathalie Colin Oe
+ sterlé\, rapporteure)
+DESCRIPTION:Examen de la proposition de loi visant à ce que toute amende 
+ soit payée (n° 3516) (Mme Nathalie Colin Oesterlé\, rapporteure)\n\nSo
+ urce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462113@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:Affaires sociales : Création d’une mission « flash » sur la g
+ ouvernance du régime de retraite des artistes-auteurs
+DESCRIPTION:Création d’une mission « flash » sur la gouvernance du r
+ égime de retraite des artistes-auteurs\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19881674_6b2249c925421.com
+ mission-des-affaires-sociales--proposition-de-loi-visant-a-ce-que-toute-a
+ mende-soit-payee--prop-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462136@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Affaires sociales : Audition de M. Hervé Chneiweiss\, dont la nom
+ ination à la présidence du Comité consultatif national d’éthique po
+ ur les sciences de la vie…
+DESCRIPTION:Audition de M. Hervé Chneiweiss\, dont la nomination à la pr
+ ésidence du Comité consultatif national d’éthique pour les sciences 
+ de la vie…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462114@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Affaires sociales : Table ronde sur les aliments ultratransformés
+ .
+DESCRIPTION:Table ronde sur les aliments ultratransformés.\n\nSource : As
+ semblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462148@hemicycle
+DTSTAMP:20261219T152325Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Affaires sociales : Table ronde sur la santé mentale des jeunes.
+DESCRIPTION:Table ronde sur la santé mentale des jeunes.\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
