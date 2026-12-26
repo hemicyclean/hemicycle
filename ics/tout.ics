@@ -1,0 +1,4624 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Agenda de l’Assemblée
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31164@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261213T160000
+DTEND;TZID=Europe/Paris:20261213T193000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en nouvell
+ e lecture\, du projet de loi de financement de la sécurité sociale (PLF
+ SS) pour 2027
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Éventuellement\, suite de la discussion\, en nouvelle lecture\,
+  du projet de loi de finances pour 2027\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31166@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261213T213000
+DTEND;TZID=Europe/Paris:20261213T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, en nouvell
+ e lecture\, du projet de loi de financement de la sécurité sociale (PLF
+ SS) pour 2027
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Éventuellement\, suite de la discussion\, en nouvelle lecture\,
+  du projet de loi de finances pour 2027\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462100@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T000000
+DTEND;TZID=Europe/Paris:20261214T020000
+SUMMARY:France-Liban : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:France-Liban
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31165@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T090000
+DTEND;TZID=Europe/Paris:20261214T123000
+SUMMARY:Séance publique : Discussion de deux motions de censure déposée
+ s en application de l'article 49\, alinéa 3\, de la Constitution (nouvel
+ le lecture de la…
+DESCRIPTION:Ordre du jour :\n- Discussion de deux motions de censure dépo
+ sées en application de l'article 49\, alinéa 3\, de la Constitution (no
+ uvelle lecture de la deuxième partie du projet…\n- Vote solennel sur l
+ a motion de censure déposée par Mme Chatelain\, Mme Panot\, M. Peu et 1
+ 15 députés\n- Vote solennel sur la motion de censure déposée par M. V
+ allaud et 60 députés\n- Suite de la discussion\, en nouvelle lecture\, 
+ du projet de loi de financement de la sécurité sociale (PLFSS) pour 202
+ 7\n- Discussion de deux motions de censure déposées en application de l
+ 'article 49\, alinéa 3\, de la Constitution (nouvelle lecture de la prem
+ ière partie du PLF…\n- Vote sur la motion de censure déposée par Mme
+  Panot\, Mme Chatelain\, M. Peu et 113 députés\n- Vote sur la motion de
+  censure déposée par M. Vallaud et 60 députés\n- Suite de la nouvelle
+  lecture du projet de loi de finances pour 2027\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19871393_6b1f9e80034ad.1er
+ e-seance--motions-de-censure-sur-le-plfss-2027--projet-de-loi-de-finances
+ -pour-2027-nouvelle-l-14-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31170@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T090000
+DTEND;TZID=Europe/Paris:20261214T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19873699_6b2000f1b62bd.2em
+ e-seance--garantir-l-information-et-la-protection-des-victimes-de-violenc
+ es-sexistes-et-sexuelle-14-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462040@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T100000
+DTEND;TZID=Europe/Paris:20261214T120000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Georges Fotinos\, ancien inspecteur d’académie-inspecteu
+ r pédagogique régional (IA-IPR)\, chargé de…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Georges Fotinos\, anci
+ en inspecteur d’académie-inspecteur pédagogique régional (IA-IPR)\, 
+ chargé de…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19871659_6b1fae62153e2.ren
+ forcer-la-protection-des-personnels-educatifs--auditions-diverses-14-dece
+ mbre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462056@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T100000
+DTEND;TZID=Europe/Paris:20261214T120000
+SUMMARY:Autre réunion : Ministère de la justice – service statistique 
+ ministériel de la justice – M. Pascal Chevalier\, chef du service\, et
+  M. Thierry Ziliotto\,…
+DESCRIPTION:Ministère de la justice – service statistique ministériel 
+ de la justice – M. Pascal Chevalier\, chef du service\, et M. Thierry Z
+ iliotto\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462041@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T110000
+DTEND;TZID=Europe/Paris:20261214T130000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Jean-Pierre Bellon\, président du Centre de ressources et 
+ d’études systémiques contre les…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Jean-Pierre Bellon\, p
+ résident du Centre de ressources et d’études systémiques contre les
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462057@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T110000
+DTEND;TZID=Europe/Paris:20261214T130000
+SUMMARY:Autre réunion : Ministère de l’enseignement supérieur\, de la
+  recherche et de l’espace – Direction générale de l'enseignement su
+ périeur et de l'insertion…
+DESCRIPTION:Ministère de l’enseignement supérieur\, de la recherche et
+  de l’espace – Direction générale de l'enseignement supérieur et d
+ e l'insertion…\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462042@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T120000
+DTEND;TZID=Europe/Paris:20261214T140000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, du rectorat de l'académie de Nice\, MM Jean-Claude Nicolas\, che
+ f du pôle Valeurs de la République\, et…
+DESCRIPTION:Audition\, ouverte à la presse\, du rectorat de l'académie d
+ e Nice\, MM Jean-Claude Nicolas\, chef du pôle Valeurs de la République
+ \, et…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462020@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T150000
+DTEND;TZID=Europe/Paris:20261214T170000
+SUMMARY:Autre réunion : Audition de M. Cédric Audenis directeur des étu
+ des et synthèses économiques de l’Institut national de la statistique
+  et des études…
+DESCRIPTION:Audition de M. Cédric Audenis directeur des études et synth
+ èses économiques de l’Institut national de la statistique et des étu
+ des…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462021@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T180000
+SUMMARY:Autre réunion : Audition de Mme Karima Delli\, présidente de l'a
+ ssociation Respire\, accompagnée de M. Tony Renucci\, directeur généra
+ l.
+DESCRIPTION:Audition de Mme Karima Delli\, présidente de l'association Re
+ spire\, accompagnée de M. Tony Renucci\, directeur général.\n\nSource 
+ : Assemblée nationale (agenda officiel). Horaires susceptibles d’évol
+ uer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31125@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T193000
+SUMMARY:ANNULÉ – Séance publique : Discussion\, sous réserve de leur 
+ dépôt\, des conclusions de la commission mixte paritaire sur la proposi
+ tion de loi visant à garantir…
+DESCRIPTION:Ordre du jour :\n- Discussion\, sous réserve de leur dépôt\
+ , des conclusions de la commission mixte paritaire sur la proposition de 
+ loi visant à garantir l’information et la…\n- Discussion du projet d
+ e loi\, adopté par le Sénat après engagement de la procédure accélé
+ rée\, relatif à la régulation de l’enseignement supérieur privé\n\
+ nSource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31150@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T160000
+DTEND;TZID=Europe/Paris:20261214T193000
+SUMMARY:Séance publique : Discussion\, sur le rapport de la commission mi
+ xte paritaire\, de la proposition de loi visant à garantir l’informati
+ on et la protection…
+DESCRIPTION:Ordre du jour :\n- Discussion\, sur le rapport de la commissio
+ n mixte paritaire\, de la proposition de loi visant à garantir l’infor
+ mation et la protection effective des victimes…\n- Discussion\, sur le 
+ rapport de la commission mixte paritaire\, de la proposition de loi visan
+ t à moderniser et rééquilibrer le fonctionnement du titre-restaurant\n
+ - Éventuellement\, discussion sur le rapport de la commission mixte pari
+ taire\, de la proposition de loi visant au renforcement de l'attractivit
+ é de l'épargne…\n- Discussion\, sur le rapport de la commission mixte
+  paritaire\, du projet de loi relatif à la résilience des infrastructur
+ es critiques et au renforcement de la…\n- Discussion du projet de loi\,
+  adopté par le Sénat\, autorisant l’approbation de l’accord entre l
+ e Gouvernement de la République française et le Gouvernement de…\n- S
+ uite de la discussion\, en nouvelle lecture\, du projet de loi de finance
+ ment de la sécurité sociale (PLFSS) pour 2027\n- Discussion du projet d
+ e loi\, adopté par le Sénat\, après engagement de la procédure accél
+ érée\, autorisant l’approbation de la convention entre le Gouvernemen
+ t…\n- Suite de la nouvelle lecture du projet de loi de finances pour 20
+ 27\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31126@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261214T213000
+DTEND;TZID=Europe/Paris:20261214T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, sous rése
+ rve de leur dépôt\, des conclusions de la commission mixte paritaire su
+ r la proposition de loi visant à…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sous réserve de l
+ eur dépôt\, des conclusions de la commission mixte paritaire sur la pro
+ position de loi visant à garantir l’information…\n- Suite de la disc
+ ussion du projet de loi\, adopté par le Sénat après engagement de la p
+ rocédure accélérée\, relatif à la régulation de l’enseignement su
+ périeur…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31151@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261214T213000
+DTEND;TZID=Europe/Paris:20261214T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion\, sur le rap
+ port de la commission mixte paritaire\, de la proposition de loi visant 
+ à garantir l’information et la…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, sur le rapport de 
+ la commission mixte paritaire\, de la proposition de loi visant à garant
+ ir l’information et la protection effective…\n- Suite de la discussio
+ n\, sur le rapport de la commission mixte paritaire\, du projet de loi re
+ latif à la résilience des infrastructures critiques et au…\n- Suite d
+ e la discussion\, sur le rapport de la commission mixte paritaire\, de la
+  proposition de loi visant à moderniser et rééquilibrer le fonctionnem
+ ent du…\n- Suite de la discussion\, sur le rapport de la commission mix
+ te paritaire\, de la proposition de loi visant au renforcement de l'attra
+ ctivité de l'épargne…\n- Suite de la discussion du projet de loi\, ad
+ opté par le Sénat\, autorisant l’approbation de l’accord entre le G
+ ouvernement de la République française et le…\n- Suite de la discussi
+ on du projet de loi\, adopté par le Sénat\, après engagement de la pro
+ cédure accélérée\, autorisant l’approbation de la convention entre 
+ le…\n- Suite de la discussion\, en nouvelle lecture\, du projet de loi 
+ de financement de la sécurité sociale (PLFSS) pour 2027\n- Suite de la 
+ nouvelle lecture du projet de loi de finances pour 2027\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31183@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T090000
+DTEND;TZID=Europe/Paris:20261215T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19875452_6b214462140ef.1er
+ e-seance--questions-au-gouvernement--renforcement-de-l-attractivite-de-l-
+ epargne-salariale--re-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462055@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T093000
+DTEND;TZID=Europe/Paris:20261215T113000
+SUMMARY:CMP : Nomination du bureau
+DESCRIPTION:Nomination du bureau\n\nSource : Assemblée nationale (agenda 
+ officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:CMP
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462064@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T093000
+DTEND;TZID=Europe/Paris:20261215T113000
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition de Google et YouTube – M. Arnaud Vergnes et Mme Sarah Cledy\
+ , responsables des affaires publiques et institutionnelles.
+DESCRIPTION:Audition de Google et YouTube – M. Arnaud Vergnes et Mme Sar
+ ah Cledy\, responsables des affaires publiques et institutionnelles.\n\nS
+ ource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461841@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T110000
+DTEND;TZID=Europe/Paris:20261215T130000
+SUMMARY:France-Maurice : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:France-Maurice
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462066@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T140000
+DTEND;TZID=Europe/Paris:20261215T160000
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition du Bureau de liaison des industries cinématographiques (Blic)
+  –Mme Sidonie Dumas\, présidente du Blic et présidente de…
+DESCRIPTION:Audition du Bureau de liaison des industries cinématographiqu
+ es (Blic) –Mme Sidonie Dumas\, présidente du Blic et présidente de…
+ \n\nSource : Assemblée nationale (agenda officiel). Horaires susceptible
+ s d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462091@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T140000
+DTEND;TZID=Europe/Paris:20261215T160000
+SUMMARY:Missions d'information sur les drones et la lutte anti-drone : Aud
+ ition du Général de division Benoît Aumonnier\, adjoint au commandant 
+ du Commandement du combat futur.
+DESCRIPTION:Audition du Général de division Benoît Aumonnier\, adjoint 
+ au commandant du Commandement du combat futur.\n\nSource : Assemblée nat
+ ionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Missions d'information sur les drones et la lutte anti-drone
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462067@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T144500
+DTEND;TZID=Europe/Paris:20261215T164500
+SUMMARY:Mission d'information : Arcom : nouveaux usages\, nouveaux enjeux 
+ : Audition du Bureau de liaison des organisations du cinéma (Bloc) – M
+ . Stéphane Demoustier\, coprésident et membre du conseil…
+DESCRIPTION:Audition du Bureau de liaison des organisations du cinéma (Bl
+ oc) – M. Stéphane Demoustier\, coprésident et membre du conseil…\n\
+ nSource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information : Arcom : nouveaux usages\, nouveaux enj
+ eux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462079@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T145000
+DTEND;TZID=Europe/Paris:20261215T165000
+SUMMARY:Affaires économiques : Examen\, en application de l’article 88 
+ du Règlement\, des amendements restant en discussion\, en nouvelle lectu
+ re\, sur le projet de loi\,…
+DESCRIPTION:Examen\, en application de l’article 88 du Règlement\, des 
+ amendements restant en discussion\, en nouvelle lecture\, sur le projet d
+ e loi\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462092@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T150000
+DTEND;TZID=Europe/Paris:20261215T170000
+SUMMARY:Missions d'information sur les drones et la lutte anti-drone : Aud
+ ition de M. Frédéric Dussart\, executive vice president Defence and Sec
+ urity et Mme Barbara Goarant\, directrice marketing et…
+DESCRIPTION:Audition de M. Frédéric Dussart\, executive vice president D
+ efence and Security et Mme Barbara Goarant\, directrice marketing et…\n
+ \nSource : Assemblée nationale (agenda officiel). Horaires susceptibles 
+ d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Missions d'information sur les drones et la lutte anti-drone
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31127@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T150000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Discussion sur
+  le rapport de la commission mixte paritaire\, de la proposition de loi v
+ isant au renforcement de l'attractivité de l'épargne salariale et à la
+ …\n- Discussion\, sous réserve de leur dépôt\, des conclusions de la
+  commission mixte paritaire sur le projet de loi relatif à la résilienc
+ e des infrastructures…\n- Éventuellement\, discussion\, sur le rapport
+  de la commission mixte paritaire\, du projet de loi visant la relance et
+  la décentralisation du logement\n- Nouvelle lecture du projet de loi vi
+ sant la relance et la décentralisation du logement\n- Discussion\, sous 
+ réserve de leur dépôt\, des conclusions de la commission mixte paritai
+ re sur la proposition de loi visant à garantir l’information et la…\
+ n- Discussion du projet de loi\, adopté par le Sénat\, relatif à la r
+ égulation de l’enseignement supérieur privé\n\nSource : Assemblée n
+ ationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19879429_6b219fc8c18d9.2em
+ e-seance--relance-et-decentralisation-du-logement
+nouvelle-lecture-suite-
+ 15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462058@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T160000
+DTEND;TZID=Europe/Paris:20261215T180000
+SUMMARY:Autre réunion : Table ronde de syndicats étudiants – lycéens
+DESCRIPTION:Table ronde de syndicats étudiants – lycéens\n\nSource : A
+ ssemblée nationale (agenda officiel). Horaires susceptibles d’évoluer
+ .
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462095@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T160000
+DTEND;TZID=Europe/Paris:20261215T180000
+SUMMARY:Mission d'information"flash" sur la préparation de la France à l
+ a démultiplication des ingérences étrangères grâce à l'intelligence
+  artificielle\, notamment dans la perspective des échéances électorale
+ s 2027 : Audition de Mme Serena Villata\, directrice de recherche au CNRS
+ .
+DESCRIPTION:Audition de Mme Serena Villata\, directrice de recherche au CN
+ RS.\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information"flash" sur la préparation de la France 
+ à la démultiplication des ingérences étrangères grâce à l'intellig
+ ence artificielle\, notamment dans la perspective des échéances électo
+ rales 2027
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461685@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:ANNULÉ – Défense : Audition\, ouverte à la presse\, de Mme Al
+ ice Rufo\, ministre déléguée auprès de la ministre des Armées et des
+  Anciens combattants (cycle «…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Alice Rufo\, ministre
+  déléguée auprès de la ministre des Armées et des Anciens combattant
+ s (cycle «…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462043@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:ANNULÉ – Défense : Audition\, ouverte à la presse\, de Mme Al
+ ice Rufo\, ministre déléguée auprès de la ministre des Armées et des
+  Anciens combattants (cycle «…
+DESCRIPTION:Audition\, ouverte à la presse\, de Mme Alice Rufo\, ministre
+  déléguée auprès de la ministre des Armées et des Anciens combattant
+ s (cycle «…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462103@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163000
+DTEND;TZID=Europe/Paris:20261215T183000
+SUMMARY:Autre réunion : Table ronde des services départementaux d’ince
+ ndie et de secours : – Service Départemental d'Incendie et de Secours 
+ de la Gironde (SDIS…
+DESCRIPTION:Table ronde des services départementaux d’incendie et de se
+ cours : – Service Départemental d'Incendie et de Secours de la Gironde
+  (SDIS…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461915@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163500
+DTEND;TZID=Europe/Paris:20261215T183500
+SUMMARY:Culture et éducation : Examen de la proposition de loi visant à 
+ créer une amende de responsabilisation scolaire (n° 3514) (Mme Béatric
+ e Piron\, rapporteure)
+DESCRIPTION:Examen de la proposition de loi visant à créer une amende de
+  responsabilisation scolaire (n° 3514) (Mme Béatrice Piron\, rapporteur
+ e)\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19876550_6b215a4b91f3f.com
+ mission-des-affaires-culturelles--creer-une-amende-de-responsabilisation-
+ scolaire--autonomie-de-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461931@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163500
+DTEND;TZID=Europe/Paris:20261215T183500
+SUMMARY:Lois : Audition de M. Louis Laugier\, directeur général de la po
+ lice nationale et du Général d'armée Hubert Bonneau\, directeur géné
+ ral de la…
+DESCRIPTION:Audition de M. Louis Laugier\, directeur général de la polic
+ e nationale et du Général d'armée Hubert Bonneau\, directeur général
+  de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19876526_6b215a0f4515e.com
+ mission-des-lois--travaux-d-enquete-menes-sur-les-evenements-lies-aux-man
+ ifestations-du-17-octob-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462031@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T163500
+DTEND;TZID=Europe/Paris:20261215T183500
+SUMMARY:Délégation de l'Assemblée nationale aux droits des femmes et à
+  l'égalité des chances entre les hommes et les femmes : Table ronde\, o
+ uverte à la presse\, des représentants des partenaires sociaux sur le p
+ rojet de loi de transposition de la directive dite «…
+DESCRIPTION:Table ronde\, ouverte à la presse\, des représentants des pa
+ rtenaires sociaux sur le projet de loi de transposition de la directive d
+ ite «…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19876498_6b2159dd88966.del
+ egation-aux-droits-des-femmes--transposition-de-la-directive-dite--transp
+ arence-des-remuneratio-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Délégation de l'Assemblée nationale aux droits des femmes e
+ t à l'égalité des chances entre les hommes et les femmes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462112@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T164000
+DTEND;TZID=Europe/Paris:20261215T184000
+SUMMARY:Affaires sociales : Table ronde sur le rôle des facteurs environn
+ ementaux dans la recrudescence des épidémies
+DESCRIPTION:Table ronde sur le rôle des facteurs environnementaux dans la
+  recrudescence des épidémies\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19876648_6b215a847f73f.com
+ mission-des-affaires-sociales--role-des-facteurs-environnementaux-dans-la
+ -recrudescence-des-epid-15-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462087@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T170000
+DTEND;TZID=Europe/Paris:20261215T190000
+SUMMARY:Autre réunion : Thales M. Philippe Vallée\, directeur général 
+ adjoint cybersécurité et identité numérique
+DESCRIPTION:Thales M. Philippe Vallée\, directeur général adjoint cyber
+ sécurité et identité numérique\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462059@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T173000
+DTEND;TZID=Europe/Paris:20261215T193000
+SUMMARY:Autre réunion : Table ronde d’associations de protection des en
+ fants
+DESCRIPTION:Table ronde d’associations de protection des enfants\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462104@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T180000
+DTEND;TZID=Europe/Paris:20261215T200000
+SUMMARY:Autre réunion : Table ronde des Défense des forêts contre les i
+ ncendies : – DFCI Nouvelle-Aquitaine et DFCI de Gironde – M. Pierre M
+ acé\, directeur – DFCI…
+DESCRIPTION:Table ronde des Défense des forêts contre les incendies : 
+ – DFCI Nouvelle-Aquitaine et DFCI de Gironde – M. Pierre Macé\, dire
+ cteur – DFCI…\n\nSource : Assemblée nationale (agenda officiel). Hor
+ aires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461872@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261215T183000
+DTEND;TZID=Europe/Paris:20261215T203000
+SUMMARY:ANNULÉ – Affaires économiques : Examen du projet de loi portan
+ t diverses dispositions d'adaptation au droit de l’Union européenne en
+  matière économique\, financière\,…
+DESCRIPTION:Examen du projet de loi portant diverses dispositions d'adapta
+ tion au droit de l’Union européenne en matière économique\, financi
+ ère\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461873@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261215T213000
+DTEND;TZID=Europe/Paris:20261215T233000
+SUMMARY:ANNULÉ – Affaires économiques : Suite de l'examen du projet de
+  loi portant diverses dispositions d'adaptation au droit de l’Union eur
+ opéenne en matière économique\,…
+DESCRIPTION:Suite de l'examen du projet de loi portant diverses dispositio
+ ns d'adaptation au droit de l’Union européenne en matière économique
+ \,…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscep
+ tibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461932@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T213000
+DTEND;TZID=Europe/Paris:20261215T233000
+SUMMARY:Lois : Examen de la proposition de loi visant à simplifier le ré
+ gime des nullités en procédure pénale (n° 3234) (M. Laurent Marcangel
+ i\,…
+DESCRIPTION:Examen de la proposition de loi visant à simplifier le régim
+ e des nullités en procédure pénale (n° 3234) (M. Laurent Marcangeli\,
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19879441_6b21a058c8e58.com
+ mission-des-lois--simplifier-le-regime-des-nullites-en-procedure-penale-1
+ 5-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31128@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T213000
+DTEND;TZID=Europe/Paris:20261215T230000
+SUMMARY:Séance publique : Suite de la nouvelle lecture du projet de loi v
+ isant la relance et la décentralisation du logement
+DESCRIPTION:Ordre du jour :\n- Suite de la nouvelle lecture du projet de l
+ oi visant la relance et la décentralisation du logement\n- Suite de la d
+ iscussion\, sur le rapport de la commission mixte paritaire\, de la propo
+ sition de loi visant au renforcement de l'attractivité de l'épargne…\
+ n- Suite de la discussion du projet de loi\, adopté par le Sénat après
+  engagement de la procédure accélérée\, relatif à la régulation de 
+ l’enseignement supérieur…\n- Questions au Gouvernement\n- Suite de l
+ a discussion du projet de loi\, adopté par le Sénat\, relatif à la ré
+ gulation de l’enseignement supérieur privé\n\nSource : Assemblée nat
+ ionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDFL462030@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T083000
+DTEND;TZID=Europe/Paris:20261216T103000
+SUMMARY:Handicap et inclusion : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Handicap et inclusion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461684@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Défense : Examen\, ouvert à la presse\, du rapport de la mission
+  d’information sur l’avenir de la cavalerie (MM. Michel Criaud et Rom
+ ain Tonussi\,…
+DESCRIPTION:Examen\, ouvert à la presse\, du rapport de la mission d’in
+ formation sur l’avenir de la cavalerie (MM. Michel Criaud et Romain Ton
+ ussi\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880914_6b2243a43d6a0.com
+ mission-de-la-defense--rapport-de-la-mission-d-information-sur-l-avenir-d
+ e-la-cavalerie-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461868@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Affaires étrangères : Présentation\, ouverte à la presse\, du 
+ bilan annuel d’activité des délégations françaises auprès de l’U
+ nion interparlementaire et des…
+DESCRIPTION:Présentation\, ouverte à la presse\, du bilan annuel d’act
+ ivité des délégations françaises auprès de l’Union interparlementa
+ ire et des…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880938_6b2243ab1feac.com
+ mission-des-affaires-etrangeres--bilan-annuel-d-activite-des-delegations-
+ francaises-aupres-de-l--16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461916@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Culture et éducation : Table ronde sur le thème « les 40 ans du
+  baccalauréat professionnel : a-t-il atteint ses objectifs ? » réuniss
+ ant M. Lorenzo Bonoli\,…
+DESCRIPTION:Table ronde sur le thème « les 40 ans du baccalauréat profe
+ ssionnel : a-t-il atteint ses objectifs ? » réunissant M. Lorenzo Bonol
+ i\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880890_6b2242f5871c2.com
+ mission-des-affaires-culturelles--table-ronde-sur-le-theme--les-40-ans-du
+ -baccalaureat-professi-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461933@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Lois : Examen de la proposition de loi visant à renforcer la rép
+ onse pénale contre les narcotrafiquants (n° 3515) (Mme Agnès Firmin Le
+  Bodo\,…
+DESCRIPTION:Examen de la proposition de loi visant à renforcer la répons
+ e pénale contre les narcotrafiquants (n° 3515) (Mme Agnès Firmin Le Bo
+ do\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880902_6b224381c5977.com
+ mission-des-lois--examen-de-diverses-propositions-de-loi-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461943@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T110000
+SUMMARY:Développement durable : Désignation de rapporteurs sur la missio
+ n flash sur la gestion des événements climatiques de l’été 2026 et 
+ les moyens d’y faire face à…
+DESCRIPTION:Désignation de rapporteurs sur la mission flash sur la gestio
+ n des événements climatiques de l’été 2026 et les moyens d’y fair
+ e face à…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880926_6b2243aa480e9.com
+ mission-du-developpement-durable--impact-du-systeme-europeen-de-gestion-d
+ es-frontieres--ees--s-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31169@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T123000
+SUMMARY:Séance publique : Suite de la discussion\, en nouvelle lecture\, 
+ du projet de loi de financement de la sécurité sociale (PLFSS) pour 202
+ 7
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion\, en nouvelle lectur
+ e\, du projet de loi de financement de la sécurité sociale (PLFSS) pour
+  2027\n- Discussion de deux motions de censure déposées en application 
+ de l'article 49\, alinéa 3\, de la Constitution (nouvelle lecture de la 
+ deuxième partie du projet…\n- Suite de la nouvelle lecture du projet d
+ e loi de finances pour 2027\n- Vote sur la motion de censure déposée pa
+ r M. Peu\, Mme Panot\, Mme Chatelain et 115 députés\n- Vote sur la moti
+ on de censure déposée par M. Vallaud et 60 députés\n- Discussion de d
+ eux motions de censure déposées en application de l'article 49\, aliné
+ a 3\, de la Constitution (nouvelle lecture de la seconde partie et ensemb
+ le…\n- Vote sur la motion de censure déposée par Mme Chatelain\, Mme 
+ Panot\, M. Peu et 115 députés\n\nSource : Assemblée nationale (agenda 
+ officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19880637_6b22417fe068e.1er
+ e-seance--motions-de-censure-sur-le-plfss-2027-et-sur-le-plf-2027--16-dec
+ embre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31184@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T090000
+DTEND;TZID=Europe/Paris:20261216T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19885767_6b229f0ba0532.2em
+ e-seance--relance-et-decentralisation-du-logement-nouvelle-lecture-suite-
+ -engagement-de-res-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462065@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T091500
+DTEND;TZID=Europe/Paris:20261216T111500
+SUMMARY:Finances : Examen de la proposition de résolution européenne vis
+ ant à renforcer la transparence fiscale publique des multinationales dan
+ s l’Union…
+DESCRIPTION:Examen de la proposition de résolution européenne visant à 
+ renforcer la transparence fiscale publique des multinationales dans l’U
+ nion…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19881436_6b224681582e2.com
+ mission-des-finances--renforcer-la-transparence-fiscale-publique-des-mult
+ inationales-dans-l-unio-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461929@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:ANNULÉ – Affaires sociales : Examen de la proposition de loi vi
+ sant à ce que toute amende soit payée (n° 3516) (Mme Nathalie Colin Oe
+ sterlé\, rapporteure)
+DESCRIPTION:Examen de la proposition de loi visant à ce que toute amende 
+ soit payée (n° 3516) (Mme Nathalie Colin Oesterlé\, rapporteure)\n\nSo
+ urce : Assemblée nationale (agenda officiel). Horaires susceptibles d’
+ évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462080@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:Affaires économiques : Nomination d’un rapporteur sur le projet
+  de nomination\, en application de l’article 13 de la Constitution\, de
+  M. Éric Bothorel aux…
+DESCRIPTION:Nomination d’un rapporteur sur le projet de nomination\, en 
+ application de l’article 13 de la Constitution\, de M. Éric Bothorel a
+ ux…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscep
+ tibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19883369_6b225f995a5b6.com
+ mission-des-affaires-economiques--m-alain-di-crescenzo-president-de-cci-f
+ rance-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462113@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T093000
+DTEND;TZID=Europe/Paris:20261216T113000
+SUMMARY:Affaires sociales : Création d’une mission « flash » sur la g
+ ouvernance du régime de retraite des artistes-auteurs
+DESCRIPTION:Création d’une mission « flash » sur la gouvernance du r
+ égime de retraite des artistes-auteurs\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19881674_6b2249c925421.com
+ mission-des-affaires-sociales--proposition-de-loi-visant-a-ce-que-toute-a
+ mende-soit-payee--prop-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462094@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T100000
+DTEND;TZID=Europe/Paris:20261216T120000
+SUMMARY:Mission d'information sur l'ouverture de la voie du Nord et les en
+ jeux de défense : Audition de M. Bertrand Bey\, directeur des Affaires p
+ ubliques de CMA-CGM.
+DESCRIPTION:Audition de M. Bertrand Bey\, directeur des Affaires publiques
+  de CMA-CGM.\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur l'ouverture de la voie du Nord et le
+ s enjeux de défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462107@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T103000
+DTEND;TZID=Europe/Paris:20261216T123000
+SUMMARY:Développement durable : Audition de M. Stéphane Delpeyrat-Vincen
+ t\, maire de Saint-Médard-en-Jalles\, de Mme Marylène Moucheron\, maire
+  de Die\, de M. Pascal Baudin\,…
+DESCRIPTION:Audition de M. Stéphane Delpeyrat-Vincent\, maire de Saint-M
+ édard-en-Jalles\, de Mme Marylène Moucheron\, maire de Die\, de M. Pasc
+ al Baudin\,…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461869@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T110000
+DTEND;TZID=Europe/Paris:20261216T130000
+SUMMARY:ANNULÉ – Affaires étrangères : Présentation\, ouverte à la 
+ presse\, du bilan annuel d’activité des délégations françaises aupr
+ ès de l’Union interparlementaire et des…
+DESCRIPTION:Présentation\, ouverte à la presse\, du bilan annuel d’act
+ ivité des délégations françaises auprès de l’Union interparlementa
+ ire et des…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461874@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T110000
+DTEND;TZID=Europe/Paris:20261216T130000
+SUMMARY:Affaires économiques : Audition de M. Alain Di Crescenzo\, prési
+ dent de CCI France.
+DESCRIPTION:Audition de M. Alain Di Crescenzo\, président de CCI France.\
+ n\nSource : Assemblée nationale (agenda officiel). Horaires susceptibles
+  d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19881693_6b224a24af72e.com
+ mission-des-affaires-economiques--m-franck-lebeugle-directeur-general-de-
+ l-association-francai-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461875@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T110000
+DTEND;TZID=Europe/Paris:20261216T130000
+SUMMARY:ANNULÉ – Affaires économiques : Suite de l’examen projet de 
+ loi portant diverses dispositions d'adaptation au droit de l’Union euro
+ péenne en matière économique\,…
+DESCRIPTION:Suite de l’examen projet de loi portant diverses disposition
+ s d'adaptation au droit de l’Union européenne en matière économique\
+ ,…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscept
+ ibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462115@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T133000
+DTEND;TZID=Europe/Paris:20261216T153000
+SUMMARY:Mission d'information sur l'attractivité scientifique et universi
+ taire de la France dans un contexte de compétition mondiale : Audition d
+ es représentants de l'Agence pour l’enseignement français à l’étr
+ anger (aefe) : M. Alexandre Morois\, directeur général de…
+DESCRIPTION:Audition des représentants de l'Agence pour l’enseignement 
+ français à l’étranger (aefe) : M. Alexandre Morois\, directeur gén
+ éral de…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur l'attractivité scientifique et univ
+ ersitaire de la France dans un contexte de compétition mondiale
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462048@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T140000
+DTEND;TZID=Europe/Paris:20261216T160000
+SUMMARY:Autre réunion : Audition de M. Jacques Baudrier\, adjoint au mair
+ e de Paris chargé du logement\, de la rénovation thermique\, de l'encad
+ rement des loyers et…
+DESCRIPTION:Audition de M. Jacques Baudrier\, adjoint au maire de Paris ch
+ argé du logement\, de la rénovation thermique\, de l'encadrement des lo
+ yers et…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462108@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T140000
+DTEND;TZID=Europe/Paris:20261216T160000
+SUMMARY:Mission d'information « Préparer le conflit de demain : du MCO d
+ e contrat au MCO de combat » : Audition des représentants d'Airbus : M.
+  Fabien Menant\, directeur des affaires publiques France\, M. Axel Nicola
+ s\, responsable des affaires…
+DESCRIPTION:Audition des représentants d'Airbus : M. Fabien Menant\, dire
+ cteur des affaires publiques France\, M. Axel Nicolas\, responsable des a
+ ffaires…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information « Préparer le conflit de demain : du M
+ CO de contrat au MCO de combat »
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462117@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T140000
+DTEND;TZID=Europe/Paris:20261216T160000
+SUMMARY:Autre réunion : Audition conjointe : -- CCI France: M. Luc Chouzy
+ \, directeur Entreprises\; Mme Louise Olnois\, directrice Affaires publiq
+ ues et territoires\;…
+DESCRIPTION:Audition conjointe : -- CCI France: M. Luc Chouzy\, directeur 
+ Entreprises\; Mme Louise Olnois\, directrice Affaires publiques et territ
+ oires\;…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462093@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T143000
+DTEND;TZID=Europe/Paris:20261216T163000
+SUMMARY:Missions d'information sur les drones et la lutte anti-drone : Aud
+ ition de M. Olivier Prat\, directeur général de CILAS.
+DESCRIPTION:Audition de M. Olivier Prat\, directeur général de CILAS.\n\
+ nSource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Missions d'information sur les drones et la lutte anti-drone
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462116@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T143000
+DTEND;TZID=Europe/Paris:20261216T163000
+SUMMARY:Mission d'information sur l'attractivité scientifique et universi
+ taire de la France dans un contexte de compétition mondiale : Audition d
+ es représentants de la Commission permanente du Conseil national des uni
+ versités (CP-CNU) : Mme Anne Joulain\, présidente de la…
+DESCRIPTION:Audition des représentants de la Commission permanente du Con
+ seil national des universités (CP-CNU) : Mme Anne Joulain\, présidente 
+ de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur l'attractivité scientifique et univ
+ ersitaire de la France dans un contexte de compétition mondiale
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461934@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T144500
+DTEND;TZID=Europe/Paris:20261216T164500
+SUMMARY:Lois : Suite de l’ordre du jour du matin.
+DESCRIPTION:Suite de l’ordre du jour du matin.\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19885020_6b2294513e746.com
+ mission-des-lois--examen-de-diverses-propositions-de-loi-suite-16-decembr
+ e-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461917@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T145000
+DTEND;TZID=Europe/Paris:20261216T165000
+SUMMARY:Culture et éducation : Audition de M. Martin Ajdari\, président 
+ de l’Autorité de régulation de la communication audiovisuelle et num
+ érique (Arcom)\, sur le rapport…
+DESCRIPTION:Audition de M. Martin Ajdari\, président de l’Autorité de 
+ régulation de la communication audiovisuelle et numérique (Arcom)\, sur
+  le rapport…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19885008_6b22941c47c91.com
+ mission-des-affaires-culturelles--m-martin-ajdari-president-de-l-autorite
+ -de-regulation-de-la--16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462049@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T150000
+DTEND;TZID=Europe/Paris:20261216T170000
+SUMMARY:Autre réunion : Audition de la Direction de l’habitat\, de l’
+ urbanisme et des paysages (DHUP).
+DESCRIPTION:Audition de la Direction de l’habitat\, de l’urbanisme et 
+ des paysages (DHUP).\n\nSource : Assemblée nationale (agenda officiel). 
+ Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462118@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T150000
+DTEND;TZID=Europe/Paris:20261216T170000
+SUMMARY:ANNULÉ – Autre réunion : Table ronde : -- confédération des 
+ commerçants de France (CDF): M. Pierre Bosche\, président\; Mme Laure B
+ runet - Ruinart de Brimont\,…
+DESCRIPTION:Table ronde : -- confédération des commerçants de France (C
+ DF): M. Pierre Bosche\, président\; Mme Laure Brunet - Ruinart de Brimon
+ t\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461760@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T150500
+DTEND;TZID=Europe/Paris:20261216T170500
+SUMMARY:Commission des affaires européennes : Nécessité pour l’Union 
+ européenne de se donner les moyens financiers\, industriels et politique
+ s de déployer une infrastructure…
+DESCRIPTION:Nécessité pour l’Union européenne de se donner les moyens
+  financiers\, industriels et politiques de déployer une infrastructure
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19885223_6b229732cc725.com
+ mission-des-affaires-europeennes--proposition-de-resolution-europeenne--c
+ ommunication-sur-le-de-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461971@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T150500
+DTEND;TZID=Europe/Paris:20261216T170500
+SUMMARY:Commission d'enquête sur le coût réel des aides sociales et les
+  effets de désincitation au travail engendrés par leur cumul : Audition
+ \, ouverte à la presse\, de M. Jean-Pierre Farandou\, ministre du travai
+ l et des solidarités\, et de Mme Stéphanie Rist\, ministre de…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Jean-Pierre Farandou\,
+  ministre du travail et des solidarités\, et de Mme Stéphanie Rist\, mi
+ nistre de…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19885245_6b22977f96aef.cou
+ t-reel-des-aides-sociales--m-jean-pierre-farandou-ministre-du-travail-et-
+ des-solidarites-et-d-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission d'enquête sur le coût réel des aides sociales et
+  les effets de désincitation au travail engendrés par leur cumul
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462109@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T151500
+DTEND;TZID=Europe/Paris:20261216T171500
+SUMMARY:Mission d'information « Préparer le conflit de demain : du MCO d
+ e contrat au MCO de combat » : Audition des représentants de l'École n
+ ationale supérieure en performance industrielle et maintenance aéronaut
+ ique Bordeaux INP (Enspima)…
+DESCRIPTION:Audition des représentants de l'École nationale supérieure 
+ en performance industrielle et maintenance aéronautique Bordeaux INP (En
+ spima)…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information « Préparer le conflit de demain : du M
+ CO de contrat au MCO de combat »
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461876@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T153000
+DTEND;TZID=Europe/Paris:20261216T173000
+SUMMARY:ANNULÉ – Affaires économiques : Éventuellement\, suite de l
+ ’examen projet de loi portant diverses dispositions d'adaptation au dro
+ it de l’Union européenne en matière…
+DESCRIPTION:Éventuellement\, suite de l’examen projet de loi portant di
+ verses dispositions d'adaptation au droit de l’Union européenne en mat
+ ière…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462060@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T153000
+DTEND;TZID=Europe/Paris:20261216T173000
+SUMMARY:Autre réunion : Audition d’un syndicat du service de la protect
+ ion judiciaire de la jeunesse : SNPES – PJJ /FSU – Mme Marielle Hauch
+ ecorne et Mme Audrey…
+DESCRIPTION:Audition d’un syndicat du service de la protection judiciair
+ e de la jeunesse : SNPES – PJJ /FSU – Mme Marielle Hauchecorne et Mme
+  Audrey…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462137@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T153000
+DTEND;TZID=Europe/Paris:20261216T173000
+SUMMARY:Mission d'information sur l'attractivité scientifique et universi
+ taire de la France dans un contexte de compétition mondiale : Audition d
+ e M. Raphaël Imbert\, directeur général de Campus art Méditerranée.
+DESCRIPTION:Audition de M. Raphaël Imbert\, directeur général de Campus
+  art Méditerranée.\n\nSource : Assemblée nationale (agenda officiel). 
+ Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur l'attractivité scientifique et univ
+ ersitaire de la France dans un contexte de compétition mondiale
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31129@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T153000
+DTEND;TZID=Europe/Paris:20261216T190000
+SUMMARY:Séance publique : Suite de la nouvelle lecture du projet de loi v
+ isant la relance et la décentralisation du logement
+DESCRIPTION:Ordre du jour :\n- Suite de la nouvelle lecture du projet de l
+ oi visant la relance et la décentralisation du logement\n- Questions au 
+ Gouvernement\n- Lecture définitive du projet de loi de financement de la
+  sécurité sociale pour 2027\n- Suite de la discussion\, sur le rapport 
+ de la commission mixte paritaire\, de la proposition de loi visant au ren
+ forcement de l'attractivité de l'épargne…\n- Lecture définitive du p
+ rojet de loi de finances pour 2027\n- Discussion du projet de loi\, adopt
+ é par le Sénat\, autorisant l’approbation de l’accord entre le Gouv
+ ernement de la République française et le Gouvernement de…\n- Discuss
+ ion du projet de loi\, adopté par le Sénat après engagement de la proc
+ édure accélérée\, autorisant l’approbation de la convention entre l
+ e Gouvernement…\n- Éventuellement\, discussion\, sur le rapport de la 
+ CMP\, de la proposition de loi visant au renforcement de l’attractivit
+ é de l’épargne salariale et à la mise en…\n\nSource : Assemblée n
+ ationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462050@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T160000
+DTEND;TZID=Europe/Paris:20261216T180000
+SUMMARY:Autre réunion : Audition de M. Alexandre Dozières\, directeur ad
+ joint du climat\, de l’efficacité énergétique et de l’air à la di
+ rection générale de…
+DESCRIPTION:Audition de M. Alexandre Dozières\, directeur adjoint du clim
+ at\, de l’efficacité énergétique et de l’air à la direction gén
+ érale de…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462119@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T161500
+DTEND;TZID=Europe/Paris:20261216T181500
+SUMMARY:ANNULÉ – Autre réunion : Audition en visioconférence : -- fé
+ dération Marseille Centre: M. Guillaume Sicard\, président\; Mme Marian
+ ne Tiberghien\, chargée de mission…
+DESCRIPTION:Audition en visioconférence : -- fédération Marseille Centr
+ e: M. Guillaume Sicard\, président\; Mme Marianne Tiberghien\, chargée 
+ de mission…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462105@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T163000
+DTEND;TZID=Europe/Paris:20261216T183000
+SUMMARY:Autre réunion : M. Pierre Cordier\, député
+DESCRIPTION:M. Pierre Cordier\, député\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462110@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T163000
+DTEND;TZID=Europe/Paris:20261216T183000
+SUMMARY:Mission d'information « Préparer le conflit de demain : du MCO d
+ e contrat au MCO de combat » : Audition du Général de division Philipp
+ e Le Carff\, sous-chef d'état-major « plans et programmes » de l’Ét
+ at-Major de l’armée de Terre.
+DESCRIPTION:Audition du Général de division Philippe Le Carff\, sous-che
+ f d'état-major « plans et programmes » de l’État-Major de l’armé
+ e de Terre.\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information « Préparer le conflit de demain : du M
+ CO de contrat au MCO de combat »
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461871@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T163500
+DTEND;TZID=Europe/Paris:20261216T183500
+SUMMARY:Commission d'enquête sur le coût réel des aides sociales et les
+  effets de désincitation au travail engendrés par leur cumul : Audition
+  conjointe\, ouverte à la presse\, de M. Stéphane Troussel\, président
+  du conseil départemental de la Seine-Saint-Denis et de M.…
+DESCRIPTION:Audition conjointe\, ouverte à la presse\, de M. Stéphane Tr
+ oussel\, président du conseil départemental de la Seine-Saint-Denis et 
+ de M.…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission d'enquête sur le coût réel des aides sociales et
+  les effets de désincitation au travail engendrés par leur cumul
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462061@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T164500
+DTEND;TZID=Europe/Paris:20261216T184500
+SUMMARY:Autre réunion : Table ronde de syndicats de magistrats
+DESCRIPTION:Table ronde de syndicats de magistrats\n\nSource : Assemblée 
+ nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461870@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T170500
+DTEND;TZID=Europe/Paris:20261216T190500
+SUMMARY:Affaires étrangères : Audition\, à strict huis clos\, de M. Jea
+ n-Noël Barrot\, ministre de l’Europe et des affaires étrangères\, su
+ r la situation internationale.
+DESCRIPTION:Audition\, à strict huis clos\, de M. Jean-Noël Barrot\, min
+ istre de l’Europe et des affaires étrangères\, sur la situation inter
+ nationale.\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462089@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T180000
+DTEND;TZID=Europe/Paris:20261216T200000
+SUMMARY:Mission d'information sur le bilan de la mise en œuvre du rapport
+  « Pour une amélioration de la délivrance des visas » – dit « Herm
+ elin » – et du processus d’externalisation de certains aspects de la
+  délivrance des visas : Audition de Son Excellence M. Sylvain Riquier\, 
+ ambassadeur de France au Cameroun.
+DESCRIPTION:Audition de Son Excellence M. Sylvain Riquier\, ambassadeur de
+  France au Cameroun.\n\nSource : Assemblée nationale (agenda officiel). 
+ Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le bilan de la mise en œuvre du rap
+ port « Pour une amélioration de la délivrance des visas » – dit « 
+ Hermelin » – et du processus d’externalisation de certains aspects d
+ e la délivrance des visas
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462068@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T192000
+DTEND;TZID=Europe/Paris:20261216T212000
+SUMMARY:Finances : Examen\, en lecture définitive\, du projet de loi de f
+ inances pour 2027 (M. Philippe Juvin\, rapporteur général).
+DESCRIPTION:Examen\, en lecture définitive\, du projet de loi de finances
+  pour 2027 (M. Philippe Juvin\, rapporteur général).\n\nSource : Assemb
+ lée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19887420_6b22d1c1c8f83.com
+ mission-des-finances--projet-de-loi-de-finances-pour-2027-lecture-definit
+ ive-16-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finances
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461935@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T210000
+DTEND;TZID=Europe/Paris:20261216T230000
+SUMMARY:ANNULÉ – Lois : Éventuellement\, suite de l’ordre du jour de
+  l’après-midi.
+DESCRIPTION:Éventuellement\, suite de l’ordre du jour de l’après-mid
+ i.\n\nSource : Assemblée nationale (agenda officiel). Horaires susceptib
+ les d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC461877@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T213000
+DTEND;TZID=Europe/Paris:20261216T233000
+SUMMARY:ANNULÉ – Affaires économiques : Éventuellement\, suite de l
+ ’examen projet de loi portant diverses dispositions d'adaptation au dro
+ it de l’Union européenne en matière…
+DESCRIPTION:Éventuellement\, suite de l’examen projet de loi portant di
+ verses dispositions d'adaptation au droit de l’Union européenne en mat
+ ière…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31130@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261216T213000
+DTEND;TZID=Europe/Paris:20261216T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la nouvelle lecture du pro
+ jet de loi visant la relance et la décentralisation du logement
+DESCRIPTION:Ordre du jour :\n- Suite de la nouvelle lecture du projet de l
+ oi visant la relance et la décentralisation du logement\n- Suite de la d
+ iscussion de la lecture définitive du projet de loi de financement de la
+  sécurité sociale pour 2027\n- Suite de la discussion de la lecture dé
+ finitive du projet de loi de finances pour 2027\n- Suite de la discussion
+ \, sur le rapport de la commission mixte paritaire\, de la proposition de
+  loi visant au renforcement de l'attractivité de l'épargne…\n- Suite 
+ de la discussion du projet de loi\, adopté par le Sénat après engageme
+ nt de la procédure accélérée\, relatif à la régulation de l’ensei
+ gnement supérieur…\n\nSource : Assemblée nationale (agenda officiel).
+  Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462016@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T110000
+SUMMARY:mission d’information sur l’avenir\, la gestion et la gouverna
+ nce du foncier agricole : Table ronde – Terre de liens M. Tanguy Martin
+ \, médiateur foncier Pays de la Loire\, chargé de plaidoyer nationale 
+ – Association pour…
+DESCRIPTION:Table ronde – Terre de liens M. Tanguy Martin\, médiateur f
+ oncier Pays de la Loire\, chargé de plaidoyer nationale – Association 
+ pour…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:mission d’information sur l’avenir\, la gestion et la gouv
+ ernance du foncier agricole
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462086@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T110000
+SUMMARY:Autre réunion : Audition de Mme Anne-Cécile Rigail\, cheffe du s
+ ervice des risques technologiques\, et M. Guillaume Gay\, adjoint à la c
+ heffe du bureau du…
+DESCRIPTION:Audition de Mme Anne-Cécile Rigail\, cheffe du service des ri
+ sques technologiques\, et M. Guillaume Gay\, adjoint à la cheffe du bure
+ au du…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462096@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T110000
+SUMMARY:Autre réunion : Audition du vice-amiral Cyril Palfray Aubin de Ja
+ urias\, adjoint au directeur des ressources humaines du ministère des Ar
+ mées et des…
+DESCRIPTION:Audition du vice-amiral Cyril Palfray Aubin de Jaurias\, adjoi
+ nt au directeur des ressources humaines du ministère des Armées et des
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462123@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T110000
+SUMMARY:Autre réunion : Audition conjointe d’associations représentati
+ ves des collectivités : M. Yves Le Breton\, préfet\, directeur généra
+ l de Départements de…
+DESCRIPTION:Audition conjointe d’associations représentatives des colle
+ ctivités : M. Yves Le Breton\, préfet\, directeur général de Départe
+ ments de…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31131@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion du projet de
+  loi\, adopté par le Sénat après engagement de la procédure accélér
+ ée\, relatif à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUSNR5L17S2027IDS31185@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T090000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:Séance publique : Séance publique
+DESCRIPTION:Ordre du jour :\n- Discussion\n\nSource : Assemblée nationale
+  (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462017@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T103000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:mission d’information sur l’avenir\, la gestion et la gouverna
+ nce du foncier agricole : Audition du Conseil National de l'Expertise Fon
+ cière Agricole et Forestière (CNEFAF) M. Xavier Couzon\, membre du Comi
+ té Mme Véronique…
+DESCRIPTION:Audition du Conseil National de l'Expertise Foncière Agricole
+  et Forestière (CNEFAF) M. Xavier Couzon\, membre du Comité Mme Véroni
+ que…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:mission d’information sur l’avenir\, la gestion et la gouv
+ ernance du foncier agricole
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462111@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T103000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:Mission d'information « Préparer le conflit de demain : du MCO d
+ e contrat au MCO de combat » : Audition des représentants des syndicats
+  : UNSA défense avec M. Laurent Tintignac et M. Riski Djidda \; CFDT ave
+ c Mme Valérie Prevost et…
+DESCRIPTION:Audition des représentants des syndicats : UNSA défense avec
+  M. Laurent Tintignac et M. Riski Djidda \; CFDT avec Mme Valérie Prevos
+ t et…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information « Préparer le conflit de demain : du M
+ CO de contrat au MCO de combat »
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462125@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261217T103000
+DTEND;TZID=Europe/Paris:20261217T123000
+SUMMARY:ANNULÉ – Autre réunion : Audition de M. Pascal Brice\, présid
+ ent\, et Mme Nathalie Latour\, directrice générale\, Fédération des a
+ cteurs de la solidarité (FAS).
+DESCRIPTION:Audition de M. Pascal Brice\, président\, et Mme Nathalie Lat
+ our\, directrice générale\, Fédération des acteurs de la solidarité 
+ (FAS).\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462075@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T110000
+DTEND;TZID=Europe/Paris:20261217T130000
+SUMMARY:Lois : Audition à huis clos de M. Hugues Bricq\, directeur du ren
+ seignement de la préfecture de police de Paris et de M. Bertrand Chamoul
+ aud\,…
+DESCRIPTION:Audition à huis clos de M. Hugues Bricq\, directeur du rensei
+ gnement de la préfecture de police de Paris et de M. Bertrand Chamoulaud
+ \,…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscep
+ tibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462097@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T110000
+DTEND;TZID=Europe/Paris:20261217T130000
+SUMMARY:Autre réunion : Audition de Mme Clémence Olsina\, directrice des
+  affaires juridiques du ministère des Armées et des Anciens combattants
+ .
+DESCRIPTION:Audition de Mme Clémence Olsina\, directrice des affaires jur
+ idiques du ministère des Armées et des Anciens combattants.\n\nSource :
+  Assemblée nationale (agenda officiel). Horaires susceptibles d’évolu
+ er.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462126@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T113000
+DTEND;TZID=Europe/Paris:20261217T133000
+SUMMARY:Autre réunion : Audition de M. Martin Bobel\, vice-président en 
+ charge des sujets de financement\, Mme Brigitte Clavagnier\, membre du co
+ nseil…
+DESCRIPTION:Audition de M. Martin Bobel\, vice-président en charge des su
+ jets de financement\, Mme Brigitte Clavagnier\, membre du conseil…\n\nS
+ ource : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462098@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T143000
+DTEND;TZID=Europe/Paris:20261217T163000
+SUMMARY:Autre réunion : Audition de M. Xavier Brunetière\, directeur de 
+ la protection et de la sécurité de l'État au Secrétariat général de
+  la défense et de la…
+DESCRIPTION:Audition de M. Xavier Brunetière\, directeur de la protection
+  et de la sécurité de l'État au Secrétariat général de la défense 
+ et de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462062@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T150000
+DTEND;TZID=Europe/Paris:20261217T170000
+SUMMARY:Autre réunion : Table ronde d’associations de parents d’élè
+ ves : sous réserve de confirmation
+DESCRIPTION:Table ronde d’associations de parents d’élèves : sous r
+ éserve de confirmation\n\nSource : Assemblée nationale (agenda officiel
+ ). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31132@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261217T150000
+DTEND;TZID=Europe/Paris:20261217T183000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion du projet de
+  loi\, adopté par le Sénat après engagement de la procédure accélér
+ ée\, relatif à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462077@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T153000
+DTEND;TZID=Europe/Paris:20261217T173000
+SUMMARY:Lois : Table ronde\, dans le cadre des travaux d’enquête menés
+  sur les événements liés aux manifestations du 17 octobre 2026 (articl
+ e 5 ter de…
+DESCRIPTION:Table ronde\, dans le cadre des travaux d’enquête menés su
+ r les événements liés aux manifestations du 17 octobre 2026 (article 5
+  ter de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19888620_6b23efb6af103.com
+ mission-des-lois--travaux-d-enquete-menes-sur-les-evenements-lies-aux-man
+ ifestations-du-17-octob-17-decembre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462063@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T160000
+DTEND;TZID=Europe/Paris:20261217T180000
+SUMMARY:Autre réunion : Table ronde d’associations d’élus locaux
+DESCRIPTION:Table ronde d’associations d’élus locaux\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462099@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T160000
+DTEND;TZID=Europe/Paris:20261217T180000
+SUMMARY:Autre réunion : Audition de Mme Muriel Sobry\, directrice de la s
+ écurité et de l’intelligence économique d'Électricité de France (E
+ DF)\, de MM. Bertrand Le…
+DESCRIPTION:Audition de Mme Muriel Sobry\, directrice de la sécurité et 
+ de l’intelligence économique d'Électricité de France (EDF)\, de MM. 
+ Bertrand Le…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31133@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261217T213000
+DTEND;TZID=Europe/Paris:20261217T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion du projet de
+  loi\, adopté par le Sénat après engagement de la procédure accélér
+ ée\, relatif à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462090@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261218T133000
+DTEND;TZID=Europe/Paris:20261218T153000
+SUMMARY:Mission d'information sur le bilan de la mise en œuvre du rapport
+  « Pour une amélioration de la délivrance des visas » – dit « Herm
+ elin » – et du processus d’externalisation de certains aspects de la
+  délivrance des visas : Table ronde de représentants de cabinets spéci
+ alisés dans le domaine de la mobilité internationale avec M. Jean-Bapti
+ ste Bohl\, chef de…
+DESCRIPTION:Table ronde de représentants de cabinets spécialisés dans l
+ e domaine de la mobilité internationale avec M. Jean-Baptiste Bohl\, che
+ f de…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d'information sur le bilan de la mise en œuvre du rap
+ port « Pour une amélioration de la délivrance des visas » – dit « 
+ Hermelin » – et du processus d’externalisation de certains aspects d
+ e la délivrance des visas
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31136@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261218T150000
+DTEND;TZID=Europe/Paris:20261218T183000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion du projet de
+  loi\, adopté par le Sénat après engagement de la procédure accélér
+ ée\, relatif à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31135@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261218T160000
+DTEND;TZID=Europe/Paris:20261218T193000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, relati
+ f à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n- Discussion de deux motions de censure déposées en app
+ lication de l'article 49\, alinéa 3\, de la Constitution (lecture défin
+ itive du PLFSS pour 2027)\n- Discussion de deux motions de censure dépos
+ ées en application de l'article 49\, alinéa 3\, de la Constitution (lec
+ ture définitive du PLF pour 2027)\n- Vote sur la motion de censure dépo
+ sée par Mme Panot\, Mme Chatelain\, M. Peu et 114 députés\n- Vote sur 
+ la motion de censure déposée par M. Vallaud et 60 députés\n- Vote sur
+  la motion de censure déposée par Mme Panot\, Mme Chatelain\, M. Peu et
+  113 députés\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://videos.assemblee-nationale.fr/video.19890317_6b2547172cabb.1er
+ e-seance--motions-de-censure-sur-le-plfss--2027-et-sur-le-plf-2027-18-dec
+ embre-2026
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31137@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20261218T213000
+DTEND;TZID=Europe/Paris:20261218T230000
+SUMMARY:ANNULÉ – Séance publique : Suite de la discussion du projet de
+  loi\, adopté par le Sénat après engagement de la procédure accélér
+ ée\, relatif à la régulation de…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat après engagement de la procédure accélérée\, re
+ latif à la régulation de l’enseignement supérieur…\n- Suite de la 
+ nouvelle lecture du projet de loi visant la relance et la décentralisati
+ on du logement\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462179@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261221T090000
+DTEND;TZID=Europe/Paris:20261221T110000
+SUMMARY:Mission sur l’avenir des hélicoptères : Déplacement à Villac
+ oublay et audition du général Éric Espinal\, commandant des forces aé
+ riennes de la gendarmerie nationale.
+DESCRIPTION:Déplacement à Villacoublay et audition du général Éric Es
+ pinal\, commandant des forces aériennes de la gendarmerie nationale.\n\n
+ Source : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission sur l’avenir des hélicoptères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462180@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261221T150000
+DTEND;TZID=Europe/Paris:20261221T170000
+SUMMARY:Autre réunion : Table ronde d'experts économistes.
+DESCRIPTION:Table ronde d'experts économistes.\n\nSource : Assemblée nat
+ ionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462178@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261221T170000
+DTEND;TZID=Europe/Paris:20261221T190000
+SUMMARY:Mission sur l’avenir des hélicoptères : Audition de M. Roberto
+  Garavaglia\, SVP Strategy & Innovation presso Leonardo Helicopter Divisi
+ on.
+DESCRIPTION:Audition de M. Roberto Garavaglia\, SVP Strategy & Innovation 
+ presso Leonardo Helicopter Division.\n\nSource : Assemblée nationale (ag
+ enda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission sur l’avenir des hélicoptères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462106@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261222T110000
+DTEND;TZID=Europe/Paris:20261222T130000
+SUMMARY:Autre réunion : Table ronde des acteurs de l’assurance : – Gr
+ oupama Forêts assurance – M. Guillaume Bouffard\, délégué général
+  – France Assureurs – M.…
+DESCRIPTION:Table ronde des acteurs de l’assurance : – Groupama Forêt
+ s assurance – M. Guillaume Bouffard\, délégué général – France A
+ ssureurs – M.…\n\nSource : Assemblée nationale (agenda officiel). Ho
+ raires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462155@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270104T160000
+DTEND;TZID=Europe/Paris:20270104T180000
+SUMMARY:Autre réunion : Ministère de l’éducation nationale\, Directio
+ n générale de l'enseignement scolaire (Dgesco) – M. Jean Hubac\, chef
+  du service de la vie de…
+DESCRIPTION:Ministère de l’éducation nationale\, Direction générale 
+ de l'enseignement scolaire (Dgesco) – M. Jean Hubac\, chef du service d
+ e la vie de…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462171@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T100000
+DTEND;TZID=Europe/Paris:20270105T120000
+SUMMARY:Autre réunion : Chambres d’agriculture France – M. Bernard La
+ yre\, président de la Chambre des Pyrénées-Atlantiques et président d
+ e la Chambre…
+DESCRIPTION:Chambres d’agriculture France – M. Bernard Layre\, présid
+ ent de la Chambre des Pyrénées-Atlantiques et président de la Chambre
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDFL461176@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T140000
+DTEND;TZID=Europe/Paris:20270105T160000
+SUMMARY:Condition et bien-être des animaux : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Condition et bien-être des animaux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31142@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T150000
+DTEND;TZID=Europe/Paris:20270105T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Débat sur le 
+ thème : « Le coût de l’immigration en France » (salle Lamartine)\n-
+  Débat sur le thème : « Pour un emprunt citoyen national afin de desse
+ rrer l’étau de la dette » (salle Lamartine)\n\nSource : Assemblée na
+ tionale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462081@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20270105T163000
+DTEND;TZID=Europe/Paris:20270105T183000
+SUMMARY:ANNULÉ – Affaires économiques : Sous réserve de sa transmissi
+ on par le Sénat\, examen du projet de loi portant diverses dispositions 
+ relatives au secteur nucléaire (M.…
+DESCRIPTION:Sous réserve de sa transmission par le Sénat\, examen du pro
+ jet de loi portant diverses dispositions relatives au secteur nucléaire 
+ (M.…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462082@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20270105T213000
+DTEND;TZID=Europe/Paris:20270105T233000
+SUMMARY:ANNULÉ – Affaires économiques : Sous réserve de sa transmissi
+ on par le Sénat\, examen du projet de loi portant diverses dispositions 
+ relatives au secteur nucléaire (M.…
+DESCRIPTION:Sous réserve de sa transmission par le Sénat\, examen du pro
+ jet de loi portant diverses dispositions relatives au secteur nucléaire 
+ (M.…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31143@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270105T213000
+DTEND;TZID=Europe/Paris:20270105T230000
+SUMMARY:Séance publique : Suite du débat sur le thème : « Pour un empr
+ unt citoyen national afin de desserrer l’étau de la dette » (salle La
+ martine)
+DESCRIPTION:Ordre du jour :\n- Suite du débat sur le thème : « Pour un 
+ emprunt citoyen national afin de desserrer l’étau de la dette » (sall
+ e Lamartine)\n- Débat sur le thème : « La prise en charge de l’autis
+ me en France » (salle Lamartine)\n\nSource : Assemblée nationale (agend
+ a officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462078@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T090000
+DTEND;TZID=Europe/Paris:20270106T110000
+SUMMARY:Lois : Examen de la proposition de loi organique\, adoptée par le
+  Sénat\, après engagement de la procédure accélérée\, portant renfo
+ rcement de la…
+DESCRIPTION:Examen de la proposition de loi organique\, adoptée par le S
+ énat\, après engagement de la procédure accélérée\, portant renforc
+ ement de la…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462132@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T090000
+DTEND;TZID=Europe/Paris:20270106T110000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, et vote sur
+  l’autorisation de la publication du rapport d’information valant avi
+ s de la commission sur le…
+DESCRIPTION:Examen\, ouvert à la presse\, et vote sur l’autorisation de
+  la publication du rapport d’information valant avis de la commission s
+ ur le…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462032@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T093000
+DTEND;TZID=Europe/Paris:20270106T113000
+SUMMARY:Culture et éducation : Examen pour avis du projet de loi\, adopt
+ é par le Sénat après engagement de la procédure accélérée\, portan
+ t diverses dispositions…
+DESCRIPTION:Examen pour avis du projet de loi\, adopté par le Sénat apr
+ ès engagement de la procédure accélérée\, portant diverses dispositi
+ ons…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462083@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T093000
+DTEND;TZID=Europe/Paris:20270106T113000
+SUMMARY:Affaires économiques : Examen du projet de loi\, adopté par le S
+ énat\, en première lecture\, après engagement de la procédure accél
+ érée\, portant diverses…
+DESCRIPTION:Examen du projet de loi\, adopté par le Sénat\, en première
+  lecture\, après engagement de la procédure accélérée\, portant dive
+ rses…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462131@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T110000
+DTEND;TZID=Europe/Paris:20270106T130000
+SUMMARY:Affaires étrangères : Table ronde\, à strict huis clos\, sur le
+ s stratégies d’ingérence de grandes puissances contre les intérêts 
+ français et européens dans…
+DESCRIPTION:Table ronde\, à strict huis clos\, sur les stratégies d’in
+ gérence de grandes puissances contre les intérêts français et europé
+ ens dans…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31144@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T140000
+DTEND;TZID=Europe/Paris:20270106T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Débat avec in
+ vités extérieurs sur le thème : « Cybersécurité et ingérences étr
+ angères : protéger les Français dans un monde sous tension » (salle L
+ amartine)\n- Débat sur le thème : « Gestion de crise et sécurité civ
+ ile face au changement climatique : prévenir\, protéger\, anticiper et 
+ s’adapter après l’été 2026 »…\n\nSource : Assemblée nationale 
+ (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462136@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Affaires sociales : Audition de M. Hervé Chneiweiss\, dont la nom
+ ination à la présidence du Comité consultatif national d’éthique po
+ ur les sciences de la vie…
+DESCRIPTION:Audition de M. Hervé Chneiweiss\, dont la nomination à la pr
+ ésidence du Comité consultatif national d’éthique pour les sciences 
+ de la vie…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462140@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Délégation aux droits des enfants : Audition\, ouverte à la pre
+ sse\, des syndicats de proviseurs\, syndicat Indépendance et direction-F
+ O (ID FO) et Syndicat national des…
+DESCRIPTION:Audition\, ouverte à la presse\, des syndicats de proviseurs\
+ , syndicat Indépendance et direction-FO (ID FO) et Syndicat national des
+ …\n\nSource : Assemblée nationale (agenda officiel). Horaires suscepti
+ bles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Délégation aux droits des enfants
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462156@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Autre réunion : Table ronde d’avocats spécialisés
+DESCRIPTION:Table ronde d’avocats spécialisés\n\nSource : Assemblée n
+ ationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462176@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Lois : Table ronde\, dans le cadre des travaux d’enquête menés
+  sur les évènements liés aux manifestations du 17 octobre 2026 (articl
+ e 5 ter de…
+DESCRIPTION:Table ronde\, dans le cadre des travaux d’enquête menés su
+ r les évènements liés aux manifestations du 17 octobre 2026 (article 5
+  ter de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462084@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T153000
+DTEND;TZID=Europe/Paris:20270106T173000
+SUMMARY:Affaires économiques : Éventuellement\, suite de l’ordre du jo
+ ur du matin.
+DESCRIPTION:Éventuellement\, suite de l’ordre du jour du matin.\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462157@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T160000
+DTEND;TZID=Europe/Paris:20270106T180000
+SUMMARY:Autre réunion : Ministère de la justice\, Direction des affaires
+  criminelles et des grâces (DACG) – Mme Maud Gauthier\, adjointe du so
+ us-directeur de la…
+DESCRIPTION:Ministère de la justice\, Direction des affaires criminelles 
+ et des grâces (DACG) – Mme Maud Gauthier\, adjointe du sous-directeur 
+ de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462183@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T160000
+DTEND;TZID=Europe/Paris:20270106T180000
+SUMMARY:Autre réunion : Société des auteurs et compositeurs dramatiques
+  (SACD) – MM. Patrick Raude\, secrétaire général\, et Guillaume Prie
+ ur\, directeur des…
+DESCRIPTION:Société des auteurs et compositeurs dramatiques (SACD) – M
+ M. Patrick Raude\, secrétaire général\, et Guillaume Prieur\, directeu
+ r des…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462085@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T213000
+DTEND;TZID=Europe/Paris:20270106T233000
+SUMMARY:Affaires économiques : Suite de l’ordre du jour de l’après-m
+ idi.
+DESCRIPTION:Suite de l’ordre du jour de l’après-midi.\n\nSource : Ass
+ emblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31145@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T213000
+DTEND;TZID=Europe/Paris:20270106T230000
+SUMMARY:Séance publique : Débat sur la liberté d’expression\, le plur
+ alisme et la régulation des médias
+DESCRIPTION:Ordre du jour :\n- Débat sur la liberté d’expression\, le 
+ pluralisme et la régulation des médias\n- Questions sur le thème : « 
+ Santé et ruralité : comment garantir l’équité entre les territoires
+  ? » (salle Lamartine)\n\nSource : Assemblée nationale (agenda officiel
+ ). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31146@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T090000
+DTEND;TZID=Europe/Paris:20270107T123000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Discussion de la proposition de lo
+ i visant à améliorer l’accueil des gens du voyage au sein des collect
+ ivités locales et à renforcer l’encadrement juridique…\n- Discussio
+ n de la proposition de loi constitutionnelle visant l’instauration d’
+ une règle d’or budgétaire pour un retour à l’équilibre des financ
+ es publiques\n- Discussion de la proposition de loi visant à créer une 
+ amende de responsabilisation scolaire\n- Discussion de la proposition de 
+ loi visant à simplifier le régime des nullités en procédure pénale\n
+ - Discussion de la proposition de loi relative à l’autonomie des coll
+ èges et des lycées\n- Discussion de la proposition de résolution\, dé
+ posée en application de l’article 34 1 de la Constitution\, visant à 
+ renforcer la protection de la santé publique…\n- Discussion de la prop
+ osition de loi visant à ce que toute amende soit payée\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462172@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T103000
+DTEND;TZID=Europe/Paris:20270107T123000
+SUMMARY:Autre réunion : Table ronde des acteurs de la filière bois : –
+  Syndicat des exploitants de la filière bois (SEFB) – M. David Caillou
+ el\, président\, et Mme…
+DESCRIPTION:Table ronde des acteurs de la filière bois : – Syndicat des
+  exploitants de la filière bois (SEFB) – M. David Caillouel\, préside
+ nt\, et Mme…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462153@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T140000
+DTEND;TZID=Europe/Paris:20270107T160000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition\, ouverte à la p
+ resse\, de M. Alexandre Rodde\, chercheur associé au centre de recherche
+  de la gendarmerie nationale\, fondateur de…
+DESCRIPTION:Audition\, ouverte à la presse\, de M. Alexandre Rodde\, cher
+ cheur associé au centre de recherche de la gendarmerie nationale\, fonda
+ teur de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462173@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T140000
+DTEND;TZID=Europe/Paris:20270107T160000
+SUMMARY:Autre réunion : Parc naturel régional des Landes de Gascogne –
+  M. Serge Sore\, président
+DESCRIPTION:Parc naturel régional des Landes de Gascogne – M. Serge Sor
+ e\, président\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462154@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T150000
+DTEND;TZID=Europe/Paris:20270107T170000
+SUMMARY:Mission d’information sur les mesures et dispositifs mis en œuv
+ re par l’État pour renforcer la protection des personnels éducatifs 
+ à la suite de l’assassinat de Samuel Paty : Audition de M. Luc Pham\, 
+ inspecteur général de l’éducation\, du sport et de la recherche
+DESCRIPTION:Audition de M. Luc Pham\, inspecteur général de l’éducati
+ on\, du sport et de la recherche\n\nSource : Assemblée nationale (agenda
+  officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mission d’information sur les mesures et dispositifs mis en 
+ œuvre par l’État pour renforcer la protection des personnels éducati
+ fs à la suite de l’assassinat de Samuel Paty
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31147@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T150000
+DTEND;TZID=Europe/Paris:20270107T183000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Suite de la discussion de la propo
+ sition de loi visant à améliorer l’accueil des gens du voyage au sein
+  des collectivités locales et à renforcer l’encadrement…\n- Suite d
+ e la discussion de la proposition de loi constitutionnelle visant l’ins
+ tauration d’une règle d’or budgétaire pour un retour à l’équili
+ bre des finances…\n- Suite de la discussion de la proposition de loi vi
+ sant à créer une amende de responsabilisation scolaire\n- Suite de la d
+ iscussion de la proposition de loi visant à simplifier le régime des nu
+ llités en procédure pénale\n- Suite de la discussion de la proposition
+  de loi relative à l’autonomie des collèges et des lycées\n- Suite d
+ e la discussion de la proposition de résolution\, déposée en applicati
+ on de l’article 34 1 de la Constitution\, visant à renforcer la protec
+ tion de la…\n- Suite de la discussion de la proposition de loi visant 
+ à ce que toute amende soit payée\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462174@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T160000
+DTEND;TZID=Europe/Paris:20270107T180000
+SUMMARY:Autre réunion : Fransylva – Mme Anne Dunoyer\, présidente\, et
+  M. Laurent de Bertier\, directeur général
+DESCRIPTION:Fransylva – Mme Anne Dunoyer\, présidente\, et M. Laurent d
+ e Bertier\, directeur général\n\nSource : Assemblée nationale (agenda 
+ officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462184@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T160000
+DTEND;TZID=Europe/Paris:20270107T180000
+SUMMARY:Autre réunion : Audition conjointe
+DESCRIPTION:Audition conjointe\n\nSource : Assemblée nationale (agenda of
+ ficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462175@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T170000
+DTEND;TZID=Europe/Paris:20270107T190000
+SUMMARY:Autre réunion : Direction générale de la sécurité civile et d
+ e la gestion des crises (DGSCGC) – M. Julien Marion\, directeur génér
+ al
+DESCRIPTION:Direction générale de la sécurité civile et de la gestion 
+ des crises (DGSCGC) – M. Julien Marion\, directeur général\n\nSource 
+ : Assemblée nationale (agenda officiel). Horaires susceptibles d’évol
+ uer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31148@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270107T213000
+DTEND;TZID=Europe/Paris:20270107T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  visant à prévenir l’utilisation de contrats d’énergie pour légit
+ imer des occupations…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi visant à prévenir l’utilisation de contrats d’énergie pour l
+ égitimer des occupations illicites\n- Suite de la discussion de la propo
+ sition de loi visant à améliorer l’accueil des gens du voyage au sein
+  des collectivités locales et à renforcer l’encadrement…\n- Suite d
+ e la discussion de la proposition de loi constitutionnelle visant l’ins
+ tauration d’une règle d’or budgétaire pour un retour à l’équili
+ bre des finances…\n- Suite de la discussion de la proposition de loi vi
+ sant à créer une amende de responsabilisation scolaire\n- Suite de la d
+ iscussion de la proposition de loi visant à simplifier le régime des nu
+ llités en procédure pénale\n- Suite de la discussion de la proposition
+  de loi relative à l’autonomie des collèges et des lycées\n- Suite d
+ e la discussion de la proposition de résolution\, déposée en applicati
+ on de l’article 34 1 de la Constitution\, visant à renforcer la protec
+ tion de la…\n- Suite de la discussion de la proposition de loi visant 
+ à ce que toute amende soit payée\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31152@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270111T160000
+DTEND;TZID=Europe/Paris:20270111T193000
+SUMMARY:Séance publique : Discussion de la proposition de loi organique\,
+  adoptée par le Sénat\, après engagement de la procédure accélérée
+ \, portant renforcement de…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi organiq
+ ue\, adoptée par le Sénat\, après engagement de la procédure accélé
+ rée\, portant renforcement de la chaîne pénale…\n- Discussion de la 
+ proposition de loi\, adoptée par le Sénat\, après engagement de la pro
+ cédure accélérée\, visant à dématérialiser l’état civil des bé
+ néficiaires…\n- Discussion du projet de loi\, adopté par le Sénat\, 
+ relatif à l’extension des prérogatives\, des moyens\, de l’organisa
+ tion et du contrôle des polices municipales…\n- Discussion du projet d
+ e loi\, adopté par le Sénat\, après engagement de la procédure accél
+ érée\, relatif à la lutte contre les ingérences étrangères dans la 
+ vie…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31153@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270111T213000
+DTEND;TZID=Europe/Paris:20270111T230000
+SUMMARY:Séance publique : Suite de la discussion de la proposition de loi
+  organique\, adoptée par le Sénat\, après engagement de la procédure 
+ accélérée\, portant…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion de la proposition de
+  loi organique\, adoptée par le Sénat\, après engagement de la procéd
+ ure accélérée\, portant renforcement de la chaîne…\n- Suite de la d
+ iscussion du projet de loi\, adopté par le Sénat\, relatif à l’exten
+ sion des prérogatives\, des moyens\, de l’organisation et du contrôle
+  des polices…\n- Suite de la discussion de la proposition de loi\, adop
+ tée par le Sénat\, après engagement de la procédure accélérée\, vi
+ sant à dématérialiser l’état civil des…\n- Suite de la discussion
+  du projet de loi\, adopté par le Sénat\, après engagement de la proc
+ édure accélérée\, relatif à la lutte contre les ingérences étrang
+ ères…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31154@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T150000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion de la proposition de loi organique\, adoptée par le Sénat\, ap
+ rès engagement de la procédure accélérée\, portant renforcement de l
+ a chaîne…\n- Suite de la discussion du projet de loi\, adopté par le 
+ Sénat\, après engagement de la procédure accélérée\, relatif à la 
+ lutte contre les ingérences étrangères…\n- Discussion du projet de l
+ oi\, adopté par le Sénat\, relatif à la régulation de l’enseignemen
+ t supérieur privé\n- Suite de la discussion du projet de loi\, adopté 
+ par le Sénat\, relatif à l’extension des prérogatives\, des moyens\,
+  de l’organisation et du contrôle des polices…\n- Suite de la discus
+ sion de la proposition de loi\, adoptée par le Sénat\, après engagemen
+ t de la procédure accélérée\, visant à dématérialiser l’état ci
+ vil des…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462038@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Commission des affaires européennes : Examen de la proposition de
+  résolution européenne de M. Jordan Guitton et plusieurs de ses collèg
+ ues visant à refuser l'extension du…
+DESCRIPTION:Examen de la proposition de résolution européenne de M. Jord
+ an Guitton et plusieurs de ses collègues visant à refuser l'extension d
+ u…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscept
+ ibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462114@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Affaires sociales : Table ronde sur les aliments ultratransformés
+ .
+DESCRIPTION:Table ronde sur les aliments ultratransformés.\n\nSource : As
+ semblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462139@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Délégation aux droits des enfants : Audition\, ouverte à la pre
+ sse\, du ministre de l’Éducation nationale\, M. Édouard Geffray.
+DESCRIPTION:Audition\, ouverte à la presse\, du ministre de l’Éducatio
+ n nationale\, M. Édouard Geffray.\n\nSource : Assemblée nationale (agen
+ da officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Délégation aux droits des enfants
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462158@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T163000
+DTEND;TZID=Europe/Paris:20270112T183000
+SUMMARY:Culture et éducation : Examen\, après engagement de la procédur
+ e accélérée\, du projet de loi encadrant l’accès des mineurs aux r
+ éseaux sociaux (n° 3668) (Mme…
+DESCRIPTION:Examen\, après engagement de la procédure accélérée\, du 
+ projet de loi encadrant l’accès des mineurs aux réseaux sociaux (n° 
+ 3668) (Mme…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462181@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T170000
+DTEND;TZID=Europe/Paris:20270112T190000
+SUMMARY:Développement durable : Audition de M. Pierre-Marie Abadie\, pré
+ sident de l’Autorité de sûreté nucléaire et de radioprotection (ASN
+ R).
+DESCRIPTION:Audition de M. Pierre-Marie Abadie\, président de l’Autorit
+ é de sûreté nucléaire et de radioprotection (ASNR).\n\nSource : Assem
+ blée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31155@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270112T213000
+DTEND;TZID=Europe/Paris:20270112T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n- Suite de la discussion d
+ u projet de loi\, adopté par le Sénat\, relatif à l’extension des pr
+ érogatives\, des moyens\, de l’organisation et du contrôle des police
+ s…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscept
+ ibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462133@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T090000
+DTEND;TZID=Europe/Paris:20270113T110000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, et vote sur
+  les projets de loi suivants
+DESCRIPTION:Examen\, ouvert à la presse\, et vote sur les projets de loi 
+ suivants\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462177@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T090000
+DTEND;TZID=Europe/Paris:20270113T110000
+SUMMARY:Lois : Examen du projet de loi\, adopté par le Sénat\, après en
+ gagement de la procédure accélérée\, de cohésion républicaine par l
+ a lutte contre le…
+DESCRIPTION:Examen du projet de loi\, adopté par le Sénat\, après engag
+ ement de la procédure accélérée\, de cohésion républicaine par la l
+ utte contre le…\n\nSource : Assemblée nationale (agenda officiel). Hor
+ aires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lois
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462148@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Affaires sociales : Table ronde sur la santé mentale des jeunes.
+DESCRIPTION:Table ronde sur la santé mentale des jeunes.\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires sociales
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462149@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Affaires économiques : Audition de M. Jean-François Loiseau\, pr
+ ésident de l’Association nationale des industries alimentaires (Ania).
+DESCRIPTION:Audition de M. Jean-François Loiseau\, président de l’Asso
+ ciation nationale des industries alimentaires (Ania).\n\nSource : Assembl
+ ée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462159@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Culture et éducation : Sous réserve que son nom ait été rendu 
+ public\, audition de la personne pressentie par la Présidente de l’Ass
+ emblée nationale pour occuper…
+DESCRIPTION:Sous réserve que son nom ait été rendu public\, audition de
+  la personne pressentie par la Présidente de l’Assemblée nationale po
+ ur occuper…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Culture et éducation
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462160@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Défense : Réunion décentralisée au Ministère des Armées et d
+ es Anciens combattants à Balard avec dépose d’une gerbe au monument a
+ ux Morts pour la…
+DESCRIPTION:Réunion décentralisée au Ministère des Armées et des Anci
+ ens combattants à Balard avec dépose d’une gerbe au monument aux Mort
+ s pour la…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462182@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T093000
+DTEND;TZID=Europe/Paris:20270113T113000
+SUMMARY:Développement durable : Audition de Mme Barbara Pompili\, ambassa
+ drice déléguée à l'environnement.
+DESCRIPTION:Audition de Mme Barbara Pompili\, ambassadrice déléguée à 
+ l'environnement.\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Développement durable
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462134@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T103000
+DTEND;TZID=Europe/Paris:20270113T123000
+SUMMARY:Affaires étrangères : Communication\, ouverte à la presse\, sur
+  le déplacement effectué par une délégation de la commission au Liban
+  et en Syrie\, du 22 au 26…
+DESCRIPTION:Communication\, ouverte à la presse\, sur le déplacement eff
+ ectué par une délégation de la commission au Liban et en Syrie\, du 22
+  au 26…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462151@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T110000
+DTEND;TZID=Europe/Paris:20270113T130000
+SUMMARY:Affaires économiques : Audition\, en application de l’article 1
+ 3 de la Constitution\, de M. Éric Bothorel\, dont la nomination aux fonc
+ tions de président de…
+DESCRIPTION:Audition\, en application de l’article 13 de la Constitution
+ \, de M. Éric Bothorel\, dont la nomination aux fonctions de président 
+ de…\n\nSource : Assemblée nationale (agenda officiel). Horaires suscep
+ tibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires économiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31156@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T140000
+DTEND;TZID=Europe/Paris:20270113T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion du projet de loi\, adopté par le Sénat\, relatif à la régula
+ tion de l’enseignement supérieur privé\n- Éventuellement\, discussio
+ n de la proposition de loi\, modifiée par le Sénat\, simplifiant l’ou
+ verture des débits de boissons en zone rurale\n- Discussion\, sur le rap
+ port de la commission mixte paritaire\, de la proposition de loi visant 
+ à simplifier l'ouverture des débits de boisson en zone rurale\n- Suite 
+ de la discussion du projet de loi\, adopté par le Sénat\, après engage
+ ment de la procédure accélérée\, relatif à la lutte contre les ingé
+ rences étrangères…\n- Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, relatif à l’extension des prérogatives\, des moyen
+ s\, de l’organisation et du contrôle des polices…\n- Discussion du p
+ rojet de loi\, adopté par le Sénat\, relatif à la régulation de l’e
+ nseignement supérieur privé\n\nSource : Assemblée nationale (agenda of
+ ficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462039@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T150000
+DTEND;TZID=Europe/Paris:20270113T170000
+SUMMARY:Commission des affaires européennes : Audition de S.E.M. Arnoldas
+  Pranckevicius\, ambassadeur de Lituanie en France\, sur les priorités d
+ e la présidence lituanienne du Conseil
+DESCRIPTION:Audition de S.E.M. Arnoldas Pranckevicius\, ambassadeur de Lit
+ uanie en France\, sur les priorités de la présidence lituanienne du Con
+ seil\n\nSource : Assemblée nationale (agenda officiel). Horaires suscept
+ ibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462053@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T150000
+DTEND;TZID=Europe/Paris:20270113T170000
+SUMMARY:Commission d'enquête sur le coût réel des aides sociales et les
+  effets de désincitation au travail engendrés par leur cumul : Examen d
+ u rapport\, à huis clos.
+DESCRIPTION:Examen du rapport\, à huis clos.\n\nSource : Assemblée natio
+ nale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission d'enquête sur le coût réel des aides sociales et
+  les effets de désincitation au travail engendrés par leur cumul
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31157@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270113T213000
+DTEND;TZID=Europe/Paris:20270113T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, relatif à l’extension des prérogatives\, des moyen
+ s\, de l’organisation et du…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, relatif à l’extension des prérogatives\, des m
+ oyens\, de l’organisation et du contrôle des polices…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, après engagement 
+ de la procédure accélérée\, relatif à la lutte contre les ingérence
+ s étrangères…\n- Suite de la discussion du projet de loi\, adopté pa
+ r le Sénat\, relatif à la régulation de l’enseignement supérieur pr
+ ivé\n\nSource : Assemblée nationale (agenda officiel). Horaires suscept
+ ibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31158@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T090000
+DTEND;TZID=Europe/Paris:20270114T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Discussion 
+ du projet de loi\, adopté par le Sénat\, autorisant l’approbation de 
+ l’accord entre le Gouvernement de la République française et le Gouve
+ rnement de…\n- Discussion du projet de loi\, adopté par le Sénat\, ap
+ rès engagement de la procédure accélérée\, autorisant l’approbatio
+ n de la convention entre le Gouvernement…\n- Suite de la discussion du 
+ projet de loi\, adopté par le Sénat\, relatif à la régulation de l’
+ enseignement supérieur privé\n\nSource : Assemblée nationale (agenda o
+ fficiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462124@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T093000
+DTEND;TZID=Europe/Paris:20270114T113000
+SUMMARY:Office parlementaire d'évaluation des choix scientifiques et tech
+ nologiques : Audition publique sur la souveraineté française et europé
+ enne en matière d’IA (rapporteurs : Alexandre Sabatou\, député\, et 
+ Martine…
+DESCRIPTION:Audition publique sur la souveraineté française et européen
+ ne en matière d’IA (rapporteurs : Alexandre Sabatou\, député\, et Ma
+ rtine…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Office parlementaire d'évaluation des choix scientifiques et 
+ technologiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31159@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T150000
+DTEND;TZID=Europe/Paris:20270114T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31160@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270114T213000
+DTEND;TZID=Europe/Paris:20270114T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31161@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T090000
+DTEND;TZID=Europe/Paris:20270115T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31162@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T150000
+DTEND;TZID=Europe/Paris:20270115T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31163@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270115T213000
+DTEND;TZID=Europe/Paris:20270115T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi\, adopt
+ é par le Sénat\, après engagement de la procédure accélérée\, rela
+ tif à la lutte contre les…
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi\, a
+ dopté par le Sénat\, après engagement de la procédure accélérée\, 
+ relatif à la lutte contre les ingérences étrangères…\n- Suite de la
+  discussion du projet de loi\, adopté par le Sénat\, relatif à la rég
+ ulation de l’enseignement supérieur privé\n\nSource : Assemblée nati
+ onale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31171@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270118T160000
+DTEND;TZID=Europe/Paris:20270118T193000
+SUMMARY:Séance publique : Discussion de la proposition de loi\, adoptée 
+ par le Sénat\, visant à dématérialiser l’état civil des bénéfici
+ aires de la protection…
+DESCRIPTION:Ordre du jour :\n- Discussion de la proposition de loi\, adopt
+ ée par le Sénat\, visant à dématérialiser l’état civil des béné
+ ficiaires de la protection internationale\n- Sous réserve de sa transmis
+ sion\, discussion du projet de loi\, adopté par le Sénat\, portant dive
+ rses dispositions relatives au secteur nucléaire\n\nSource : Assemblée 
+ nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31172@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270118T213000
+DTEND;TZID=Europe/Paris:20270118T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi portant
+  diverses dispositions relatives au secteur nucléaire
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi por
+ tant diverses dispositions relatives au secteur nucléaire\n- Sous réser
+ ve de son dépôt\, discussion du projet de loi encadrant l’accès des 
+ mineurs aux réseaux sociaux\n\nSource : Assemblée nationale (agenda off
+ iciel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDFL461395@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270119T140000
+DTEND;TZID=Europe/Paris:20270119T160000
+SUMMARY:Condition et bien-être des animaux : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Condition et bien-être des animaux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31173@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270119T150000
+DTEND;TZID=Europe/Paris:20270119T183000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Suite de la di
+ scussion du projet de loi portant diverses dispositions relatives au sect
+ eur nucléaire\n- Suite de la discussion\, sous réserve de son dépôt\,
+  du projet de loi encadrant l’accès des mineurs aux réseaux sociaux\n
+ - Sous réserve de sa transmission\, discussion du projet de loi de cohé
+ sion républicaine par la lutte contre le racisme et l'antisémitisme\n\n
+ Source : Assemblée nationale (agenda officiel). Horaires susceptibles d
+ ’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31174@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270119T213000
+DTEND;TZID=Europe/Paris:20270119T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi portant
+  diverses dispositions relatives au secteur nucléaire
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi por
+ tant diverses dispositions relatives au secteur nucléaire\n- Suite de la
+  discussion\, sous réserve de son dépôt\, du projet de loi encadrant l
+ ’accès des mineurs aux réseaux sociaux\n- Sous réserve de sa transmi
+ ssion\, suite de la discussion du projet de loi de cohésion républicain
+ e par la lutte contre le racisme et l'antisémitisme\n\nSource : Assembl
+ ée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462144@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270120T090000
+DTEND;TZID=Europe/Paris:20270120T110000
+SUMMARY:Affaires étrangères : Table ronde\, ouverte à la presse\, sur l
+ es enseignements de la 31ème conférence des parties (COP31) sur le clim
+ at\, qui s’est tenue du 9 au…
+DESCRIPTION:Table ronde\, ouverte à la presse\, sur les enseignements de 
+ la 31ème conférence des parties (COP31) sur le climat\, qui s’est ten
+ ue du 9 au…\n\nSource : Assemblée nationale (agenda officiel). Horaire
+ s susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462161@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Paris:20270120T090000
+DTEND;TZID=Europe/Paris:20270120T110000
+SUMMARY:ANNULÉ – Défense : En raison d’une rencontre avec une délé
+ gation de parlementaires britanniques de la chambre des communes et de la
+  chambre des lords\, à…
+DESCRIPTION:En raison d’une rencontre avec une délégation de parlement
+ aires britanniques de la chambre des communes et de la chambre des lords\
+ , à…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462135@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270120T110000
+DTEND;TZID=Europe/Paris:20270120T130000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, du rapport 
+ d’information sur la géopolitique de l’eau douce au XXIe siècle (M.
+  Pierre-Yves Cadalen et M.…
+DESCRIPTION:Examen\, ouvert à la presse\, du rapport d’information sur 
+ la géopolitique de l’eau douce au XXIe siècle (M. Pierre-Yves Cadalen
+  et M.…\n\nSource : Assemblée nationale (agenda officiel). Horaires su
+ sceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31175@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270120T140000
+DTEND;TZID=Europe/Paris:20270120T173000
+SUMMARY:Séance publique : Questions au Gouvernement
+DESCRIPTION:Ordre du jour :\n- Questions au Gouvernement\n- Sous réserve 
+ de sa transmission\, suite de la discussion du projet de loi de cohésion
+  républicaine par la lutte contre le racisme et l'antisémitisme\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462141@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270120T150000
+DTEND;TZID=Europe/Paris:20270120T170000
+SUMMARY:Commission des affaires européennes : Examen de la proposition de
+  résolution européenne de Mme Sophia Chikirou et plusieurs de ses coll
+ ègues visant à interdire toute relation…
+DESCRIPTION:Examen de la proposition de résolution européenne de Mme Sop
+ hia Chikirou et plusieurs de ses collègues visant à interdire toute rel
+ ation…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31176@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270120T213000
+DTEND;TZID=Europe/Paris:20270120T230000
+SUMMARY:Séance publique : Sous réserve de sa transmission\, suite de la 
+ discussion du projet de loi de cohésion républicaine par la lutte contr
+ e le racisme et…
+DESCRIPTION:Ordre du jour :\n- Sous réserve de sa transmission\, suite de
+  la discussion du projet de loi de cohésion républicaine par la lutte c
+ ontre le racisme et l'antisémitisme\n\nSource : Assemblée nationale (ag
+ enda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31177@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270121T090000
+DTEND;TZID=Europe/Paris:20270121T123000
+SUMMARY:Séance publique : Discussion du projet de loi autorisant l’appr
+ obation de la convention d’entraide judiciaire en matière pénale entr
+ e le Gouvernement de la…
+DESCRIPTION:Ordre du jour :\n- Discussion du projet de loi autorisant l’
+ approbation de la convention d’entraide judiciaire en matière pénale 
+ entre le Gouvernement de la République française…\n- Discussion du pr
+ ojet de loi autorisant l’approbation de sept conventions relatives à l
+ ’autorisation d’exercer une activité professionnelle rémunérée au
+  profit…\n- Sous réserve de sa transmission\, suite de la discussion d
+ u projet de loi de cohésion républicaine par la lutte contre le racisme
+  et l'antisémitisme\n- Suite de la discussion de la proposition de loi v
+ isant à moderniser et à simplifier la protection juridique des majeurs\
+ n\nSource : Assemblée nationale (agenda officiel). Horaires susceptibles
+  d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462127@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270121T093000
+DTEND;TZID=Europe/Paris:20270121T113000
+SUMMARY:Office parlementaire d'évaluation des choix scientifiques et tech
+ nologiques : Audition publique sur les impacts de l’IA sur la recherche
+  scientifique (rapporteurs : Joël Bruneau\, député\, et Vincent Louaul
+ t\, sénateur)
+DESCRIPTION:Audition publique sur les impacts de l’IA sur la recherche s
+ cientifique (rapporteurs : Joël Bruneau\, député\, et Vincent Louault\
+ , sénateur)\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Office parlementaire d'évaluation des choix scientifiques et 
+ technologiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31178@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270121T150000
+DTEND;TZID=Europe/Paris:20270121T183000
+SUMMARY:Séance publique : Sous réserve de son dépôt\, suite de la disc
+ ussion du projet de loi autorisant l’approbation de la convention d’e
+ ntraide judiciaire en…
+DESCRIPTION:Ordre du jour :\n- Sous réserve de son dépôt\, suite de la 
+ discussion du projet de loi autorisant l’approbation de la convention d
+ ’entraide judiciaire en matière pénale entre le…\n- Suite de la dis
+ cussion du projet de loi autorisant l’approbation de sept conventions r
+ elatives à l’autorisation d’exercer une activité professionnelle…
+ \n- Sous réserve de sa transmission\, suite de la discussion du projet d
+ e loi de cohésion républicaine par la lutte contre le racisme et l'anti
+ sémitisme\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31179@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270121T213000
+DTEND;TZID=Europe/Paris:20270121T230000
+SUMMARY:Séance publique : Sous réserve de son dépôt\, suite de la disc
+ ussion du projet de loi autorisant l’approbation de la convention d’e
+ ntraide judiciaire en…
+DESCRIPTION:Ordre du jour :\n- Sous réserve de son dépôt\, suite de la 
+ discussion du projet de loi autorisant l’approbation de la convention d
+ ’entraide judiciaire en matière pénale entre le…\n- Suite de la dis
+ cussion du projet de loi autorisant l’approbation de sept conventions r
+ elatives à l’autorisation d’exercer une activité professionnelle…
+ \n- Sous réserve de sa transmission\, suite de la discussion du projet d
+ e loi de cohésion républicaine par la lutte contre le racisme et l'anti
+ sémitisme\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31180@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270122T090000
+DTEND;TZID=Europe/Paris:20270122T123000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi de coh
+ ésion républicaine par la lutte contre le racisme et l'antisémitisme
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi de 
+ cohésion républicaine par la lutte contre le racisme et l'antisémitism
+ e\n- Suite de la discussion de la proposition de loi visant à moderniser
+  et simplifier la protection juridique des majeurs\n\nSource : Assemblée
+  nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31181@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270122T150000
+DTEND;TZID=Europe/Paris:20270122T183000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi de coh
+ ésion républicaine par la lutte contre le racisme et l'antisémitisme
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi de 
+ cohésion républicaine par la lutte contre le racisme et l'antisémitism
+ e\n- Suite de la discussion de la proposition de loi visant à moderniser
+  et simplifier la protection juridique des majeurs\n\nSource : Assemblée
+  nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDS31182@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270122T213000
+DTEND;TZID=Europe/Paris:20270122T230000
+SUMMARY:Séance publique : Suite de la discussion du projet de loi de coh
+ ésion républicaine par la lutte contre le racisme et l'antisémitisme
+DESCRIPTION:Ordre du jour :\n- Suite de la discussion du projet de loi de 
+ cohésion républicaine par la lutte contre le racisme et l'antisémitism
+ e\n- Suite de la discussion de la proposition de loi visant à moderniser
+  et simplifier la protection juridique des majeurs\n\nSource : Assemblée
+  nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Séance publique
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462142@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270126T163000
+DTEND;TZID=Europe/Paris:20270126T183000
+SUMMARY:Commission des affaires européennes : Examen du rapport d'informa
+ tion portant sur la stratégie européenne de sécurité intérieure de M
+ . Laurent Mazaury et Mme Nathalie Colin…
+DESCRIPTION:Examen du rapport d'information portant sur la stratégie euro
+ péenne de sécurité intérieure de M. Laurent Mazaury et Mme Nathalie C
+ olin…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462145@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T090000
+DTEND;TZID=Europe/Paris:20270127T110000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, du rapport 
+ d’information sur la mise en application des lois autorisant la ratific
+ ation ou l’approbation de…
+DESCRIPTION:Examen\, ouvert à la presse\, du rapport d’information sur 
+ la mise en application des lois autorisant la ratification ou l’approba
+ tion de…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462162@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T090000
+DTEND;TZID=Europe/Paris:20270127T110000
+SUMMARY:Défense : Examen\, ouvert à la presse\, des conclusions de la mi
+ ssion d’information flash sur le contrôle de l’application des lois 
+ relevant de la…
+DESCRIPTION:Examen\, ouvert à la presse\, des conclusions de la mission d
+ ’information flash sur le contrôle de l’application des lois relevan
+ t de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462146@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T101500
+DTEND;TZID=Europe/Paris:20270127T121500
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, et vote sur
+  le projet de loi autorisant l’approbation de l’accord entre le Gouve
+ rnement de la République…
+DESCRIPTION:Examen\, ouvert à la presse\, et vote sur le projet de loi au
+ torisant l’approbation de l’accord entre le Gouvernement de la Répub
+ lique…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462147@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T110000
+DTEND;TZID=Europe/Paris:20270127T130000
+SUMMARY:Affaires étrangères : Examen\, ouvert à la presse\, du rapport 
+ d’information sur les enjeux diplomatiques et de souveraineté pour le 
+ transport aérien français…
+DESCRIPTION:Examen\, ouvert à la presse\, du rapport d’information sur 
+ les enjeux diplomatiques et de souveraineté pour le transport aérien fr
+ ançais…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Affaires étrangères
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462163@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T110000
+DTEND;TZID=Europe/Paris:20270127T130000
+SUMMARY:Défense : Examen pour avis\, ouvert à la presse\, du projet de l
+ oi autorisant l’approbation de l’accord entre le Gouvernement de la R
+ épublique…
+DESCRIPTION:Examen pour avis\, ouvert à la presse\, du projet de loi auto
+ risant l’approbation de l’accord entre le Gouvernement de la Républi
+ que…\n\nSource : Assemblée nationale (agenda officiel). Horaires susce
+ ptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462143@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270127T150000
+DTEND;TZID=Europe/Paris:20270127T170000
+SUMMARY:Commission des affaires européennes : Examen de la proposition de
+  résolution européenne de Mme Danielle Brulebois et plusieurs de ses co
+ llègues (n°2918) portant sur la révision…
+DESCRIPTION:Examen de la proposition de résolution européenne de Mme Dan
+ ielle Brulebois et plusieurs de ses collègues (n°2918) portant sur la r
+ évision…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Commission des affaires européennes
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462128@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270128T093000
+DTEND;TZID=Europe/Paris:20270128T113000
+SUMMARY:Office parlementaire d'évaluation des choix scientifiques et tech
+ nologiques : Examen des conclusions des auditions publiques sur : La souv
+ eraineté française et européenne en matière d’IA (rapporteurs : Ale
+ xandre…
+DESCRIPTION:Examen des conclusions des auditions publiques sur : La souver
+ aineté française et européenne en matière d’IA (rapporteurs : Alexa
+ ndre…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Office parlementaire d'évaluation des choix scientifiques et 
+ technologiques
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDFL461590@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270202T140000
+DTEND;TZID=Europe/Paris:20270202T160000
+SUMMARY:Condition et bien-être des animaux : Réunion
+DESCRIPTION:Réunion\n\nSource : Assemblée nationale (agenda officiel). H
+ oraires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Condition et bien-être des animaux
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462164@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270203T090000
+DTEND;TZID=Europe/Paris:20270203T110000
+SUMMARY:Défense : Audition\, à huis clos\, du général de corps d’arm
+ ée Patrick Justel\, directeur du renseignement militaire (DRM)\, sur l
+ ’actualité…
+DESCRIPTION:Audition\, à huis clos\, du général de corps d’armée Pat
+ rick Justel\, directeur du renseignement militaire (DRM)\, sur l’actual
+ ité…\n\nSource : Assemblée nationale (agenda officiel). Horaires susc
+ eptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462165@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270203T110000
+DTEND;TZID=Europe/Paris:20270203T130000
+SUMMARY:Défense : Examen\, ouvert à la presse\, des conclusions de la mi
+ ssion d’information sur l’avenir des hélicoptères (M. Édouard Bén
+ ard et Mme Josy…
+DESCRIPTION:Examen\, ouvert à la presse\, des conclusions de la mission d
+ ’information sur l’avenir des hélicoptères (M. Édouard Bénard et 
+ Mme Josy…\n\nSource : Assemblée nationale (agenda officiel). Horaires 
+ susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Défense
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

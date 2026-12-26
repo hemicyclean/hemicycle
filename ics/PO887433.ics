@@ -1,0 +1,250 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hemicycle//Agenda de l’Assemblée//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hémicycle – Autre réunion
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462056@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T100000
+DTEND;TZID=Europe/Paris:20261214T120000
+SUMMARY:Autre réunion : Ministère de la justice – service statistique 
+ ministériel de la justice – M. Pascal Chevalier\, chef du service\, et
+  M. Thierry Ziliotto\,…
+DESCRIPTION:Ministère de la justice – service statistique ministériel 
+ de la justice – M. Pascal Chevalier\, chef du service\, et M. Thierry Z
+ iliotto\,…\n\nSource : Assemblée nationale (agenda officiel). Horaires
+  susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462057@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261214T110000
+DTEND;TZID=Europe/Paris:20261214T130000
+SUMMARY:Autre réunion : Ministère de l’enseignement supérieur\, de la
+  recherche et de l’espace – Direction générale de l'enseignement su
+ périeur et de l'insertion…
+DESCRIPTION:Ministère de l’enseignement supérieur\, de la recherche et
+  de l’espace – Direction générale de l'enseignement supérieur et d
+ e l'insertion…\n\nSource : Assemblée nationale (agenda officiel). Hora
+ ires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462058@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T160000
+DTEND;TZID=Europe/Paris:20261215T180000
+SUMMARY:Autre réunion : Table ronde de syndicats étudiants – lycéens
+DESCRIPTION:Table ronde de syndicats étudiants – lycéens\n\nSource : A
+ ssemblée nationale (agenda officiel). Horaires susceptibles d’évoluer
+ .
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462059@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261215T173000
+DTEND;TZID=Europe/Paris:20261215T193000
+SUMMARY:Autre réunion : Table ronde d’associations de protection des en
+ fants
+DESCRIPTION:Table ronde d’associations de protection des enfants\n\nSour
+ ce : Assemblée nationale (agenda officiel). Horaires susceptibles d’é
+ voluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462060@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T153000
+DTEND;TZID=Europe/Paris:20261216T173000
+SUMMARY:Autre réunion : Audition d’un syndicat du service de la protect
+ ion judiciaire de la jeunesse : SNPES – PJJ /FSU – Mme Marielle Hauch
+ ecorne et Mme Audrey…
+DESCRIPTION:Audition d’un syndicat du service de la protection judiciair
+ e de la jeunesse : SNPES – PJJ /FSU – Mme Marielle Hauchecorne et Mme
+  Audrey…\n\nSource : Assemblée nationale (agenda officiel). Horaires s
+ usceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462061@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261216T164500
+DTEND;TZID=Europe/Paris:20261216T184500
+SUMMARY:Autre réunion : Table ronde de syndicats de magistrats
+DESCRIPTION:Table ronde de syndicats de magistrats\n\nSource : Assemblée 
+ nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462062@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T150000
+DTEND;TZID=Europe/Paris:20261217T170000
+SUMMARY:Autre réunion : Table ronde d’associations de parents d’élè
+ ves : sous réserve de confirmation
+DESCRIPTION:Table ronde d’associations de parents d’élèves : sous r
+ éserve de confirmation\n\nSource : Assemblée nationale (agenda officiel
+ ). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462063@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20261217T160000
+DTEND;TZID=Europe/Paris:20261217T180000
+SUMMARY:Autre réunion : Table ronde d’associations d’élus locaux
+DESCRIPTION:Table ronde d’associations d’élus locaux\n\nSource : Asse
+ mblée nationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462155@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270104T160000
+DTEND;TZID=Europe/Paris:20270104T180000
+SUMMARY:Autre réunion : Ministère de l’éducation nationale\, Directio
+ n générale de l'enseignement scolaire (Dgesco) – M. Jean Hubac\, chef
+  du service de la vie de…
+DESCRIPTION:Ministère de l’éducation nationale\, Direction générale 
+ de l'enseignement scolaire (Dgesco) – M. Jean Hubac\, chef du service d
+ e la vie de…\n\nSource : Assemblée nationale (agenda officiel). Horair
+ es susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462156@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T150000
+DTEND;TZID=Europe/Paris:20270106T170000
+SUMMARY:Autre réunion : Table ronde d’avocats spécialisés
+DESCRIPTION:Table ronde d’avocats spécialisés\n\nSource : Assemblée n
+ ationale (agenda officiel). Horaires susceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RUANR5L17S2027IDC462157@hemicycle
+DTSTAMP:20261226T152429Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270106T160000
+DTEND;TZID=Europe/Paris:20270106T180000
+SUMMARY:Autre réunion : Ministère de la justice\, Direction des affaires
+  criminelles et des grâces (DACG) – Mme Maud Gauthier\, adjointe du so
+ us-directeur de la…
+DESCRIPTION:Ministère de la justice\, Direction des affaires criminelles 
+ et des grâces (DACG) – Mme Maud Gauthier\, adjointe du sous-directeur 
+ de la…\n\nSource : Assemblée nationale (agenda officiel). Horaires sus
+ ceptibles d’évoluer.
+LOCATION:Assemblée nationale\, 126 rue de l’Université\, Paris
+URL:https://www.assemblee-nationale.fr/dyn/agenda
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Autre réunion
+TRIGGER:-PT120M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
